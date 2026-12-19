@@ -37,6 +37,7 @@ flowchart LR
     s3 -- "3 · starts counting" --> count
     count -- "4 · saves the result" --> db
     count -- "5 · only if FAST at home" --> sns
+    count -- "5 · web push" --> family
     sns --> family
     phone -- "6 · reads the result" --> api
     api --> db
@@ -57,12 +58,12 @@ The counter is ordinary signal processing with no trained model, so every step c
 | Lambda container image | Counting | OpenCV and SciPy are too big for a zip package. Costs nothing when idle. |
 | Lambda Function URL | The API | One small API needs no API Gateway. |
 | S3 | Clip upload, with presigned links | Large videos go straight to storage. Clips are deleted after counting, and a 1-day rule removes leftovers. |
-| DynamoDB | Results by check, village and family | No server to run, pay per request. |
+| DynamoDB | Results by check, village and family; phones that asked for web push | No server to run, pay per request. |
 | SNS | Email alerts | A filter sends each alert only to that child's family. |
 | SAM / CloudFormation | The whole stack as code | One command to deploy or delete. |
 | CloudWatch Logs | Logs | Kept for 7 days. |
 
-Region: `ap-south-1` (Mumbai). Alerts today are email and the in-app Family screen. Web push is not built yet.
+Region: `ap-south-1` (Mumbai). Alerts reach the family by web push, email and the in-app Family screen. Web push has passed its tests but has not been tried on a real phone with the deployed backend yet.
 
 ## Safety by design
 
@@ -75,7 +76,7 @@ Region: `ap-south-1` (Mumbai). Alerts today are email and the in-app Family scre
 
 ## Results
 
-We tested on real children's videos that were not used for tuning, and changed the counter once after the first test. Both results are here.
+We tested on real children's videos that were not used for tuning, and changed the counter once after the first test. Both results are here, with a synthetic stress test.
 
 ### 1. Final test of the first locked version (v2)
 
@@ -110,6 +111,12 @@ v3 counts only inside the chest box and answers only when several counts agree. 
 - We had set a rule for adopting v3, and it failed one part: specificity fell by one child, who was told "count again" close to the limit. We adopted it anyway, after seeing the result, because missed fast breathing is the worse error.
 - 42 children is a small number. The 95% range for v3's sensitivity on answered videos is 62% to 95%.
 
+### 3. Stress test on synthetic clips
+
+On 120 drawn clips with phone sway, other moving objects, flicker, clocks and covered chests, v3 called 6 of 54 fast clips NOT FAST, where v2 called 27. It did not find more of them: both flagged 25, and v3 gave no answer for a third of all clips. These clips say nothing about accuracy on children. Full report: [eval/summary_stress.md](eval/summary_stress.md).
+
+### Charts
+
 ![What GINO said about fast-breathing children, by facility](docs/img/bangladesh_flagged.png)
 
 ![GINO next to SIRGLab](docs/img/benchmark.png)
@@ -125,7 +132,7 @@ More charts: [error for each AIR baby](docs/img/air_error.png), [videos with no 
 - **Some fast breathing is still missed**, when something slower moves in the picture.
 - **The backend is a demo.** The API has no login. See [infra/README.md](infra/README.md).
 
-Next: a proper test with ASHA workers and parents, with ethical approval; finding the chest automatically instead of relying on the box; sign-in; and web push alerts. Known problems are in [docs/OPEN_ISSUES.md](docs/OPEN_ISSUES.md).
+Next: a proper test with ASHA workers and parents, with ethical approval; finding the chest automatically instead of relying on the box; and sign-in. Known problems are in [docs/OPEN_ISSUES.md](docs/OPEN_ISSUES.md).
 
 ## Run it locally
 

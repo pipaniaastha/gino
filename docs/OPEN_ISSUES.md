@@ -11,6 +11,6 @@
 
 The safeguard against on-screen clocks rejects a steady one-second beat. Real breathing varies, so this should be rare, and the error is on the safe side.
 
-## 3. Web push is not built
+## 3. One clip in three gets no answer in difficult scenes
 
-Alerts are email (SNS) and the in-app Family screen.
+v3 refuses when its counts disagree: 34% of videos at the held-out hospital and 33% of the synthetic stress clips. With a swaying phone it was 60%. This is safer than a wrong answer, but the user has to record again. See `eval/summary_stress.md`.
