@@ -42,8 +42,8 @@ REASONS = {
                          "स्थिर वीडियो काफ़ी नहीं है। बच्चा शांत हो तब फिर से रिकॉर्ड करें।"),
     "weak_signal": ("Breathing could not be seen clearly. Show the chest and belly and record again.",
                     "साँस साफ़ नहीं दिखी। छाती और पेट दिखाते हुए फिर से रिकॉर्ड करें।"),
-    "methods_disagree": ("Two ways of counting gave different results. Record again.",
-                         "गिनती के दो तरीकों के नतीजे अलग आए। फिर से रिकॉर्ड करें।"),
+    "methods_disagree": ("The counts did not agree. Record again.",
+                         "गिनती आपस में मेल नहीं खाई। फिर से रिकॉर्ड करें।"),
 }
 
 

@@ -1,14 +1,13 @@
 # Hindi review list
 
-Every Hindi text a user can see, 185 in all, with its English. Copied from the code on 19 December 2026; no wording was changed. `{n}` and `{name}` are filled in by the app.
+Every Hindi text a user can see, 185 in all, with its English. Copied from the code on 19 December 2026; since then only no. 165 was changed, with Astha's wording. `{n}` and `{name}` are filled in by the app.
 
 To change one, give its number and the new Hindi.
 
 **Look at these first.** They matter most for safety: the results and danger signs ("App: Result"), the push alert and the alert email.
 
-**Possible problems, not changed:**
+**Possible problem, not changed:**
 
-- `methods_disagree` says "two ways of counting". The current counter compares more than two.
 - `bad_mode` contains the English words "ghar" and "asha". Users should never see it, because the app always sends a valid mode.
 
 ## App: Every page
@@ -251,7 +250,7 @@ From `core/analyze.py`. The app shows the reason when a result is INCONCLUSIVE. 
 | 162 | कैमरा बहुत हिला। फ़ोन को स्थिर रखकर फिर से रिकॉर्ड करें। | The camera moved too much. Keep the phone still and record again. | `too_shaky` |
 | 163 | स्थिर वीडियो काफ़ी नहीं है। बच्चा शांत हो तब फिर से रिकॉर्ड करें। | Not enough still video. Record again when the child is calm. | `too_little_clean` |
 | 164 | साँस साफ़ नहीं दिखी। छाती और पेट दिखाते हुए फिर से रिकॉर्ड करें। | Breathing could not be seen clearly. Show the chest and belly and record again. | `weak_signal` |
-| 165 | गिनती के दो तरीकों के नतीजे अलग आए। फिर से रिकॉर्ड करें। | Two ways of counting gave different results. Record again. | `methods_disagree` |
+| 165 | गिनती आपस में मेल नहीं खाई। फिर से रिकॉर्ड करें। | The counts did not agree. Record again. | `methods_disagree` |
 | 166 | वीडियो पढ़ा नहीं जा सका। फिर से रिकॉर्ड करें। | The video could not be read. Record again. | `unreadable_video (infra/analyze/analyze_handler.py)` |
 
 ## Push alert
