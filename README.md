@@ -2,7 +2,7 @@
 
 **A phone web app that counts a child's breaths from a 60-second video and flags fast breathing, using WHO/SAANS cut-offs.**
 
-In Hindi and English, for parents at home (*Ghar*) and for ASHA workers. Built for WeMakeDevs x AWS Winter Hacks, 17–20 December 2026.
+In Hindi and English, for parents at home (*Ghar*) and for ASHA workers. Built  17–20 December 2026.
 
 > GINO is a prototype. It is not a medical device and it does not diagnose. It misses some children who breathe fast, so "fast breathing was not detected" never means that a child is well.
 
