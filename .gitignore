@@ -10,3 +10,6 @@ __pycache__/
 
 # AWS SAM
 .aws-sam/
+
+# Node (web tests)
+node_modules/

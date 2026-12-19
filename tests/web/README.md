@@ -1,0 +1,1 @@
+Run `npm install && npm test` in this folder: it needs Chrome, Node 20+ and the `.venv`, takes about 4 minutes, and uses only generated clips (no children), saved with the screenshots in the git-ignored `data/web_tests/`.

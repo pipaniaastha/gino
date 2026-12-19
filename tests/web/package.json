@@ -1,0 +1,6 @@
+{
+  "name": "gino-web-tests",
+  "private": true,
+  "scripts": { "test": "node web.test.js" },
+  "dependencies": { "playwright-core": "^1.66.1" }
+}
