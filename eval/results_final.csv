@@ -1,0 +1,373 @@
+dataset,video,group,age_months,ref_bpm,ref_borderline,age_band,truly_fast,bpm,bpm_peaks,bpm_fft,classification,reason_code,confidence,clean_seconds,n_detected,n_labelled,n_matched,abs_error,abs_error_all
+AIR,S09/1.mp4,S09,6,23.0,False,2-11,False,23.0,23.0,22.6,NOT_FAST,ok,0.63,60.0,23.0,23.0,22.0,0.0,0.0
+AIR,S09/2.mp4,S09,6,21.0,False,2-11,False,22.0,22.0,22.6,NOT_FAST,ok,0.6,60.0,22.0,21.0,21.0,1.0,1.0
+AIR,S09/3.mp4,S09,6,22.0,False,2-11,False,22.4,22.4,21.7,NOT_FAST,ok,0.68,58.9,22.0,21.0,21.0,0.3999999999999986,0.3999999999999986
+AIR,S09/4.mp4,S09,6,22.0,False,2-11,False,22.0,22.0,21.8,NOT_FAST,ok,0.7,60.0,22.0,22.0,22.0,0.0,0.0
+AIR,S09/5.mp4,S09,6,18.0,False,2-11,False,,19.4,22.3,INCONCLUSIVE,methods_disagree,0.46,58.9,19.0,18.0,17.0,,1.3999999999999986
+AIR,S09/6.mp4,S09,6,23.0,False,2-11,False,21.0,21.0,21.2,NOT_FAST,ok,0.66,60.0,21.0,23.0,21.0,2.0,2.0
+AIR,S09/7.mp4,S09,6,21.0,False,2-11,False,21.4,21.4,21.5,NOT_FAST,ok,0.66,58.9,21.0,21.0,21.0,0.3999999999999986,0.3999999999999986
+AIR,S09/8.mp4,S09,6,21.0,False,2-11,False,21.0,21.0,21.5,NOT_FAST,ok,0.7,60.0,21.0,21.0,19.0,0.0,0.0
+AIR,S09/9.mp4,S09,6,22.0,False,2-11,False,22.0,22.0,21.8,NOT_FAST,ok,0.67,60.0,22.0,22.0,21.0,0.0,0.0
+AIR,S09/10.mp4,S09,6,22.0,False,2-11,False,21.0,21.0,21.2,NOT_FAST,ok,0.66,60.0,21.0,22.0,19.0,1.0,1.0
+AIR,S09/11.mp4,S09,6,22.0,False,2-11,False,22.0,22.0,21.5,NOT_FAST,ok,0.64,60.0,22.0,22.0,22.0,0.0,0.0
+AIR,S09/12.mp4,S09,6,21.0,False,2-11,False,21.0,21.0,21.3,NOT_FAST,ok,0.65,60.0,21.0,21.0,20.0,0.0,0.0
+AIR,S09/13.mp4,S09,6,21.0,False,2-11,False,,22.5,20.2,INCONCLUSIVE,methods_disagree,0.49,58.7,22.0,20.0,19.0,,1.5
+AIR,S09/14.mp4,S09,6,21.0,False,2-11,False,21.0,21.0,20.7,NOT_FAST,ok,0.68,60.0,21.0,21.0,21.0,0.0,0.0
+AIR,S09/15.mp4,S09,6,21.0,False,2-11,False,21.0,21.0,20.2,NOT_FAST,ok,0.65,60.0,21.0,21.0,20.0,0.0,0.0
+AIR,S09/16.mp4,S09,6,21.0,False,2-11,False,,22.0,20.2,INCONCLUSIVE,weak_signal,0.34,60.0,22.0,21.0,20.0,,1.0
+AIR,S09/17.mp4,S09,6,19.0,False,2-11,False,19.4,19.4,20.8,NOT_FAST,ok,0.61,58.9,19.0,18.0,17.0,0.3999999999999986,0.3999999999999986
+AIR,S09/18.mp4,S09,6,21.0,False,2-11,False,21.0,21.0,21.3,NOT_FAST,ok,0.64,60.0,21.0,21.0,21.0,0.0,0.0
+AIR,S09/19.mp4,S09,6,22.0,False,2-11,False,22.0,22.0,20.7,NOT_FAST,ok,0.6,60.0,22.0,22.0,22.0,0.0,0.0
+AIR,S09/20.mp4,S09,6,21.0,False,2-11,False,21.0,21.0,21.0,NOT_FAST,ok,0.76,60.0,21.0,21.0,21.0,0.0,0.0
+AIR,S10/1.mp4,S10,6,22.0,False,2-11,False,22.0,22.0,22.5,NOT_FAST,ok,0.74,60.0,22.0,22.0,22.0,0.0,0.0
+AIR,S10/2.mp4,S10,6,24.0,False,2-11,False,24.0,24.0,24.1,NOT_FAST,ok,0.79,60.0,24.0,24.0,24.0,0.0,0.0
+AIR,S10/3.mp4,S10,6,23.0,False,2-11,False,23.0,23.0,21.2,NOT_FAST,ok,0.57,60.0,23.0,23.0,22.0,0.0,0.0
+AIR,S10/4.mp4,S10,6,23.0,False,2-11,False,23.0,23.0,23.3,NOT_FAST,ok,0.77,60.0,23.0,23.0,23.0,0.0,0.0
+AIR,S10/5.mp4,S10,6,23.0,False,2-11,False,23.0,23.0,22.7,NOT_FAST,ok,0.78,60.0,23.0,23.0,23.0,0.0,0.0
+AIR,S10/6.mp4,S10,6,24.0,False,2-11,False,24.0,24.0,23.7,NOT_FAST,ok,0.77,60.0,24.0,24.0,24.0,0.0,0.0
+AIR,S10/7.mp4,S10,6,21.0,False,2-11,False,21.2,21.2,22.6,NOT_FAST,ok,0.66,56.7,20.0,20.0,20.0,0.1999999999999993,0.1999999999999993
+AIR,S10/8.mp4,S10,6,22.0,False,2-11,False,23.0,23.0,23.6,NOT_FAST,ok,0.69,60.0,23.0,22.0,22.0,1.0,1.0
+AIR,S10/9.mp4,S10,6,23.0,False,2-11,False,23.0,23.0,23.7,NOT_FAST,ok,0.72,60.0,23.0,23.0,23.0,0.0,0.0
+AIR,S10/10.mp4,S10,6,22.0,False,2-11,False,22.0,22.0,22.6,NOT_FAST,ok,0.73,60.0,22.0,22.0,22.0,0.0,0.0
+AIR,S10/11.mp4,S10,6,22.0,False,2-11,False,23.4,23.4,23.0,NOT_FAST,ok,0.74,58.9,23.0,21.0,21.0,1.3999999999999986,1.3999999999999986
+AIR,S10/12.mp4,S10,6,23.0,False,2-11,False,23.0,23.0,23.6,NOT_FAST,ok,0.72,60.0,23.0,23.0,23.0,0.0,0.0
+AIR,S10/13.mp4,S10,6,22.0,False,2-11,False,22.0,22.0,22.0,NOT_FAST,ok,0.74,60.0,22.0,22.0,21.0,0.0,0.0
+AIR,S10/14.mp4,S10,6,22.0,False,2-11,False,22.0,22.0,22.0,NOT_FAST,ok,0.71,60.0,22.0,22.0,22.0,0.0,0.0
+AIR,S10/15.mp4,S10,6,23.0,False,2-11,False,23.0,23.0,22.3,NOT_FAST,ok,0.69,60.0,23.0,23.0,23.0,0.0,0.0
+AIR,S10/16.mp4,S10,6,20.0,False,2-11,False,20.6,20.6,22.5,NOT_FAST,ok,0.47,58.3,20.0,20.0,20.0,0.6000000000000014,0.6000000000000014
+AIR,S10/17.mp4,S10,6,22.0,False,2-11,False,22.0,22.0,21.7,NOT_FAST,ok,0.71,60.0,22.0,22.0,21.0,0.0,0.0
+AIR,S10/18.mp4,S10,6,22.0,False,2-11,False,22.7,22.7,21.4,NOT_FAST,ok,0.63,58.2,22.0,22.0,22.0,0.6999999999999993,0.6999999999999993
+AIR,S10/19.mp4,S10,6,21.0,False,2-11,False,20.0,20.0,20.6,NOT_FAST,ok,0.7,60.0,20.0,21.0,20.0,1.0,1.0
+AIR,S10/20.mp4,S10,6,22.0,False,2-11,False,22.0,22.0,22.0,NOT_FAST,ok,0.75,60.0,22.0,22.0,22.0,0.0,0.0
+Bangladesh,100-4616.mp4,Institute of Child & Mother Health,1,33.5,False,<2,False,,21.0,18.9,INCONCLUSIVE,methods_disagree,0.51,60.0,,,,,12.5
+Bangladesh,100-4609.mp4,Institute of Child & Mother Health,2,28.0,False,2-11,False,28.0,28.0,28.2,NOT_FAST,ok,0.79,60.0,,,,0.0,0.0
+Bangladesh,100-4623.mp4,Institute of Child & Mother Health,6,33.0,False,2-11,False,20.0,20.0,20.7,NOT_FAST,ok,0.71,60.0,,,,13.0,13.0
+Bangladesh,100-4621.mp4,Institute of Child & Mother Health,36,27.0,False,12-59,False,27.0,27.0,28.1,NOT_FAST,ok,0.73,60.0,,,,0.0,0.0
+Bangladesh,100-4627.mp4,Institute of Child & Mother Health,6,39.5,False,2-11,False,17.0,17.0,15.0,NOT_FAST,ok,0.41,60.0,,,,22.5,22.5
+Bangladesh,100-4635.mp4,Institute of Child & Mother Health,3,44.0,False,2-11,False,,41.0,43.9,INCONCLUSIVE,methods_disagree,0.32,60.0,,,,,3.0
+Bangladesh,100-4655.mp4,Institute of Child & Mother Health,13,51.5,False,12-59,True,20.4,20.4,20.9,NOT_FAST,ok,0.73,59.0,,,,31.1,31.1
+Bangladesh,100-4730.mp4,Institute of Child & Mother Health,3,51.5,True,2-11,True,,23.2,18.5,INCONCLUSIVE,methods_disagree,0.32,51.7,,,,,28.3
+Bangladesh,100-4672.mp4,Institute of Child & Mother Health,7,46.5,False,2-11,False,46.0,46.0,44.5,NOT_FAST,ok,0.64,60.0,,,,0.5,0.5
+Bangladesh,100-4674.mp4,Institute of Child & Mother Health,6,21.0,False,2-11,False,21.0,21.0,21.5,NOT_FAST,ok,0.7,60.0,,,,0.0,0.0
+Bangladesh,100-4670.mp4,Institute of Child & Mother Health,3,27.0,False,2-11,False,27.0,27.0,27.3,NOT_FAST,ok,0.81,60.0,,,,0.0,0.0
+Bangladesh,100-4685.mp4,Institute of Child & Mother Health,3,56.0,False,2-11,True,,24.4,24.0,INCONCLUSIVE,weak_signal,0.4,59.0,,,,,31.6
+Bangladesh,100-4676.mp4,Institute of Child & Mother Health,12,30.5,False,12-59,False,30.7,30.7,31.0,NOT_FAST,ok,0.64,58.6,,,,0.1999999999999993,0.1999999999999993
+Bangladesh,100-4687.mp4,Institute of Child & Mother Health,1,53.5,False,<2,False,,23.8,21.6,INCONCLUSIVE,methods_disagree,0.42,53.0,,,,,29.7
+Bangladesh,100-4680.mp4,Institute of Child & Mother Health,2,63.5,False,2-11,True,,27.0,30.9,INCONCLUSIVE,methods_disagree,0.29,57.8,,,,,36.5
+Bangladesh,100-4690.mp4,Institute of Child & Mother Health,12,32.0,False,12-59,False,32.0,32.0,32.9,NOT_FAST,ok,0.76,60.0,,,,0.0,0.0
+Bangladesh,100-4692.mp4,Institute of Child & Mother Health,2,75.0,False,2-11,True,,20.0,22.4,INCONCLUSIVE,methods_disagree,0.42,57.0,,,,,55.0
+Bangladesh,100-4697.mp4,Institute of Child & Mother Health,13,32.5,False,12-59,False,24.0,24.0,23.3,NOT_FAST,ok,0.68,60.0,,,,8.5,8.5
+Bangladesh,100-4700.mp4,Institute of Child & Mother Health,3,38.5,False,2-11,False,25.0,25.0,24.5,NOT_FAST,ok,0.58,60.0,,,,13.5,13.5
+Bangladesh,100-4703.mp4,Institute of Child & Mother Health,1,74.0,False,<2,True,,20.8,22.9,INCONCLUSIVE,methods_disagree,0.43,57.6,,,,,53.2
+Bangladesh,100-4712.mp4,Institute of Child & Mother Health,1,61.5,True,<2,True,,25.4,22.3,INCONCLUSIVE,methods_disagree,0.39,52.1,,,,,36.1
+Bangladesh,100-4713.mp4,Institute of Child & Mother Health,2,68.0,False,2-11,True,25.5,25.5,23.5,NOT_FAST,ok,0.45,54.1,,,,42.5,42.5
+Bangladesh,100-4720.mp4,Institute of Child & Mother Health,1,35.5,False,<2,False,26.5,26.5,26.4,NOT_FAST,ok,0.8,59.0,,,,9.0,9.0
+Bangladesh,100-4715.mp4,Institute of Child & Mother Health,1,45.0,False,<2,False,17.4,17.4,15.7,NOT_FAST,ok,0.4,55.0,,,,27.6,27.6
+Bangladesh,100-4734.mp4,Institute of Child & Mother Health,13,36.0,False,12-59,False,25.0,25.0,25.4,NOT_FAST,ok,0.76,60.0,,,,11.0,11.0
+Bangladesh,100-4722.mp4,Institute of Child & Mother Health,10,45.0,False,2-11,False,45.0,45.0,44.4,NOT_FAST,ok,0.79,60.0,,,,0.0,0.0
+Bangladesh,100-4728.mp4,Institute of Child & Mother Health,3,74.0,False,2-11,True,,76.9,81.8,INCONCLUSIVE,methods_disagree,0.23,56.2,,,,,2.9000000000000057
+Bangladesh,100-4738.mp4,Institute of Child & Mother Health,25,38.0,True,12-59,False,21.7,21.7,20.1,NOT_FAST,ok,0.53,55.4,,,,16.3,16.3
+Bangladesh,100-4740.mp4,Institute of Child & Mother Health,2,24.0,False,2-11,False,24.0,24.0,23.8,NOT_FAST,ok,0.74,60.0,,,,0.0,0.0
+Bangladesh,100-4743.mp4,Institute of Child & Mother Health,1,51.0,False,<2,False,51.0,51.0,52.6,NOT_FAST,ok,0.62,60.0,,,,0.0,0.0
+Bangladesh,100-4745.mp4,Institute of Child & Mother Health,12,35.0,False,12-59,False,,37.7,35.6,INCONCLUSIVE,methods_disagree,0.57,57.3,,,,,2.700000000000003
+Bangladesh,100-4757.mp4,Institute of Child & Mother Health,4,64.0,False,2-11,True,,65.0,69.4,INCONCLUSIVE,methods_disagree,0.37,60.0,,,,,1.0
+Bangladesh,100-4753.mp4,Institute of Child & Mother Health,10,46.0,False,2-11,False,,47.0,49.4,INCONCLUSIVE,methods_disagree,0.63,60.0,,,,,1.0
+Bangladesh,100-4755.mp4,Institute of Child & Mother Health,12,29.0,False,12-59,False,28.0,28.0,28.7,NOT_FAST,ok,0.78,60.0,,,,1.0,1.0
+Bangladesh,100-4760.mp4,Institute of Child & Mother Health,2,48.0,True,2-11,False,,19.5,17.0,INCONCLUSIVE,methods_disagree,0.34,55.4,,,,,28.5
+Bangladesh,100-4765.mp4,Institute of Child & Mother Health,4,41.5,False,2-11,False,,41.0,43.8,INCONCLUSIVE,methods_disagree,0.46,60.0,,,,,0.5
+Bangladesh,100-4771.mp4,Institute of Child & Mother Health,3,46.5,False,2-11,False,,45.8,48.2,INCONCLUSIVE,methods_disagree,0.52,59.0,,,,,0.7000000000000028
+Bangladesh,100-4769.mp4,Institute of Child & Mother Health,1,56.0,False,<2,False,30.5,30.5,30.1,NOT_FAST,ok,0.73,59.0,,,,25.5,25.5
+Bangladesh,100-4777.mp4,Institute of Child & Mother Health,6,40.0,False,2-11,False,40.9,40.9,40.6,NOT_FAST,ok,0.72,58.6,,,,0.8999999999999986,0.8999999999999986
+Bangladesh,100-4783.mp4,Institute of Child & Mother Health,13,25.5,False,12-59,False,25.0,25.0,26.5,NOT_FAST,ok,0.67,60.0,,,,0.5,0.5
+Bangladesh,100-4780.mp4,Institute of Child & Mother Health,4,56.5,False,2-11,True,,19.8,22.9,INCONCLUSIVE,methods_disagree,0.36,57.4,,,,,36.7
+Bangladesh,100-4790.mp4,Institute of Child & Mother Health,5,38.5,False,2-11,False,,38.7,36.4,INCONCLUSIVE,methods_disagree,0.6,59.0,,,,,0.20000000000000284
+Bangladesh,100-4795.mp4,Institute of Child & Mother Health,1,48.0,False,<2,False,,28.9,23.4,INCONCLUSIVE,methods_disagree,0.21,54.0,,,,,19.1
+Bangladesh,100-4797.mp4,Institute of Child & Mother Health,2,43.0,False,2-11,False,43.5,43.5,42.5,NOT_FAST,ok,0.51,58.0,,,,0.5,0.5
+Bangladesh,100-4801.mp4,Institute of Child & Mother Health,1,36.0,False,<2,False,37.0,37.0,38.6,NOT_FAST,ok,0.6,60.0,,,,1.0,1.0
+Bangladesh,100-4804.mp4,Institute of Child & Mother Health,2,35.5,False,2-11,False,35.0,35.0,35.5,NOT_FAST,ok,0.71,60.0,,,,0.5,0.5
+Bangladesh,100-4802.mp4,Institute of Child & Mother Health,1,37.0,False,<2,False,,36.0,38.5,INCONCLUSIVE,methods_disagree,0.58,60.0,,,,,1.0
+Bangladesh,100-4807.mp4,Institute of Child & Mother Health,1,78.5,False,<2,True,27.5,27.5,26.2,NOT_FAST,ok,0.49,58.9,,,,51.0,51.0
+Bangladesh,100-4812.mp4,Institute of Child & Mother Health,6,37.5,False,2-11,False,37.0,37.0,36.7,NOT_FAST,ok,0.84,60.0,,,,0.5,0.5
+Bangladesh,100-4816.mp4,Institute of Child & Mother Health,6,45.0,False,2-11,False,,23.0,19.3,INCONCLUSIVE,weak_signal,0.14,60.0,,,,,22.0
+Bangladesh,100-4823.mp4,Institute of Child & Mother Health,6,65.5,False,2-11,True,,20.1,16.8,INCONCLUSIVE,methods_disagree,0.32,56.8,,,,,45.4
+Bangladesh,100-4818.mp4,Institute of Child & Mother Health,1,80.5,False,<2,True,25.0,25.0,25.6,NOT_FAST,ok,0.81,60.0,,,,55.5,55.5
+Bangladesh,100-4829.mp4,Institute of Child & Mother Health,2,41.5,False,2-11,False,,23.0,19.1,INCONCLUSIVE,weak_signal,0.28,60.0,,,,,18.5
+Bangladesh,100-4821.mp4,Institute of Child & Mother Health,4,31.5,False,2-11,False,30.0,30.0,30.5,NOT_FAST,ok,0.74,60.0,,,,1.5,1.5
+Bangladesh,100-4836.mp4,Institute of Child & Mother Health,3,70.5,False,2-11,True,20.0,20.0,18.0,NOT_FAST,ok,0.49,60.0,,,,50.5,50.5
+Bangladesh,100-4833.mp4,Institute of Child & Mother Health,1,69.0,False,<2,True,,24.0,20.3,INCONCLUSIVE,methods_disagree,0.31,55.1,,,,,45.0
+Bangladesh,100-4831.mp4,Institute of Child & Mother Health,0,28.0,False,<2,False,28.0,28.0,26.3,NOT_FAST,ok,0.63,60.0,,,,0.0,0.0
+Bangladesh,100-4840.mp4,Institute of Child & Mother Health,1,37.5,False,<2,False,37.0,37.0,35.2,NOT_FAST,ok,0.67,60.0,,,,0.5,0.5
+Bangladesh,100-4838.mp4,Institute of Child & Mother Health,3,64.0,False,2-11,True,,64.0,77.6,INCONCLUSIVE,methods_disagree,0.0,60.0,,,,,0.0
+Bangladesh,100-4843.mp4,Institute of Child & Mother Health,8,54.5,False,2-11,True,,54.0,56.6,INCONCLUSIVE,methods_disagree,0.64,60.0,,,,,0.5
+Bangladesh,100-4851.mp4,Institute of Child & Mother Health,2,39.0,False,2-11,False,,19.4,15.6,INCONCLUSIVE,weak_signal,0.25,58.7,,,,,19.6
+Bangladesh,100-4845.mp4,Institute of Child & Mother Health,2,54.5,False,2-11,True,22.1,22.1,21.0,NOT_FAST,ok,0.64,57.0,,,,32.4,32.4
+Bangladesh,100-4854.mp4,Institute of Child & Mother Health,1,60.0,True,<2,True,59.0,59.0,58.0,BORDERLINE,borderline,0.81,60.0,,,,1.0,1.0
+Bangladesh,100-4849.mp4,Institute of Child & Mother Health,8,65.0,False,2-11,True,,10.2,15.0,INCONCLUSIVE,weak_signal,0.18,59.0,,,,,54.8
+Bangladesh,100-4861.mp4,Institute of Child & Mother Health,3,42.0,False,2-11,False,42.0,42.0,42.1,NOT_FAST,ok,0.72,60.0,,,,0.0,0.0
+Bangladesh,100-4859.mp4,Institute of Child & Mother Health,2,36.5,False,2-11,False,,36.0,27.9,INCONCLUSIVE,weak_signal,0.07,60.0,,,,,0.5
+Bangladesh,100-4866.mp4,Institute of Child & Mother Health,1,33.0,False,<2,False,,33.0,38.5,INCONCLUSIVE,methods_disagree,0.3,60.0,,,,,0.0
+Bangladesh,100-4863.mp4,Institute of Child & Mother Health,12,16.0,False,12-59,False,16.0,16.0,15.7,NOT_FAST,ok,0.62,60.0,,,,0.0,0.0
+Bangladesh,100-4868.mp4,Institute of Child & Mother Health,13,51.5,False,12-59,True,22.0,22.0,21.8,NOT_FAST,ok,0.49,60.0,,,,29.5,29.5
+Bangladesh,100-4871.mp4,Institute of Child & Mother Health,31,33.0,False,12-59,False,,36.0,38.4,INCONCLUSIVE,methods_disagree,0.56,60.0,,,,,3.0
+Bangladesh,100-4873.mp4,Institute of Child & Mother Health,9,42.5,False,2-11,False,43.0,43.0,44.7,NOT_FAST,ok,0.68,60.0,,,,0.5,0.5
+Bangladesh,100-4878.mp4,Institute of Child & Mother Health,3,51.0,True,2-11,True,,50.0,57.4,INCONCLUSIVE,methods_disagree,0.16,60.0,,,,,1.0
+Bangladesh,100-4876.mp4,Institute of Child & Mother Health,5,40.5,False,2-11,False,,21.0,17.6,INCONCLUSIVE,weak_signal,0.23,60.0,,,,,19.5
+Bangladesh,100-4881.mp4,Institute of Child & Mother Health,4,36.5,False,2-11,False,38.0,38.0,39.8,NOT_FAST,ok,0.48,58.5,,,,1.5,1.5
+Bangladesh,100-4884.mp4,Institute of Child & Mother Health,2,28.5,False,2-11,False,29.0,29.0,29.3,NOT_FAST,ok,0.6,60.0,,,,0.5,0.5
+Bangladesh,100-4886.mp4,Institute of Child & Mother Health,1,50.0,False,<2,False,,49.0,46.8,INCONCLUSIVE,methods_disagree,0.53,60.0,,,,,1.0
+Bangladesh,100-4888.mp4,Institute of Child & Mother Health,6,39.0,False,2-11,False,38.0,38.0,38.5,NOT_FAST,ok,0.86,60.0,,,,1.0,1.0
+Bangladesh,100-4890.mp4,Institute of Child & Mother Health,3,45.5,False,2-11,False,,23.0,19.9,INCONCLUSIVE,weak_signal,0.29,60.0,,,,,22.5
+Bangladesh,100-4893.mp4,Institute of Child & Mother Health,14,42.0,True,12-59,True,,20.0,16.8,INCONCLUSIVE,methods_disagree,0.42,60.0,,,,,22.0
+Bangladesh,100-4898.mp4,Institute of Child & Mother Health,8,43.0,False,2-11,False,,46.7,43.7,INCONCLUSIVE,methods_disagree,0.45,56.5,,,,,3.700000000000003
+Bangladesh,100-4904.mp4,Institute of Child & Mother Health,7,49.5,True,2-11,False,,49.0,53.6,INCONCLUSIVE,methods_disagree,0.43,60.0,,,,,0.5
+Bangladesh,100-4906.mp4,Institute of Child & Mother Health,3,53.0,False,2-11,True,52.0,52.0,50.5,BORDERLINE,borderline,0.6,60.0,,,,1.0,1.0
+Bangladesh,100-4916.mp4,Institute of Child & Mother Health,1,39.0,False,<2,False,43.6,43.6,43.9,NOT_FAST,ok,0.73,57.8,,,,4.600000000000001,4.600000000000001
+Bangladesh,100-4909.mp4,Institute of Child & Mother Health,4,44.5,False,2-11,False,,20.4,18.1,INCONCLUSIVE,methods_disagree,0.42,59.0,,,,,24.1
+Bangladesh,100-4912.mp4,Institute of Child & Mother Health,12,21.5,False,12-59,False,22.0,22.0,21.0,NOT_FAST,ok,0.64,60.0,,,,0.5,0.5
+Bangladesh,100-4914.mp4,Institute of Child & Mother Health,0,78.0,False,<2,True,77.0,77.0,77.7,FAST,ok,0.84,60.0,,,,1.0,1.0
+Bangladesh,100-4919.mp4,Institute of Child & Mother Health,5,31.5,False,2-11,False,30.0,30.0,30.9,NOT_FAST,ok,0.78,60.0,,,,1.5,1.5
+Bangladesh,100-4921.mp4,Institute of Child & Mother Health,0,47.0,False,<2,False,,48.0,57.5,INCONCLUSIVE,methods_disagree,0.03,60.0,,,,,1.0
+Bangladesh,100-4923.mp4,Institute of Child & Mother Health,6,40.0,False,2-11,False,19.0,19.0,17.0,NOT_FAST,ok,0.51,60.0,,,,21.0,21.0
+Bangladesh,100-4927.mp4,Institute of Child & Mother Health,1,65.5,False,<2,True,,30.6,28.3,INCONCLUSIVE,methods_disagree,0.41,58.9,,,,,34.9
+Bangladesh,100-4929.mp4,Institute of Child & Mother Health,8,34.0,False,2-11,False,33.0,33.0,33.9,NOT_FAST,ok,0.69,60.0,,,,1.0,1.0
+Bangladesh,100-4931.mp4,Institute of Child & Mother Health,2,42.0,False,2-11,False,,46.2,57.2,INCONCLUSIVE,methods_disagree,0.0,58.5,,,,,4.200000000000003
+Bangladesh,100-4934.mp4,Institute of Child & Mother Health,9,76.0,False,2-11,True,,75.0,82.4,INCONCLUSIVE,methods_disagree,0.2,60.0,,,,,1.0
+Bangladesh,100-4936.mp4,Institute of Child & Mother Health,3,51.0,True,2-11,True,,51.0,54.8,INCONCLUSIVE,methods_disagree,0.41,60.0,,,,,0.0
+Bangladesh,100-4953.mp4,Institute of Child & Mother Health,1,38.5,False,<2,False,,44.0,49.1,INCONCLUSIVE,methods_disagree,0.32,60.0,,,,,5.5
+Bangladesh,100-4939.mp4,Institute of Child & Mother Health,3,30.0,False,2-11,False,31.6,31.6,30.4,NOT_FAST,ok,0.6,58.8,,,,1.6000000000000014,1.6000000000000014
+Bangladesh,100-4942.mp4,Institute of Child & Mother Health,0,39.0,False,<2,False,,38.0,40.5,INCONCLUSIVE,methods_disagree,0.6,60.0,,,,,1.0
+Bangladesh,100-4957.mp4,Institute of Child & Mother Health,0,80.0,False,<2,True,,20.4,19.4,INCONCLUSIVE,weak_signal,0.33,59.0,,,,,59.6
+Bangladesh,100-4945.mp4,Institute of Child & Mother Health,4,53.0,False,2-11,True,23.0,23.0,22.5,NOT_FAST,ok,0.53,60.0,,,,30.0,30.0
+Bangladesh,100-4947.mp4,Institute of Child & Mother Health,2,51.5,True,2-11,True,,22.4,18.2,INCONCLUSIVE,methods_disagree,0.27,58.8,,,,,29.1
+Bangladesh,100-4950.mp4,Institute of Child & Mother Health,2,70.0,False,2-11,True,70.0,70.0,69.9,FAST,ok,0.86,60.0,,,,0.0,0.0
+Bangladesh,100-4959.mp4,Institute of Child & Mother Health,8,47.5,False,2-11,False,,46.0,52.6,INCONCLUSIVE,methods_disagree,0.22,60.0,,,,,1.5
+Bangladesh,100-4969.mp4,Institute of Child & Mother Health,4,51.5,True,2-11,True,52.0,52.0,51.6,BORDERLINE,borderline,0.68,60.0,,,,0.5,0.5
+Bangladesh,100-4962.mp4,Institute of Child & Mother Health,1,43.5,False,<2,False,20.0,20.0,20.5,NOT_FAST,ok,0.55,60.0,,,,23.5,23.5
+Bangladesh,100-4961.mp4,Institute of Child & Mother Health,20,32.0,False,12-59,False,32.0,32.0,31.4,NOT_FAST,ok,0.8,60.0,,,,0.0,0.0
+Bangladesh,100-4967.mp4,Institute of Child & Mother Health,27,28.0,False,12-59,False,28.0,28.0,28.1,NOT_FAST,ok,0.79,60.0,,,,0.0,0.0
+Bangladesh,100-4971.mp4,Institute of Child & Mother Health,2,40.0,False,2-11,False,40.0,40.0,39.4,NOT_FAST,ok,0.81,60.0,,,,0.0,0.0
+Bangladesh,100-4980.mp4,Institute of Child & Mother Health,3,96.5,False,2-11,True,,26.6,26.4,INCONCLUSIVE,weak_signal,0.31,56.3,,,,,69.9
+Bangladesh,100-4972.mp4,Institute of Child & Mother Health,6,33.0,False,2-11,False,,33.0,36.2,INCONCLUSIVE,methods_disagree,0.48,60.0,,,,,0.0
+Bangladesh,100-4974.mp4,Institute of Child & Mother Health,3,40.0,False,2-11,False,,42.5,40.1,INCONCLUSIVE,methods_disagree,0.56,57.8,,,,,2.5
+Bangladesh,100-4978.mp4,Institute of Child & Mother Health,13,34.5,False,12-59,False,34.0,34.0,33.0,NOT_FAST,ok,0.66,60.0,,,,0.5,0.5
+Bangladesh,100-4986.mp4,Institute of Child & Mother Health,2,41.0,False,2-11,False,19.0,19.0,18.7,NOT_FAST,ok,0.61,60.0,,,,22.0,22.0
+Bangladesh,100-4990.mp4,Institute of Child & Mother Health,2,21.0,False,2-11,False,20.4,20.4,21.2,NOT_FAST,ok,0.45,52.9,,,,0.6000000000000014,0.6000000000000014
+Bangladesh,100-4992.mp4,Institute of Child & Mother Health,36,22.5,False,12-59,False,25.4,25.4,25.0,NOT_FAST,ok,0.68,59.0,,,,2.8999999999999986,2.8999999999999986
+Bangladesh,100-4996.mp4,Institute of Child & Mother Health,3,55.0,False,2-11,True,26.0,26.0,24.7,NOT_FAST,ok,0.51,60.0,,,,29.0,29.0
+Bangladesh,100-5001.mp4,Institute of Child & Mother Health,3,39.5,False,2-11,False,41.0,41.0,40.6,NOT_FAST,ok,0.79,60.0,,,,1.5,1.5
+Bangladesh,100-5004.mp4,Institute of Child & Mother Health,14,35.0,False,12-59,False,,22.0,19.0,INCONCLUSIVE,methods_disagree,0.35,60.0,,,,,13.0
+Bangladesh,100-5006.mp4,Institute of Child & Mother Health,2,48.5,True,2-11,False,47.6,47.6,47.3,NOT_FAST,ok,0.57,55.4,,,,0.8999999999999986,0.8999999999999986
+Bangladesh,100-5015.mp4,Institute of Child & Mother Health,3,46.0,False,2-11,False,,47.0,44.0,INCONCLUSIVE,methods_disagree,0.43,60.0,,,,,1.0
+Bangladesh,100-5013.mp4,Institute of Child & Mother Health,9,36.5,False,2-11,False,37.0,37.0,38.4,NOT_FAST,ok,0.63,60.0,,,,0.5,0.5
+Bangladesh,100-5024.mp4,Institute of Child & Mother Health,4,37.0,False,2-11,False,36.0,36.0,36.3,NOT_FAST,ok,0.83,60.0,,,,1.0,1.0
+Bangladesh,100-5018.mp4,Institute of Child & Mother Health,7,62.0,False,2-11,True,63.2,63.2,64.1,FAST,ok,0.73,59.8,,,,1.2000000000000028,1.2000000000000028
+Bangladesh,100-5020.mp4,Institute of Child & Mother Health,2,56.0,False,2-11,True,19.6,19.6,19.9,NOT_FAST,ok,0.7,58.2,,,,36.4,36.4
+Bangladesh,100-5022.mp4,Institute of Child & Mother Health,7,35.0,False,2-11,False,35.0,35.0,34.1,NOT_FAST,ok,0.62,60.0,,,,0.0,0.0
+Bangladesh,100-5027.mp4,Institute of Child & Mother Health,3,82.0,False,2-11,True,,22.0,21.5,INCONCLUSIVE,weak_signal,0.35,60.0,,,,,60.0
+Bangladesh,100-5037.mp4,Institute of Child & Mother Health,24,31.0,False,12-59,False,30.3,30.3,30.9,NOT_FAST,ok,0.78,57.5,,,,0.6999999999999993,0.6999999999999993
+Bangladesh,100-5032.mp4,Institute of Child & Mother Health,2,40.0,False,2-11,False,22.0,22.0,23.3,NOT_FAST,ok,0.6,54.6,,,,18.0,18.0
+Bangladesh,100-5035.mp4,Institute of Child & Mother Health,18,47.5,False,12-59,True,,48.0,52.5,INCONCLUSIVE,methods_disagree,0.35,60.0,,,,,0.5
+Bangladesh,100-5043.mp4,Institute of Child & Mother Health,10,32.5,False,2-11,False,32.0,32.0,33.1,NOT_FAST,ok,0.74,60.0,,,,0.5,0.5
+Bangladesh,100-5039.mp4,Institute of Child & Mother Health,2,65.0,False,2-11,True,,65.0,67.6,INCONCLUSIVE,methods_disagree,0.58,60.0,,,,,0.0
+Bangladesh,100-5049.mp4,Institute of Child & Mother Health,9,35.0,False,2-11,False,24.0,24.0,24.7,NOT_FAST,ok,0.62,60.0,,,,11.0,11.0
+Bangladesh,100-5053.mp4,Institute of Child & Mother Health,14,33.0,False,12-59,False,33.0,33.0,34.3,NOT_FAST,ok,0.68,60.0,,,,0.0,0.0
+Bangladesh,100-5060.mp4,Institute of Child & Mother Health,1,37.5,False,<2,False,36.0,36.0,36.8,NOT_FAST,ok,0.85,60.0,,,,1.5,1.5
+Bangladesh,100-5051.mp4,Institute of Child & Mother Health,4,48.0,True,2-11,False,48.0,48.0,48.9,BORDERLINE,borderline,0.64,60.0,,,,0.0,0.0
+Bangladesh,100-5057.mp4,Institute of Child & Mother Health,4,38.0,False,2-11,False,36.7,36.7,37.5,NOT_FAST,ok,0.61,58.8,,,,1.2999999999999972,1.2999999999999972
+Bangladesh,100-5055.mp4,Institute of Child & Mother Health,1,57.5,False,<2,False,,25.0,21.1,INCONCLUSIVE,weak_signal,0.27,60.0,,,,,32.5
+Bangladesh,100-5063.mp4,Institute of Child & Mother Health,8,61.0,False,2-11,True,61.0,61.0,62.8,FAST,ok,0.71,60.0,,,,0.0,0.0
+Bangladesh,100-5088.mp4,Upazila Health Complex,49,21.5,False,12-59,False,22.1,22.1,20.9,NOT_FAST,ok,0.61,54.4,,,,0.6000000000000014,0.6000000000000014
+Bangladesh,100-5090.mp4,Upazila Health Complex,38,27.5,False,12-59,False,28.0,28.0,26.5,NOT_FAST,ok,0.6,60.0,,,,0.5,0.5
+Bangladesh,100-5104.mp4,Upazila Health Complex,7,58.0,False,2-11,True,58.0,58.0,58.3,FAST,ok,0.81,60.0,,,,0.0,0.0
+Bangladesh,100-5099.mp4,Upazila Health Complex,18,21.5,False,12-59,False,,21.0,19.4,INCONCLUSIVE,weak_signal,0.37,60.0,,,,,0.5
+Bangladesh,100-5106.mp4,Upazila Health Complex,30,25.0,False,12-59,False,28.4,28.4,28.4,NOT_FAST,ok,0.73,57.0,,,,3.3999999999999986,3.3999999999999986
+Bangladesh,100-5110.mp4,Upazila Health Complex,8,67.5,False,2-11,True,67.0,67.0,67.6,FAST,ok,0.78,60.0,,,,0.5,0.5
+Bangladesh,100-5126.mp4,Upazila Health Complex,5,51.0,True,2-11,True,54.9,54.9,55.6,FAST,ok,0.73,57.9,,,,3.8999999999999986,3.8999999999999986
+Bangladesh,100-5118.mp4,Upazila Health Complex,59,45.5,False,12-59,True,45.0,45.0,43.1,FAST,ok,0.61,60.0,,,,0.5,0.5
+Bangladesh,100-5132.mp4,Upazila Health Complex,53,29.0,False,12-59,False,,29.0,31.2,INCONCLUSIVE,methods_disagree,0.5,60.0,,,,,0.0
+Bangladesh,100-5134.mp4,Upazila Health Complex,7,24.0,False,2-11,False,24.5,24.5,24.1,NOT_FAST,ok,0.78,58.7,,,,0.5,0.5
+Bangladesh,100-5138.mp4,Upazila Health Complex,1,45.5,False,<2,False,44.0,44.0,44.7,NOT_FAST,ok,0.84,60.0,,,,1.5,1.5
+Bangladesh,100-5146.mp4,Upazila Health Complex,36,33.5,False,12-59,False,31.6,31.6,31.4,NOT_FAST,ok,0.78,55.1,,,,1.8999999999999986,1.8999999999999986
+Bangladesh,100-5151.mp4,Upazila Health Complex,7,52.0,True,2-11,True,51.1,51.1,50.2,BORDERLINE,borderline,0.58,56.4,,,,0.8999999999999986,0.8999999999999986
+Bangladesh,100-5153.mp4,Upazila Health Complex,17,27.5,False,12-59,False,,27.9,30.5,INCONCLUSIVE,methods_disagree,0.52,58.0,,,,,0.3999999999999986
+Bangladesh,100-5154.mp4,Upazila Health Complex,5,50.0,True,2-11,True,,25.4,21.9,INCONCLUSIVE,weak_signal,0.24,59.0,,,,,24.6
+Bangladesh,100-5161.mp4,Upazila Health Complex,1,37.5,False,<2,False,21.1,21.1,21.7,NOT_FAST,ok,0.59,56.9,,,,16.4,16.4
+Bangladesh,100-5156.mp4,Upazila Health Complex,22,52.0,False,12-59,True,52.0,52.0,52.1,FAST,ok,0.83,60.0,,,,0.0,0.0
+Bangladesh,100-5158.mp4,Upazila Health Complex,19,51.5,False,12-59,True,51.0,51.0,51.5,FAST,ok,0.8,60.0,,,,0.5,0.5
+Bangladesh,100-5165.mp4,Upazila Health Complex,8,29.5,False,2-11,False,41.1,41.1,41.7,NOT_FAST,ok,0.65,57.0,,,,11.600000000000001,11.600000000000001
+Bangladesh,100-5163.mp4,Upazila Health Complex,37,63.5,False,12-59,True,27.0,27.0,25.9,NOT_FAST,ok,0.68,60.0,,,,36.5,36.5
+Bangladesh,100-5169.mp4,Upazila Health Complex,36,25.5,False,12-59,False,26.0,26.0,25.7,NOT_FAST,ok,0.78,60.0,,,,0.5,0.5
+Bangladesh,100-5167.mp4,Upazila Health Complex,9,24.0,False,2-11,False,24.0,24.0,23.6,NOT_FAST,ok,0.72,60.0,,,,0.0,0.0
+Bangladesh,100-5173.mp4,Upazila Health Complex,12,56.5,False,12-59,True,23.1,23.1,23.1,NOT_FAST,ok,0.58,57.1,,,,33.4,33.4
+Bangladesh,100-5175.mp4,Upazila Health Complex,16,52.5,False,12-59,True,,19.8,21.1,INCONCLUSIVE,weak_signal,0.31,57.6,,,,,32.7
+Bangladesh,100-5179.mp4,Upazila Health Complex,53,24.0,False,12-59,False,24.0,24.0,22.5,NOT_FAST,ok,0.54,60.0,,,,0.0,0.0
+Bangladesh,100-5181.mp4,Upazila Health Complex,42,20.0,False,12-59,False,21.4,21.4,19.5,NOT_FAST,ok,0.56,56.2,,,,1.3999999999999986,1.3999999999999986
+Bangladesh,100-5185.mp4,Upazila Health Complex,18,36.5,False,12-59,False,42.8,42.8,43.6,FAST,ok,0.65,54.6,,,,6.299999999999997,6.299999999999997
+Bangladesh,100-5187.mp4,Upazila Health Complex,27,33.0,False,12-59,False,,39.0,49.7,INCONCLUSIVE,methods_disagree,0.0,60.0,,,,,6.0
+Bangladesh,100-5189.mp4,Upazila Health Complex,26,29.0,False,12-59,False,29.0,29.0,27.3,NOT_FAST,ok,0.65,60.0,,,,0.0,0.0
+Bangladesh,100-5191.mp4,Upazila Health Complex,59,27.0,False,12-59,False,28.0,28.0,26.9,NOT_FAST,ok,0.7,60.0,,,,1.0,1.0
+Bangladesh,100-5193.mp4,Upazila Health Complex,24,37.0,False,12-59,False,39.7,39.7,39.2,BORDERLINE,borderline,0.81,59.0,,,,2.700000000000003,2.700000000000003
+Bangladesh,100-5197.mp4,Upazila Health Complex,9,66.0,False,2-11,True,31.2,31.2,30.3,NOT_FAST,ok,0.58,57.7,,,,34.8,34.8
+Bangladesh,100-5195.mp4,Upazila Health Complex,24,36.0,False,12-59,False,35.0,35.0,35.2,NOT_FAST,ok,0.88,60.0,,,,1.0,1.0
+Bangladesh,100-5212.mp4,Upazila Health Complex,5,49.5,True,2-11,False,22.1,22.1,21.9,NOT_FAST,ok,0.63,57.1,,,,27.4,27.4
+Bangladesh,100-5216.mp4,Upazila Health Complex,9,28.0,False,2-11,False,23.0,23.0,22.1,NOT_FAST,ok,0.58,60.0,,,,5.0,5.0
+Bangladesh,100-5202.mp4,Upazila Health Complex,2,34.5,False,2-11,False,,30.8,28.7,INCONCLUSIVE,methods_disagree,0.46,56.6,,,,,3.6999999999999993
+Bangladesh,100-5221.mp4,Upazila Health Complex,1,30.0,False,<2,False,25.0,25.0,25.3,NOT_FAST,ok,0.77,60.0,,,,5.0,5.0
+Bangladesh,100-5225.mp4,Upazila Health Complex,18,35.5,False,12-59,False,,40.6,52.0,INCONCLUSIVE,methods_disagree,0.0,50.3,,,,,5.100000000000001
+Bangladesh,100-5232.mp4,Upazila Health Complex,48,27.5,False,12-59,False,29.0,29.0,28.6,NOT_FAST,ok,0.79,60.0,,,,1.5,1.5
+Bangladesh,100-5239.mp4,Upazila Health Complex,24,46.0,False,12-59,True,32.6,32.6,33.1,NOT_FAST,ok,0.68,59.0,,,,13.399999999999999,13.399999999999999
+Bangladesh,100-5241.mp4,Upazila Health Complex,6,70.0,False,2-11,True,,72.0,75.0,INCONCLUSIVE,methods_disagree,0.54,60.0,,,,,2.0
+Bangladesh,100-5243.mp4,Upazila Health Complex,3,32.0,False,2-11,False,26.0,26.0,24.8,NOT_FAST,ok,0.59,60.0,,,,6.0,6.0
+Bangladesh,100-5251.mp4,Upazila Health Complex,0,45.0,False,<2,False,47.0,47.0,47.4,NOT_FAST,ok,0.47,60.0,,,,2.0,2.0
+Bangladesh,100-5259.mp4,Upazila Health Complex,1,41.0,False,<2,False,40.0,40.0,41.2,NOT_FAST,ok,0.78,60.0,,,,1.0,1.0
+Bangladesh,100-5267.mp4,Upazila Health Complex,24,35.0,False,12-59,False,34.0,34.0,35.2,NOT_FAST,ok,0.77,60.0,,,,1.0,1.0
+Bangladesh,100-5265.mp4,Upazila Health Complex,13,34.0,False,12-59,False,33.0,33.0,33.6,NOT_FAST,ok,0.76,60.0,,,,1.0,1.0
+Bangladesh,100-5271.mp4,Upazila Health Complex,0,58.5,True,<2,False,,22.8,25.7,INCONCLUSIVE,methods_disagree,0.39,55.2,,,,,35.7
+Bangladesh,100-5276.mp4,Upazila Health Complex,24,37.0,False,12-59,False,,20.5,17.9,INCONCLUSIVE,methods_disagree,0.44,55.6,,,,,16.5
+Bangladesh,100-5284.mp4,Upazila Health Complex,0,52.0,False,<2,False,,53.0,48.7,INCONCLUSIVE,methods_disagree,0.37,60.0,,,,,1.0
+Bangladesh,100-5280.mp4,Upazila Health Complex,5,72.0,False,2-11,True,71.0,71.0,70.3,FAST,ok,0.69,60.0,,,,1.0,1.0
+Bangladesh,100-5282.mp4,Upazila Health Complex,17,58.5,False,12-59,True,,59.0,61.6,INCONCLUSIVE,methods_disagree,0.59,60.0,,,,,0.5
+Bangladesh,100-5293.mp4,Upazila Health Complex,17,68.5,False,12-59,True,68.0,68.0,69.1,FAST,ok,0.79,60.0,,,,0.5,0.5
+Bangladesh,100-5291.mp4,Upazila Health Complex,9,50.0,True,2-11,True,,50.0,53.2,INCONCLUSIVE,methods_disagree,0.5,60.0,,,,,0.0
+Bangladesh,100-5286.mp4,Upazila Health Complex,39,38.0,True,12-59,False,,38.7,41.4,INCONCLUSIVE,methods_disagree,0.53,58.9,,,,,0.7000000000000028
+Bangladesh,100-5288.mp4,Upazila Health Complex,48,40.0,True,12-59,True,,42.0,46.6,INCONCLUSIVE,methods_disagree,0.38,60.0,,,,,2.0
+Bangladesh,100-5294.mp4,Upazila Health Complex,48,30.0,False,12-59,False,30.8,30.8,31.4,NOT_FAST,ok,0.65,58.5,,,,0.8000000000000007,0.8000000000000007
+Bangladesh,100-5296.mp4,Upazila Health Complex,7,33.0,False,2-11,False,32.0,32.0,31.7,NOT_FAST,ok,0.71,60.0,,,,1.0,1.0
+Bangladesh,100-5300.mp4,Upazila Health Complex,30,26.5,False,12-59,False,,26.0,28.4,INCONCLUSIVE,methods_disagree,0.58,60.0,,,,,0.5
+Bangladesh,100-5302.mp4,Upazila Health Complex,7,61.5,False,2-11,True,,62.0,64.5,INCONCLUSIVE,methods_disagree,0.57,60.0,,,,,0.5
+Bangladesh,100-5304.mp4,Upazila Health Complex,53,31.5,False,12-59,False,,31.0,33.6,INCONCLUSIVE,methods_disagree,0.5,60.0,,,,,0.5
+Bangladesh,100-5306.mp4,Upazila Health Complex,5,30.0,False,2-11,False,30.0,30.0,29.9,NOT_FAST,ok,0.86,60.0,,,,0.0,0.0
+Bangladesh,100-5309.mp4,Upazila Health Complex,48,32.5,False,12-59,False,34.9,34.9,36.5,NOT_FAST,ok,0.49,58.4,,,,2.3999999999999986,2.3999999999999986
+Bangladesh,100-5312.mp4,Upazila Health Complex,2,53.0,False,2-11,True,,57.0,50.4,INCONCLUSIVE,methods_disagree,0.19,60.0,,,,,4.0
+Bangladesh,100-5320.mp4,Upazila Health Complex,6,27.5,False,2-11,False,28.4,28.4,29.0,NOT_FAST,ok,0.63,57.1,,,,0.8999999999999986,0.8999999999999986
+Bangladesh,100-5314.mp4,Upazila Health Complex,54,24.5,False,12-59,False,23.4,23.4,24.4,NOT_FAST,ok,0.69,59.0,,,,1.1000000000000014,1.1000000000000014
+Bangladesh,100-5318.mp4,Upazila Health Complex,2,58.5,False,2-11,True,23.8,23.8,22.6,NOT_FAST,ok,0.5,57.9,,,,34.7,34.7
+Bangladesh,100-5316.mp4,Upazila Health Complex,42,68.5,False,12-59,True,,68.0,71.4,INCONCLUSIVE,methods_disagree,0.57,60.0,,,,,0.5
+Bangladesh,100-5321.mp4,Upazila Health Complex,11,41.0,False,2-11,False,42.0,42.0,40.2,NOT_FAST,ok,0.68,60.0,,,,1.0,1.0
+Bangladesh,100-5324.mp4,Upazila Health Complex,36,48.0,False,12-59,True,46.9,46.9,48.6,FAST,ok,0.51,58.8,,,,1.1000000000000014,1.1000000000000014
+Bangladesh,100-5332.mp4,Upazila Health Complex,10,25.0,False,2-11,False,25.0,25.0,24.5,NOT_FAST,ok,0.74,60.0,,,,0.0,0.0
+Bangladesh,100-5327.mp4,Upazila Health Complex,7,51.5,True,2-11,True,61.0,61.0,62.7,FAST,ok,0.58,60.0,,,,9.5,9.5
+Bangladesh,100-5335.mp4,Upazila Health Complex,36,31.5,False,12-59,False,32.0,32.0,30.9,NOT_FAST,ok,0.7,60.0,,,,0.5,0.5
+Bangladesh,100-5339.mp4,Upazila Health Complex,42,27.0,False,12-59,False,,28.0,19.9,INCONCLUSIVE,methods_disagree,0.08,60.0,,,,,1.0
+Bangladesh,100-5341.mp4,Upazila Health Complex,36,35.0,False,12-59,False,35.0,35.0,33.8,NOT_FAST,ok,0.76,60.0,,,,0.0,0.0
+Bangladesh,100-5337.mp4,Upazila Health Complex,24,35.5,False,12-59,False,35.0,35.0,35.2,NOT_FAST,ok,0.85,60.0,,,,0.5,0.5
+Bangladesh,100-5345.mp4,Upazila Health Complex,2,49.0,True,2-11,False,,27.5,23.7,INCONCLUSIVE,methods_disagree,0.34,59.0,,,,,21.5
+Bangladesh,100-5348.mp4,Upazila Health Complex,32,40.5,True,12-59,True,,40.0,44.8,INCONCLUSIVE,methods_disagree,0.39,60.0,,,,,0.5
+Bangladesh,100-5350.mp4,Upazila Health Complex,36,35.0,False,12-59,False,33.0,33.0,33.1,NOT_FAST,ok,0.85,60.0,,,,2.0,2.0
+Bangladesh,100-5352.mp4,Upazila Health Complex,36,38.0,True,12-59,False,28.5,28.5,27.3,NOT_FAST,ok,0.56,59.0,,,,9.5,9.5
+Bangladesh,100-5354.mp4,Upazila Health Complex,13,38.5,True,12-59,False,,42.0,48.9,INCONCLUSIVE,methods_disagree,0.24,60.0,,,,,3.5
+Bangladesh,100-5358.mp4,Upazila Health Complex,48,30.5,False,12-59,False,38.0,38.0,37.6,BORDERLINE,borderline,0.55,60.0,,,,7.5,7.5
+Bangladesh,100-5356.mp4,Upazila Health Complex,6,45.5,False,2-11,False,,51.0,48.4,INCONCLUSIVE,methods_disagree,0.57,60.0,,,,,5.5
+Bangladesh,100-5365.mp4,Upazila Health Complex,1,77.0,False,<2,True,28.0,28.0,29.3,NOT_FAST,ok,0.59,60.0,,,,49.0,49.0
+Bangladesh,100-5361.mp4,Upazila Health Complex,30,38.5,True,12-59,False,38.0,38.0,38.8,BORDERLINE,borderline,0.79,60.0,,,,0.5,0.5
+Bangladesh,100-5373.mp4,Upazila Health Complex,13,28.0,False,12-59,False,28.0,28.0,26.4,NOT_FAST,ok,0.66,60.0,,,,0.0,0.0
+Bangladesh,100-5363.mp4,Upazila Health Complex,6,56.5,False,2-11,True,56.0,56.0,56.0,FAST,ok,0.91,60.0,,,,0.5,0.5
+Bangladesh,100-5371.mp4,Upazila Health Complex,0,49.0,False,<2,False,,47.0,42.1,INCONCLUSIVE,methods_disagree,0.33,60.0,,,,,2.0
+Bangladesh,100-5377.mp4,Upazila Health Complex,30,27.5,False,12-59,False,26.0,26.0,24.2,NOT_FAST,ok,0.48,60.0,,,,1.5,1.5
+Bangladesh,100-5369.mp4,Upazila Health Complex,16,35.5,False,12-59,False,35.0,35.0,35.4,NOT_FAST,ok,0.83,60.0,,,,0.5,0.5
+Bangladesh,100-5382.mp4,Upazila Health Complex,19,47.0,False,12-59,True,47.0,47.0,47.8,FAST,ok,0.86,60.0,,,,0.0,0.0
+Bangladesh,100-5385.mp4,Upazila Health Complex,5,69.5,False,2-11,True,32.1,32.1,32.6,NOT_FAST,ok,0.66,56.0,,,,37.4,37.4
+Bangladesh,100-5388.mp4,Upazila Health Complex,55,23.0,False,12-59,False,22.0,22.0,23.5,NOT_FAST,ok,0.57,60.0,,,,1.0,1.0
+Bangladesh,100-5396.mp4,Community Clinic,22,39.5,True,12-59,False,22.0,22.0,21.9,NOT_FAST,ok,0.51,60.0,,,,17.5,17.5
+Bangladesh,100-5465.mp4,Community Clinic,8,23.0,False,2-11,False,23.0,23.0,23.3,NOT_FAST,ok,0.66,60.0,,,,0.0,0.0
+Bangladesh,100-5458.mp4,Community Clinic,32,35.0,False,12-59,False,,34.0,32.0,INCONCLUSIVE,methods_disagree,0.53,60.0,,,,,1.0
+Bangladesh,100-5460.mp4,Community Clinic,36,28.0,False,12-59,False,,23.0,20.8,INCONCLUSIVE,methods_disagree,0.49,60.0,,,,,5.0
+Bangladesh,100-5462.mp4,Community Clinic,15,33.0,False,12-59,False,35.0,35.0,33.6,NOT_FAST,ok,0.51,60.0,,,,2.0,2.0
+Bangladesh,100-5467.mp4,Community Clinic,10,23.5,False,2-11,False,22.4,22.4,21.8,NOT_FAST,ok,0.52,59.0,,,,1.1000000000000014,1.1000000000000014
+Bangladesh,100-5471.mp4,Community Clinic,56,19.5,False,12-59,False,24.0,24.0,24.0,NOT_FAST,ok,0.6,60.0,,,,4.5,4.5
+Bangladesh,100-5484.mp4,Community Clinic,9,34.0,False,2-11,False,25.9,25.9,27.2,NOT_FAST,ok,0.41,53.3,,,,8.100000000000001,8.100000000000001
+Bangladesh,100-5479.mp4,Community Clinic,54,25.5,False,12-59,False,25.0,25.0,26.4,NOT_FAST,ok,0.62,60.0,,,,0.5,0.5
+Bangladesh,100-5498.mp4,Community Clinic,31,41.0,True,12-59,True,40.0,40.0,41.1,BORDERLINE,borderline,0.6,60.0,,,,1.0,1.0
+Bangladesh,100-5503.mp4,Community Clinic,14,37.0,False,12-59,False,37.0,37.0,37.4,NOT_FAST,ok,0.78,60.0,,,,0.0,0.0
+Bangladesh,100-5510.mp4,Community Clinic,24,39.5,True,12-59,False,,38.0,40.9,INCONCLUSIVE,methods_disagree,0.55,60.0,,,,,1.5
+Bangladesh,100-5514.mp4,Community Clinic,42,31.5,False,12-59,False,,32.0,29.3,INCONCLUSIVE,methods_disagree,0.48,60.0,,,,,0.5
+Bangladesh,100-5516.mp4,Community Clinic,15,44.0,False,12-59,True,,43.0,45.2,INCONCLUSIVE,methods_disagree,0.57,60.0,,,,,1.0
+Bangladesh,100-5518.mp4,Community Clinic,48,32.5,False,12-59,False,,36.0,33.5,INCONCLUSIVE,methods_disagree,0.44,60.0,,,,,3.5
+Bangladesh,100-5601.mp4,Community Clinic,11,31.0,False,2-11,False,22.0,22.0,21.9,NOT_FAST,ok,0.73,60.0,,,,9.0,9.0
+Bangladesh,100-5603.mp4,Community Clinic,19,30.5,False,12-59,False,19.4,19.4,20.0,NOT_FAST,ok,0.68,58.6,,,,11.100000000000001,11.100000000000001
+Bangladesh,100-5613.mp4,Community Clinic,50,34.0,False,12-59,False,36.0,36.0,35.1,NOT_FAST,ok,0.7,60.0,,,,2.0,2.0
+Bangladesh,100-5615.mp4,Community Clinic,21,29.0,False,12-59,False,27.5,27.5,28.2,NOT_FAST,ok,0.73,58.9,,,,1.5,1.5
+Bangladesh,100-5620.mp4,Community Clinic,27,45.5,False,12-59,True,,44.0,46.5,INCONCLUSIVE,methods_disagree,0.62,60.0,,,,,1.5
+Bangladesh,100-5622.mp4,Community Clinic,10,37.0,False,2-11,False,37.0,37.0,36.5,NOT_FAST,ok,0.83,60.0,,,,0.0,0.0
+Bangladesh,100-5624.mp4,Community Clinic,46,36.5,False,12-59,False,21.5,21.5,21.1,NOT_FAST,ok,0.68,58.7,,,,15.0,15.0
+Bangladesh,100-5628.mp4,Community Clinic,8,39.0,False,2-11,False,39.0,39.0,38.6,NOT_FAST,ok,0.71,60.0,,,,0.0,0.0
+Bangladesh,100-5487.mp4,Community Clinic,15,30.5,False,12-59,False,30.0,30.0,28.4,NOT_FAST,ok,0.64,60.0,,,,0.5,0.5
+Bangladesh,100-5665.mp4,Community Clinic,39,29.0,False,12-59,False,28.4,28.4,27.3,NOT_FAST,ok,0.69,59.1,,,,0.6000000000000014,0.6000000000000014
+Bangladesh,100-5662.mp4,Community Clinic,53,16.0,False,12-59,False,18.0,18.0,19.2,NOT_FAST,ok,0.66,60.0,,,,2.0,2.0
+Bangladesh,100-5657.mp4,Community Clinic,8,45.0,False,2-11,False,45.0,45.0,46.3,NOT_FAST,ok,0.64,60.0,,,,0.0,0.0
+Bangladesh,100-5659.mp4,Community Clinic,46,21.5,False,12-59,False,21.0,21.0,22.1,NOT_FAST,ok,0.59,60.0,,,,0.5,0.5
+Bangladesh,100-5682.mp4,Community Clinic,7,60.0,False,2-11,True,22.9,22.9,23.7,NOT_FAST,ok,0.65,55.0,,,,37.1,37.1
+Bangladesh,100-5686.mp4,Community Clinic,35,33.0,False,12-59,False,31.0,31.0,32.5,NOT_FAST,ok,0.6,60.0,,,,2.0,2.0
+Bangladesh,100-5688.mp4,Community Clinic,53,25.5,False,12-59,False,27.0,27.0,27.9,NOT_FAST,ok,0.65,60.0,,,,1.5,1.5
+Bangladesh,100-5690.mp4,Community Clinic,25,37.0,False,12-59,False,,22.9,19.8,INCONCLUSIVE,methods_disagree,0.33,55.0,,,,,14.100000000000001
+Bangladesh,100-5694.mp4,Community Clinic,31,47.0,False,12-59,True,46.0,46.0,46.7,FAST,ok,0.8,60.0,,,,1.0,1.0
+Bangladesh,100-5700.mp4,Community Clinic,12,35.5,False,12-59,False,,41.4,39.2,INCONCLUSIVE,methods_disagree,0.52,56.6,,,,,5.899999999999999
+Bangladesh,100-5703.mp4,Community Clinic,38,23.5,False,12-59,False,,24.0,26.3,INCONCLUSIVE,methods_disagree,0.54,60.0,,,,,0.5
+Bangladesh,100-5713.mp4,Community Clinic,47,28.5,False,12-59,False,27.0,27.0,26.5,NOT_FAST,ok,0.74,60.0,,,,1.5,1.5
+Bangladesh,100-5715.mp4,Community Clinic,48,19.0,False,12-59,False,18.0,18.0,19.4,NOT_FAST,ok,0.61,60.0,,,,1.0,1.0
+Bangladesh,100-5390.mp4,Community Clinic,56,21.0,False,12-59,False,21.0,21.0,19.5,NOT_FAST,ok,0.4,60.0,,,,0.0,0.0
+Bangladesh,100-5392.mp4,Community Clinic,53,23.5,False,12-59,False,22.9,22.9,22.4,NOT_FAST,ok,0.57,57.8,,,,0.6000000000000014,0.6000000000000014
+Bangladesh,100-5398.mp4,Community Clinic,56,28.0,False,12-59,False,28.6,28.6,28.2,NOT_FAST,ok,0.77,58.8,,,,0.6000000000000014,0.6000000000000014
+Bangladesh,100-5400.mp4,Community Clinic,17,55.5,False,12-59,True,55.0,55.0,56.8,FAST,ok,0.71,60.0,,,,0.5,0.5
+Bangladesh,100-5402.mp4,Community Clinic,18,35.0,False,12-59,False,36.0,36.0,34.1,NOT_FAST,ok,0.59,60.0,,,,1.0,1.0
+Bangladesh,100-5404.mp4,Community Clinic,8,42.0,False,2-11,False,19.0,19.0,18.2,NOT_FAST,ok,0.42,60.0,,,,23.0,23.0
+Bangladesh,100-5410.mp4,Community Clinic,6,42.0,False,2-11,False,43.9,43.9,45.5,NOT_FAST,ok,0.64,58.7,,,,1.8999999999999986,1.8999999999999986
+Bangladesh,100-5424.mp4,Community Clinic,56,35.0,False,12-59,False,36.0,36.0,37.3,NOT_FAST,ok,0.65,60.0,,,,1.0,1.0
+Bangladesh,100-5421.mp4,Community Clinic,40,25.0,False,12-59,False,,26.0,24.0,INCONCLUSIVE,methods_disagree,0.55,60.0,,,,,1.0
+Bangladesh,100-5442.mp4,Community Clinic,37,36.5,False,12-59,False,,38.0,36.0,INCONCLUSIVE,methods_disagree,0.59,60.0,,,,,1.5
+Bangladesh,100-5444.mp4,Community Clinic,48,31.5,False,12-59,False,,32.6,34.6,INCONCLUSIVE,methods_disagree,0.51,59.0,,,,,1.1000000000000014
+Bangladesh,100-5440.mp4,Community Clinic,17,39.0,True,12-59,False,,18.1,25.0,INCONCLUSIVE,methods_disagree,0.16,49.7,,,,,20.9
+Bangladesh,100-5454.mp4,Community Clinic,51,35.0,False,12-59,False,35.0,35.0,36.8,NOT_FAST,ok,0.58,60.0,,,,0.0,0.0
+Bangladesh,100-5473.mp4,Community Clinic,48,23.5,False,12-59,False,26.0,26.0,24.4,NOT_FAST,ok,0.46,60.0,,,,2.5,2.5
+Bangladesh,100-5490.mp4,Community Clinic,50,21.0,False,12-59,False,21.0,21.0,20.6,NOT_FAST,ok,0.67,60.0,,,,0.0,0.0
+Bangladesh,100-5496.mp4,Community Clinic,36,41.0,True,12-59,True,,41.0,45.4,INCONCLUSIVE,methods_disagree,0.41,60.0,,,,,0.0
+Bangladesh,100-5493.mp4,Community Clinic,56,23.0,False,12-59,False,,24.0,26.8,INCONCLUSIVE,weak_signal,0.32,60.0,,,,,1.0
+Bangladesh,100-5521.mp4,Community Clinic,2,31.0,False,2-11,False,31.0,31.0,32.8,NOT_FAST,ok,0.54,60.0,,,,0.0,0.0
+Bangladesh,100-5548.mp4,Community Clinic,23,33.0,False,12-59,False,28.0,28.0,29.0,NOT_FAST,ok,0.78,60.0,,,,5.0,5.0
+Bangladesh,100-5551.mp4,Community Clinic,23,43.0,False,12-59,True,43.0,43.0,44.8,FAST,ok,0.6,60.0,,,,0.0,0.0
+Bangladesh,100-5553.mp4,Community Clinic,5,44.5,False,2-11,False,,23.4,21.1,INCONCLUSIVE,methods_disagree,0.42,56.5,,,,,21.1
+Bangladesh,100-5558.mp4,Community Clinic,57,29.5,False,12-59,False,,29.0,32.0,INCONCLUSIVE,methods_disagree,0.41,60.0,,,,,0.5
+Bangladesh,100-5555.mp4,Community Clinic,9,26.0,False,2-11,False,26.0,26.0,24.7,NOT_FAST,ok,0.59,60.0,,,,0.0,0.0
+Bangladesh,100-5567.mp4,Community Clinic,48,30.0,False,12-59,False,,34.0,29.8,INCONCLUSIVE,methods_disagree,0.35,58.3,,,,,4.0
+Bangladesh,100-5562.mp4,Community Clinic,36,34.0,False,12-59,False,,26.0,23.2,INCONCLUSIVE,methods_disagree,0.41,60.0,,,,,8.0
+Bangladesh,100-5560.mp4,Community Clinic,19,19.0,False,12-59,False,28.5,28.5,29.8,NOT_FAST,ok,0.66,58.9,,,,9.5,9.5
+Bangladesh,100-5565.mp4,Community Clinic,48,28.5,False,12-59,False,,29.0,25.8,INCONCLUSIVE,methods_disagree,0.49,60.0,,,,,0.5
+Bangladesh,100-5569.mp4,Community Clinic,54,23.5,False,12-59,False,22.0,22.0,20.4,NOT_FAST,ok,0.56,60.0,,,,1.5,1.5
+Bangladesh,100-5571.mp4,Community Clinic,11,32.0,False,2-11,False,27.0,27.0,26.0,NOT_FAST,ok,0.6,60.0,,,,5.0,5.0
+Bangladesh,100-5574.mp4,Community Clinic,7,45.0,False,2-11,False,,18.9,16.3,INCONCLUSIVE,methods_disagree,0.35,53.8,,,,,26.1
+Bangladesh,100-5578.mp4,Community Clinic,48,19.0,False,12-59,False,23.4,23.4,22.2,NOT_FAST,ok,0.49,59.0,,,,4.399999999999999,4.399999999999999
+Bangladesh,100-5580.mp4,Community Clinic,18,22.5,False,12-59,False,22.5,22.5,23.7,NOT_FAST,ok,0.62,58.7,,,,0.0,0.0
+Bangladesh,100-5582.mp4,Community Clinic,53,32.0,False,12-59,False,32.0,32.0,33.0,NOT_FAST,ok,0.65,60.0,,,,0.0,0.0
+Bangladesh,100-5584.mp4,Community Clinic,53,26.0,False,12-59,False,30.8,30.8,31.9,NOT_FAST,ok,0.51,52.6,,,,4.800000000000001,4.800000000000001
+Bangladesh,100-5587.mp4,Community Clinic,10,35.0,False,2-11,False,23.0,23.0,22.5,NOT_FAST,ok,0.67,60.0,,,,12.0,12.0
+Bangladesh,100-5589.mp4,Community Clinic,36,25.0,False,12-59,False,25.0,25.0,26.3,NOT_FAST,ok,0.71,60.0,,,,0.0,0.0
+Bangladesh,100-5630.mp4,Community Clinic,36,31.0,False,12-59,False,30.5,30.5,30.7,NOT_FAST,ok,0.73,59.0,,,,0.5,0.5
+Bangladesh,100-5632.mp4,Community Clinic,27,54.0,False,12-59,True,23.4,23.4,23.2,NOT_FAST,ok,0.45,58.9,,,,30.6,30.6
+Bangladesh,100-5634.mp4,Community Clinic,15,45.0,False,12-59,True,23.4,23.4,21.7,NOT_FAST,ok,0.54,58.9,,,,21.6,21.6
+Bangladesh,100-5648.mp4,Community Clinic,8,35.0,False,2-11,False,34.0,34.0,35.2,NOT_FAST,ok,0.72,60.0,,,,1.0,1.0
+Bangladesh,100-5643.mp4,Community Clinic,18,23.0,False,12-59,False,23.0,23.0,22.2,NOT_FAST,ok,0.7,60.0,,,,0.0,0.0
+Bangladesh,100-5645.mp4,Community Clinic,58,23.0,False,12-59,False,24.0,24.0,23.1,NOT_FAST,ok,0.55,60.0,,,,1.0,1.0
+Bangladesh,100-5650.mp4,Community Clinic,55,29.0,False,12-59,False,,33.6,38.9,INCONCLUSIVE,methods_disagree,0.32,59.0,,,,,4.600000000000001
+Bangladesh,100-5655.mp4,Community Clinic,10,27.0,False,2-11,False,26.0,26.0,27.3,NOT_FAST,ok,0.71,60.0,,,,1.0,1.0
+Bangladesh,100-5673.mp4,Community Clinic,20,26.0,False,12-59,False,22.0,22.0,22.1,NOT_FAST,ok,0.79,60.0,,,,4.0,4.0
+Bangladesh,100-5669.mp4,Community Clinic,57,26.5,False,12-59,False,26.0,26.0,25.1,NOT_FAST,ok,0.59,60.0,,,,0.5,0.5
+Bangladesh,100-5671.mp4,Community Clinic,58,26.0,False,12-59,False,,26.0,28.1,INCONCLUSIVE,methods_disagree,0.57,60.0,,,,,0.0
+Bangladesh,100-5429.mp4,Community Clinic,30,42.5,False,12-59,True,43.0,43.0,43.9,FAST,ok,0.67,60.0,,,,0.5,0.5
+Bangladesh,100-5431.mp4,Community Clinic,17,26.5,False,12-59,False,,27.0,24.8,INCONCLUSIVE,methods_disagree,0.51,60.0,,,,,0.5
+Bangladesh,100-5435.mp4,Community Clinic,22,34.0,False,12-59,False,,38.0,40.9,INCONCLUSIVE,methods_disagree,0.45,60.0,,,,,4.0
+Bangladesh,100-5450.mp4,Community Clinic,20,33.0,False,12-59,False,,35.0,38.1,INCONCLUSIVE,methods_disagree,0.39,60.0,,,,,2.0
+Bangladesh,100-5452.mp4,Community Clinic,47,30.0,False,12-59,False,30.0,30.0,28.3,NOT_FAST,ok,0.66,60.0,,,,0.0,0.0
+Bangladesh,100-5597.mp4,Community Clinic,32,28.0,False,12-59,False,25.5,25.5,24.4,NOT_FAST,ok,0.55,58.8,,,,2.5,2.5
+Bangladesh,100-5593.mp4,Community Clinic,56,28.0,False,12-59,False,,27.0,30.0,INCONCLUSIVE,methods_disagree,0.51,60.0,,,,,1.0
+Bangladesh,100-5605.mp4,Community Clinic,54,20.5,False,12-59,False,20.4,20.4,21.3,NOT_FAST,ok,0.55,59.0,,,,0.10000000000000142,0.10000000000000142
+Bangladesh,100-5609.mp4,Community Clinic,22,31.0,False,12-59,False,25.0,25.0,25.7,NOT_FAST,ok,0.78,60.0,,,,6.0,6.0
+Bangladesh,100-5679.mp4,Community Clinic,39,38.5,True,12-59,False,,27.0,30.2,INCONCLUSIVE,methods_disagree,0.49,60.0,,,,,11.5
+Bangladesh,100-5675.mp4,Community Clinic,8,40.5,False,2-11,False,26.9,26.9,26.3,NOT_FAST,ok,0.57,58.1,,,,13.600000000000001,13.600000000000001
+Bangladesh,100-5696.mp4,Community Clinic,59,30.5,False,12-59,False,31.4,31.4,32.9,NOT_FAST,ok,0.61,59.3,,,,0.8999999999999986,0.8999999999999986
+Bangladesh,100-5698.mp4,Community Clinic,12,37.5,False,12-59,False,38.7,38.7,39.6,BORDERLINE,borderline,0.68,59.0,,,,1.2000000000000028,1.2000000000000028
+Bangladesh,100-5719.mp4,Community Clinic,45,63.5,False,12-59,True,62.4,62.4,62.4,FAST,ok,0.73,57.7,,,,1.1000000000000014,1.1000000000000014
+Bangladesh,100-5721.mp4,Community Clinic,45,32.0,False,12-59,False,31.0,31.0,31.2,NOT_FAST,ok,0.71,60.0,,,,1.0,1.0
+Bangladesh,100-5717.mp4,Community Clinic,19,24.0,False,12-59,False,23.0,23.0,22.1,NOT_FAST,ok,0.68,60.0,,,,1.0,1.0
+Bangladesh,100-5723.mp4,Community Clinic,40,34.5,False,12-59,False,33.0,33.0,33.0,NOT_FAST,ok,0.75,60.0,,,,1.5,1.5
+Bangladesh,100-5725.mp4,Community Clinic,15,29.0,False,12-59,False,28.0,28.0,28.9,NOT_FAST,ok,0.76,60.0,,,,1.0,1.0
+Bangladesh,100-5726.mp4,Community Clinic,4,37.0,False,2-11,False,38.0,38.0,37.4,NOT_FAST,ok,0.8,60.0,,,,1.0,1.0
