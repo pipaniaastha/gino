@@ -5,7 +5,7 @@ unit-area Gaussian of sigma = 2 samples. Undoing the blur recovers the exact
 events, including ones at the clip edges or too close together to show as
 separate peaks.
 
-Writes ground_truth.csv, ground_truth_breaths.json and plots/ in eval/.
+Writes ground_truth.csv, ground_truth_breaths.json, odd_labels.csv and plots/ in eval/.
 
 Usage: python eval/ground_truth.py
 """
@@ -106,6 +106,8 @@ def main():
 
     table = pd.DataFrame(rows)[COLUMNS]
     table.to_csv(OUT / "ground_truth.csv", index=False, lineterminator="\n")
+    pd.DataFrame(notes, columns=["video_path", "note"]).to_csv(
+        OUT / "odd_labels.csv", index=False, lineterminator="\n")
     lines = ",\n".join(f"  {json.dumps(k)}: {json.dumps(v)}" for k, v in breaths.items())
     (OUT / "ground_truth_breaths.json").write_text(f"{{\n{lines}\n}}\n", newline="\n")
 

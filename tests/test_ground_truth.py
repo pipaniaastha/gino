@@ -39,5 +39,5 @@ def test_warnings():
 
 def test_splits_are_by_subject_and_unknown_is_final():
     splits = load_splits()
-    assert [split_for(s, splits) for s in ("S01", "S02", "S03", "S04")] == [
-        "tune", "tune", "check", "final"]
+    assert [split_for(s, splits) for s in ("S01", "S08", "S09", "BD_RR", "new")] == [
+        "tune", "tune", "final", "final", "final"]

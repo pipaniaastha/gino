@@ -12,17 +12,16 @@ Phone web app that counts a child's breaths from a 60-second video and flags fas
 
 ## Safety rules
 
-- Never diagnose. The only results are `FAST`, `NOT FAST` and `INCONCLUSIVE`.
+- Never diagnose. The only results are `FAST`, `NOT FAST`, `BORDERLINE` (within 2 breaths/min of the cut-off: count again) and `INCONCLUSIVE`.
 - Never guess on a weak signal. Return `INCONCLUSIVE` with a reason.
 - All user-facing text is in both Hindi and English.
 
 ## Evaluation rules
 
-Evaluate ONLY on the AIR dataset (no own recordings), split by subject (baby), never by video. Splits are in `eval/splits.csv`.
+Evaluate ONLY on the AIR and Bangladesh (BD_RR) datasets (no own recordings), split by subject (baby), never by video. Splits are in `eval/splits.csv`.
 
-- `tune` (S01, S02): may be used for tuning.
-- `check` (S03): look at results, never tune on it.
-- `final` (all subjects downloaded later): run once, at the very end. Subjects missing from `splits.csv` count as `final`.
+- `tune` (AIR S01-S08): may be used for tuning. Report per subject as well as overall.
+- `final` (AIR S09, S10 and the Bangladesh dataset in `data/BD_RR`): never run the counter on it until the single final run at the very end. Subjects missing from `splits.csv` count as `final`.
 
 ## Structure
 

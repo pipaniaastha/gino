@@ -3,6 +3,7 @@
 Usage:
     python scripts/download_air400.py --list
     python scripts/download_air400.py S01 S02 S03
+    python scripts/download_air400.py --labels-only     (all subjects, no videos)
 
 Files go to data/AIR_400/<subject>/ and existing complete files are skipped.
 Dataset: https://github.com/michaelwwan/air-400
@@ -23,6 +24,7 @@ FILE_ID = "1EW4H0hr6MU5iZQl-gW-FIeW-IC17Puzs"  # AIR_400.zip on Google Drive
 URL = f"https://drive.usercontent.google.com/download?id={FILE_ID}&export=download&confirm=t"
 DEST = Path(__file__).resolve().parents[1] / "data" / "AIR_400"
 CHUNK = 8 * 1024 * 1024
+LABEL_CHUNK = 64 * 1024  # labels are tiny; do not pull neighbouring video bytes
 MB = 1024 * 1024
 
 
@@ -123,17 +125,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("subjects", nargs="*", help="for example S01 S02 S03")
     parser.add_argument("--list", action="store_true", help="show subjects and sizes only")
+    parser.add_argument("--labels-only", action="store_true",
+                        help="fetch only .hdf5 files (default: every subject)")
     args = parser.parse_args()
-    if not args.list and not args.subjects:
-        parser.error("name at least one subject, or use --list")
+    if not (args.list or args.subjects or args.labels_only):
+        parser.error("name at least one subject, or use --list or --labels-only")
 
-    archive = zipfile.ZipFile(io.BufferedReader(HttpFile(URL), CHUNK))
+    chunk = LABEL_CHUNK if args.labels_only else CHUNK
+    archive = zipfile.ZipFile(io.BufferedReader(HttpFile(URL), chunk))
     entries = keep_pairs(
         [(e, p) for e in archive.infolist() if (p := subject_path(e.filename))]
     )
     if args.list:
         list_subjects(entries)
         return
+    if args.labels_only:
+        entries = [(e, p) for e, p in entries if p.suffix == ".hdf5"]
+        args.subjects = args.subjects or sorted({p.parts[0] for _, p in entries})
     missing = set(args.subjects) - {p.parts[0] for _, p in entries}
     if missing:
         sys.exit(f"Not in the archive: {', '.join(sorted(missing))}")

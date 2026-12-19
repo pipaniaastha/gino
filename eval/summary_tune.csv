@@ -1,0 +1,4 @@
+split,subset,videos,MAE,within2_%,within5_%,inconclusive_%,MAE_all,breath_precision,breath_recall
+tune,all,235,0.91,90.1,96.7,22.6,1.62,0.93,0.94
+tune,without odd labels,208,0.65,95.3,98.2,18.8,0.96,0.94,0.95
+tune,odd labels only,27,4.27,23.1,76.9,51.9,6.54,0.78,0.86
