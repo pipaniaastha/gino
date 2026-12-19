@@ -1,0 +1,12 @@
+# Dataset and recordings: never commit
+data/
+data/**/*.csv
+*.mp4
+*.hdf5
+
+# Python
+.venv/
+__pycache__/
+
+# AWS SAM
+.aws-sam/

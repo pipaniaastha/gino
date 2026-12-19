@@ -1,0 +1,8 @@
+opencv-python-headless
+numpy
+scipy<1.18
+h5py
+pandas
+matplotlib
+pytest
+boto3
