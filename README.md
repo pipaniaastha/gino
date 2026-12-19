@@ -115,13 +115,33 @@ v3 counts only inside the chest box and answers only when several counts agree. 
 
 On 120 drawn clips with phone sway, other moving objects, flicker, clocks and covered chests, v3 called 6 of 54 fast clips NOT FAST, where v2 called 27. It did not find more of them: both flagged 25, and v3 gave no answer for a third of all clips. These clips say nothing about accuracy on children. Full report: [eval/summary_stress.md](eval/summary_stress.md).
 
-### Charts
+### 4. Next to a trained model
 
-![What GINO said about fast-breathing children, by facility](docs/img/bangladesh_flagged.png)
+SIRGLab has published [a trained model for the same Bangladesh videos](https://github.com/SIRGLab/paediatric-respiratory-video-analysis). It was trained on this dataset. GINO has no trained model.
+
+| All children, no answer counts as wrong | GINO v3 | SIRGLab |
+| --- | --- | --- |
+| Children | 137, held-out hospital | 332, three facilities |
+| Sensitivity | 38.1% (16/42) | **88.1% (74/84)** |
+| Specificity | 72.6% (69/95) | **96.8% (240/248)** |
+
+**SIRGLab's model is clearly better.** Most of GINO's gap is videos it did not answer: 23 of the 42 fast-breathing children and 24 of the other 95.
+
+Shown separately, because it leaves out the 47 children GINO gave no answer for:
+
+| Answered videos only | GINO v3 |
+| --- | --- |
+| Sensitivity | 84.2% (16/19) |
+| Specificity | 97.2% (69/71) |
+| Average error | 3.81 |
+
+SIRGLab reports an average error of 2.57, measured on facilities held out from training. Its sensitivity and specificity are not labelled as held out. The two sets of children differ, so this is still a guide and not a head-to-head test.
 
 ![GINO next to SIRGLab](docs/img/benchmark.png)
 
-SIRGLab's published model was trained on this dataset and GINO was not, so this is a guide and not a like-for-like comparison.
+### Charts
+
+![What GINO said about fast-breathing children, by facility](docs/img/bangladesh_flagged.png)
 
 More charts: [error for each AIR baby](docs/img/air_error.png), [videos with no answer](docs/img/bangladesh_inconclusive.png).
 

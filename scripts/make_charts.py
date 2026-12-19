@@ -16,14 +16,15 @@ INK, SOFT, GRID = "#191919", "#666666", "#e6e6e6"
 ICMH = "Institute of Child & Mother Health"
 FACILITIES = {ICMH: "ICMH hospital\n(held out)", "Community Clinic": "Community Clinic\n(development)",
               "Upazila Health Complex": "Upazila HC\n(development)"}
-SIRGLAB = {"Sensitivity": 88.1, "Specificity": 96.8, "MAE": 2.57}  # published, as given to us
+# Published, all 332 children: https://github.com/SIRGLab/paediatric-respiratory-video-analysis
+SIRGLAB = {"Sensitivity": (74, 84), "Specificity": (240, 248)}
 
 
 def new_chart(title, subtitle, columns=1):
     plt.rcParams.update({"font.family": ["Segoe UI", "DejaVu Sans"], "font.size": 17,
                          "text.color": INK, "axes.labelcolor": SOFT, "xtick.color": SOFT, "ytick.color": INK})
     figure, axes = plt.subplots(1, columns, figsize=(16, 9), dpi=120,
-                                gridspec_kw={"width_ratios": [2, 1][:columns]})
+                                gridspec_kw={"width_ratios": [1] * columns})
     figure.subplots_adjust(left=0.2, right=0.95, top=0.74, bottom=0.14, wspace=0.35)
     figure.text(0.04, 0.925, title, fontsize=30, fontweight="bold", va="center")
     figure.text(0.04, 0.855, subtitle, fontsize=18, color=SOFT, va="center")
@@ -120,35 +121,42 @@ def inconclusive(v2, v3):
 
 
 def scores(t):
-    given = t[t["classification"] != "INCONCLUSIVE"]
-    flag = given["classification"].isin(["FAST", "BORDERLINE"])
-    error = (given["bpm"].astype(float) - given["ref_bpm"]).abs().mean()
-    return {"Sensitivity": 100 * flag[given["truly_fast"]].mean(),
-            "Specificity": 100 * (~flag)[~given["truly_fast"]].mean(), "MAE": error}
+    """{name: (right, children)}. A video with no answer counts as not right."""
+    flag, fast = t["classification"].isin(["FAST", "BORDERLINE"]), t["truly_fast"]
+    clear = t["classification"] == "NOT_FAST"
+    return {"Sensitivity": (int(flag[fast].sum()), int(fast.sum())),
+            "Specificity": (int(clear[~fast].sum()), int((~fast).sum()))}
 
 
-def benchmark(v2, v3):
-    versions = [("GINO v2", scores(v2[v2["group"] == ICMH]), ORANGE),
-                ("GINO v3 (current)", scores(v3[v3["group"] == ICMH]), BLUE),
-                ("SIRGLab, published", SIRGLAB, GREY)]
-    figure, (left, right) = new_chart("Closer to a model that was trained on this data",
-                                      "GINO: the 137 videos of the held-out hospital, answered ones only. SIRGLab: its published figures.", 2)
-    for ax, names in ((left, ("Sensitivity", "Specificity")), (right, ("MAE",))):
-        for y, name in enumerate(names):
-            for shift, (_, values, colour) in zip((-0.27, 0, 0.27), versions):
-                ax.barh(y + shift, values[name], 0.24, color=colour)
-                label_bar(ax, values[name], y + shift, f"{values[name]:.1f}" + ("" if name == "MAE" else "%"))
-        ax.set_yticks(range(len(names)), ["Average\nerror"] if names == ("MAE",) else names)
-        ax.invert_yaxis()
-    left.set_xlim(0, 115)
-    left.set_xticks(range(0, 101, 25))
-    left.set_xlabel("% of children, higher is better")
-    right.set_xlim(0, 11)
-    right.set_xlabel("Breaths per minute, lower is better")
-    left.legend([plt.Rectangle((0, 0), 1, 1, color=v[2]) for v in versions], [v[0] for v in versions],
-                frameon=False, ncols=3, loc="lower left", bbox_to_anchor=(-0.2, 1.0))
-    save(figure, "benchmark.png", "Different videos, so a guide only. Counting unanswered videos too, GINO's sensitivity "
-         "there is 17% (v2) and 38% (v3).")
+def benchmark(_, v3):
+    hospital = v3[v3["group"] == ICMH]
+    answered = hospital[hospital["classification"] != "INCONCLUSIVE"]
+    gino, sirglab = ("GINO v3, no trained model", BLUE), ("SIRGLab, trained on this dataset", GREY)
+    figure, axes = new_chart("A trained model still finds far more fast breathers",
+                             "GINO: 137 children at a hospital held out from its development. "
+                             "SIRGLab: its published figures, 332 children.", 2)
+    panels = [("ALL CHILDREN\nNo answer counts as wrong", [(scores(hospital), gino), (SIRGLAB, sirglab)]),
+              (f"ANSWERED ONLY\nLeaves out {len(hospital) - len(answered)} of {len(hospital)} children",
+               [(scores(answered), gino)])]
+    for ax, (title, series) in zip(axes, panels):
+        for y, name in enumerate(SIRGLAB):
+            for i, (values, (_, colour)) in enumerate(series):
+                place = y + 0.36 * (i - (len(series) - 1) / 2)
+                right, total = values[name]
+                ax.barh(place, 100 * right / total, 0.33, color=colour)
+                label_bar(ax, 100 * right / total, place, f"{100 * right / total:.1f}%  ({right}/{total})")
+        ax.set_title(title, loc="left", fontsize=17, fontweight="bold", pad=14)
+        ax.set_yticks(range(2), ["Sensitivity\n(fast, flagged)", "Specificity\n(not fast, said so)"])
+        ax.set_ylim(1.5, -0.5)
+        ax.set_xlim(0, 140)
+        ax.set_xticks(range(0, 101, 25))
+        ax.set_xlabel("% of children")
+    axes[1].set_yticks([])
+    figure.subplots_adjust(left=0.17, right=0.98, top=0.68, bottom=0.14, wspace=0.06)
+    figure.legend([plt.Rectangle((0, 0), 1, 1, color=c) for _, c in (gino, sirglab)], [n for n, _ in (gino, sirglab)],
+                  frameon=False, ncols=2, loc="center left", bbox_to_anchor=(0.03, 0.80))
+    save(figure, "benchmark.png", "Flagged = FAST or BORDERLINE. SIRGLab does not label its sensitivity and specificity "
+         "as facility-held-out. github.com/SIRGLab/paediatric-respiratory-video-analysis")
 
 
 def main():
