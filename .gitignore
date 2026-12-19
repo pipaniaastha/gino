@@ -1,6 +1,7 @@
 # Dataset and recordings: never commit
 data/
 data/**/*.csv
+eval/plots/
 *.mp4
 *.hdf5
 
