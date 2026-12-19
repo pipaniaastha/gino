@@ -16,6 +16,14 @@ Phone web app that counts a child's breaths from a 60-second video and flags fas
 - Never guess on a weak signal. Return `INCONCLUSIVE` with a reason.
 - All user-facing text is in both Hindi and English.
 
+## Evaluation rules
+
+Evaluate ONLY on the AIR dataset (no own recordings), split by subject (baby), never by video. Splits are in `eval/splits.csv`.
+
+- `tune` (S01, S02): may be used for tuning.
+- `check` (S03): look at results, never tune on it.
+- `final` (all subjects downloaded later): run once, at the very end. Subjects missing from `splits.csv` count as `final`.
+
 ## Structure
 
 - `core/analyze.py`: pure function `analyze(video_path, age_months) -> dict`. No web or AWS code inside `core/`.
