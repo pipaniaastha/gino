@@ -1,0 +1,333 @@
+row,filename,facility,age_months,vep_rr,fast,borderline
+1,100-4616.mp4,Institute of Child & Mother Health,1,33.5,False,False
+2,100-4609.mp4,Institute of Child & Mother Health,2,28.0,False,False
+3,100-4623.mp4,Institute of Child & Mother Health,6,33.0,False,False
+4,100-4621.mp4,Institute of Child & Mother Health,36,27.0,False,False
+5,100-4627.mp4,Institute of Child & Mother Health,6,39.5,False,False
+6,100-4635.mp4,Institute of Child & Mother Health,3,44.0,False,False
+7,100-4655.mp4,Institute of Child & Mother Health,13,51.5,True,False
+8,100-4730.mp4,Institute of Child & Mother Health,3,51.5,True,True
+9,100-4672.mp4,Institute of Child & Mother Health,7,46.5,False,False
+10,100-4674.mp4,Institute of Child & Mother Health,6,21.0,False,False
+11,100-4670.mp4,Institute of Child & Mother Health,3,27.0,False,False
+12,100-4685.mp4,Institute of Child & Mother Health,3,56.0,True,False
+13,100-4676.mp4,Institute of Child & Mother Health,12,30.5,False,False
+14,100-4687.mp4,Institute of Child & Mother Health,1,53.5,False,False
+15,100-4680.mp4,Institute of Child & Mother Health,2,63.5,True,False
+16,100-4690.mp4,Institute of Child & Mother Health,12,32.0,False,False
+17,100-4692.mp4,Institute of Child & Mother Health,2,75.0,True,False
+18,100-4697.mp4,Institute of Child & Mother Health,13,32.5,False,False
+19,100-4700.mp4,Institute of Child & Mother Health,3,38.5,False,False
+20,100-4703.mp4,Institute of Child & Mother Health,1,74.0,True,False
+21,100-4712.mp4,Institute of Child & Mother Health,1,61.5,True,True
+22,100-4713.mp4,Institute of Child & Mother Health,2,68.0,True,False
+23,100-4720.mp4,Institute of Child & Mother Health,1,35.5,False,False
+24,100-4715.mp4,Institute of Child & Mother Health,1,45.0,False,False
+25,100-4734.mp4,Institute of Child & Mother Health,13,36.0,False,False
+26,100-4722.mp4,Institute of Child & Mother Health,10,45.0,False,False
+27,100-4728.mp4,Institute of Child & Mother Health,3,74.0,True,False
+28,100-4738.mp4,Institute of Child & Mother Health,25,38.0,False,True
+29,100-4740.mp4,Institute of Child & Mother Health,2,24.0,False,False
+30,100-4743.mp4,Institute of Child & Mother Health,1,51.0,False,False
+31,100-4745.mp4,Institute of Child & Mother Health,12,35.0,False,False
+32,100-4757.mp4,Institute of Child & Mother Health,4,64.0,True,False
+33,100-4753.mp4,Institute of Child & Mother Health,10,46.0,False,False
+34,100-4755.mp4,Institute of Child & Mother Health,12,29.0,False,False
+35,100-4760.mp4,Institute of Child & Mother Health,2,48.0,False,True
+36,100-4765.mp4,Institute of Child & Mother Health,4,41.5,False,False
+37,100-4771.mp4,Institute of Child & Mother Health,3,46.5,False,False
+38,100-4769.mp4,Institute of Child & Mother Health,1,56.0,False,False
+39,100-4777.mp4,Institute of Child & Mother Health,6,40.0,False,False
+40,100-4783.mp4,Institute of Child & Mother Health,13,25.5,False,False
+41,100-4780.mp4,Institute of Child & Mother Health,4,56.5,True,False
+42,100-4790.mp4,Institute of Child & Mother Health,5,38.5,False,False
+43,100-4795.mp4,Institute of Child & Mother Health,1,48.0,False,False
+44,100-4797.mp4,Institute of Child & Mother Health,2,43.0,False,False
+45,100-4801.mp4,Institute of Child & Mother Health,1,36.0,False,False
+46,100-4804.mp4,Institute of Child & Mother Health,2,35.5,False,False
+47,100-4802.mp4,Institute of Child & Mother Health,1,37.0,False,False
+48,100-4807.mp4,Institute of Child & Mother Health,1,78.5,True,False
+49,100-4812.mp4,Institute of Child & Mother Health,6,37.5,False,False
+50,100-4816.mp4,Institute of Child & Mother Health,6,45.0,False,False
+51,100-4823.mp4,Institute of Child & Mother Health,6,65.5,True,False
+52,100-4818.mp4,Institute of Child & Mother Health,1,80.5,True,False
+53,100-4829.mp4,Institute of Child & Mother Health,2,41.5,False,False
+54,100-4821.mp4,Institute of Child & Mother Health,4,31.5,False,False
+55,100-4836.mp4,Institute of Child & Mother Health,3,70.5,True,False
+56,100-4833.mp4,Institute of Child & Mother Health,1,69.0,True,False
+57,100-4831.mp4,Institute of Child & Mother Health,0,28.0,False,False
+58,100-4840.mp4,Institute of Child & Mother Health,1,37.5,False,False
+59,100-4838.mp4,Institute of Child & Mother Health,3,64.0,True,False
+60,100-4843.mp4,Institute of Child & Mother Health,8,54.5,True,False
+61,100-4851.mp4,Institute of Child & Mother Health,2,39.0,False,False
+62,100-4845.mp4,Institute of Child & Mother Health,2,54.5,True,False
+63,100-4854.mp4,Institute of Child & Mother Health,1,60.0,True,True
+64,100-4849.mp4,Institute of Child & Mother Health,8,65.0,True,False
+65,100-4861.mp4,Institute of Child & Mother Health,3,42.0,False,False
+66,100-4859.mp4,Institute of Child & Mother Health,2,36.5,False,False
+67,100-4866.mp4,Institute of Child & Mother Health,1,33.0,False,False
+68,100-4863.mp4,Institute of Child & Mother Health,12,16.0,False,False
+69,100-4868.mp4,Institute of Child & Mother Health,13,51.5,True,False
+70,100-4871.mp4,Institute of Child & Mother Health,31,33.0,False,False
+71,100-4873.mp4,Institute of Child & Mother Health,9,42.5,False,False
+72,100-4878.mp4,Institute of Child & Mother Health,3,51.0,True,True
+73,100-4876.mp4,Institute of Child & Mother Health,5,40.5,False,False
+74,100-4881.mp4,Institute of Child & Mother Health,4,36.5,False,False
+75,100-4884.mp4,Institute of Child & Mother Health,2,28.5,False,False
+76,100-4886.mp4,Institute of Child & Mother Health,1,50.0,False,False
+77,100-4888.mp4,Institute of Child & Mother Health,6,39.0,False,False
+78,100-4890.mp4,Institute of Child & Mother Health,3,45.5,False,False
+79,100-4893.mp4,Institute of Child & Mother Health,14,42.0,True,True
+80,100-4898.mp4,Institute of Child & Mother Health,8,43.0,False,False
+81,100-4904.mp4,Institute of Child & Mother Health,7,49.5,False,True
+82,100-4906.mp4,Institute of Child & Mother Health,3,53.0,True,False
+83,100-4916.mp4,Institute of Child & Mother Health,1,39.0,False,False
+84,100-4909.mp4,Institute of Child & Mother Health,4,44.5,False,False
+85,100-4912.mp4,Institute of Child & Mother Health,12,21.5,False,False
+86,100-4914.mp4,Institute of Child & Mother Health,0,78.0,True,False
+87,100-4919.mp4,Institute of Child & Mother Health,5,31.5,False,False
+88,100-4921.mp4,Institute of Child & Mother Health,0,47.0,False,False
+89,100-4923.mp4,Institute of Child & Mother Health,6,40.0,False,False
+90,100-4927.mp4,Institute of Child & Mother Health,1,65.5,True,False
+91,100-4929.mp4,Institute of Child & Mother Health,8,34.0,False,False
+92,100-4931.mp4,Institute of Child & Mother Health,2,42.0,False,False
+93,100-4934.mp4,Institute of Child & Mother Health,9,76.0,True,False
+94,100-4936.mp4,Institute of Child & Mother Health,3,51.0,True,True
+95,100-4953.mp4,Institute of Child & Mother Health,1,38.5,False,False
+96,100-4939.mp4,Institute of Child & Mother Health,3,30.0,False,False
+97,100-4942.mp4,Institute of Child & Mother Health,0,39.0,False,False
+98,100-4957.mp4,Institute of Child & Mother Health,0,80.0,True,False
+99,100-4945.mp4,Institute of Child & Mother Health,4,53.0,True,False
+100,100-4947.mp4,Institute of Child & Mother Health,2,51.5,True,True
+101,100-4950.mp4,Institute of Child & Mother Health,2,70.0,True,False
+102,100-4959.mp4,Institute of Child & Mother Health,8,47.5,False,False
+103,100-4969.mp4,Institute of Child & Mother Health,4,51.5,True,True
+104,100-4962.mp4,Institute of Child & Mother Health,1,43.5,False,False
+105,100-4961.mp4,Institute of Child & Mother Health,20,32.0,False,False
+106,100-4967.mp4,Institute of Child & Mother Health,27,28.0,False,False
+107,100-4971.mp4,Institute of Child & Mother Health,2,40.0,False,False
+108,100-4980.mp4,Institute of Child & Mother Health,3,96.5,True,False
+109,100-4972.mp4,Institute of Child & Mother Health,6,33.0,False,False
+110,100-4974.mp4,Institute of Child & Mother Health,3,40.0,False,False
+111,100-4978.mp4,Institute of Child & Mother Health,13,34.5,False,False
+112,100-4986.mp4,Institute of Child & Mother Health,2,41.0,False,False
+113,100-4990.mp4,Institute of Child & Mother Health,2,21.0,False,False
+114,100-4992.mp4,Institute of Child & Mother Health,36,22.5,False,False
+115,100-4996.mp4,Institute of Child & Mother Health,3,55.0,True,False
+116,100-5001.mp4,Institute of Child & Mother Health,3,39.5,False,False
+117,100-5004.mp4,Institute of Child & Mother Health,14,35.0,False,False
+118,100-5006.mp4,Institute of Child & Mother Health,2,48.5,False,True
+119,100-5015.mp4,Institute of Child & Mother Health,3,46.0,False,False
+120,100-5013.mp4,Institute of Child & Mother Health,9,36.5,False,False
+121,100-5024.mp4,Institute of Child & Mother Health,4,37.0,False,False
+122,100-5018.mp4,Institute of Child & Mother Health,7,62.0,True,False
+123,100-5020.mp4,Institute of Child & Mother Health,2,56.0,True,False
+124,100-5022.mp4,Institute of Child & Mother Health,7,35.0,False,False
+125,100-5027.mp4,Institute of Child & Mother Health,3,82.0,True,False
+126,100-5037.mp4,Institute of Child & Mother Health,24,31.0,False,False
+127,100-5032.mp4,Institute of Child & Mother Health,2,40.0,False,False
+128,100-5035.mp4,Institute of Child & Mother Health,18,47.5,True,False
+129,100-5043.mp4,Institute of Child & Mother Health,10,32.5,False,False
+130,100-5039.mp4,Institute of Child & Mother Health,2,65.0,True,False
+131,100-5049.mp4,Institute of Child & Mother Health,9,35.0,False,False
+132,100-5053.mp4,Institute of Child & Mother Health,14,33.0,False,False
+133,100-5060.mp4,Institute of Child & Mother Health,1,37.5,False,False
+134,100-5051.mp4,Institute of Child & Mother Health,4,48.0,False,True
+135,100-5057.mp4,Institute of Child & Mother Health,4,38.0,False,False
+136,100-5055.mp4,Institute of Child & Mother Health,1,57.5,False,False
+137,100-5063.mp4,Institute of Child & Mother Health,8,61.0,True,False
+138,100-5088.mp4,Upazila Health Complex,49,21.5,False,False
+139,100-5090.mp4,Upazila Health Complex,38,27.5,False,False
+140,100-5104.mp4,Upazila Health Complex,7,58.0,True,False
+141,100-5099.mp4,Upazila Health Complex,18,21.5,False,False
+142,100-5106.mp4,Upazila Health Complex,30,25.0,False,False
+143,100-5110.mp4,Upazila Health Complex,8,67.5,True,False
+144,100-5126.mp4,Upazila Health Complex,5,51.0,True,True
+145,100-5118.mp4,Upazila Health Complex,59,45.5,True,False
+146,100-5132.mp4,Upazila Health Complex,53,29.0,False,False
+147,100-5134.mp4,Upazila Health Complex,7,24.0,False,False
+148,100-5138.mp4,Upazila Health Complex,1,45.5,False,False
+149,100-5146.mp4,Upazila Health Complex,36,33.5,False,False
+150,100-5151.mp4,Upazila Health Complex,7,52.0,True,True
+151,100-5153.mp4,Upazila Health Complex,17,27.5,False,False
+152,100-5154.mp4,Upazila Health Complex,5,50.0,True,True
+153,100-5161.mp4,Upazila Health Complex,1,37.5,False,False
+154,100-5156.mp4,Upazila Health Complex,22,52.0,True,False
+155,100-5158.mp4,Upazila Health Complex,19,51.5,True,False
+156,100-5165.mp4,Upazila Health Complex,8,29.5,False,False
+157,100-5163.mp4,Upazila Health Complex,37,63.5,True,False
+158,100-5169.mp4,Upazila Health Complex,36,25.5,False,False
+159,100-5167.mp4,Upazila Health Complex,9,24.0,False,False
+160,100-5173.mp4,Upazila Health Complex,12,56.5,True,False
+161,100-5175.mp4,Upazila Health Complex,16,52.5,True,False
+162,100-5179.mp4,Upazila Health Complex,53,24.0,False,False
+163,100-5181.mp4,Upazila Health Complex,42,20.0,False,False
+164,100-5185.mp4,Upazila Health Complex,18,36.5,False,False
+165,100-5187.mp4,Upazila Health Complex,27,33.0,False,False
+166,100-5189.mp4,Upazila Health Complex,26,29.0,False,False
+167,100-5191.mp4,Upazila Health Complex,59,27.0,False,False
+168,100-5193.mp4,Upazila Health Complex,24,37.0,False,False
+169,100-5197.mp4,Upazila Health Complex,9,66.0,True,False
+170,100-5195.mp4,Upazila Health Complex,24,36.0,False,False
+171,100-5212.mp4,Upazila Health Complex,5,49.5,False,True
+172,100-5216.mp4,Upazila Health Complex,9,28.0,False,False
+173,100-5202.mp4,Upazila Health Complex,2,34.5,False,False
+174,100-5221.mp4,Upazila Health Complex,1,30.0,False,False
+175,100-5225.mp4,Upazila Health Complex,18,35.5,False,False
+176,100-5232.mp4,Upazila Health Complex,48,27.5,False,False
+177,100-5239.mp4,Upazila Health Complex,24,46.0,True,False
+178,100-5241.mp4,Upazila Health Complex,6,70.0,True,False
+179,100-5243.mp4,Upazila Health Complex,3,32.0,False,False
+180,100-5251.mp4,Upazila Health Complex,0,45.0,False,False
+181,100-5259.mp4,Upazila Health Complex,1,41.0,False,False
+182,100-5267.mp4,Upazila Health Complex,24,35.0,False,False
+183,100-5265.mp4,Upazila Health Complex,13,34.0,False,False
+184,100-5271.mp4,Upazila Health Complex,0,58.5,False,True
+185,100-5276.mp4,Upazila Health Complex,24,37.0,False,False
+186,100-5284.mp4,Upazila Health Complex,0,52.0,False,False
+187,100-5280.mp4,Upazila Health Complex,5,72.0,True,False
+188,100-5282.mp4,Upazila Health Complex,17,58.5,True,False
+189,100-5293.mp4,Upazila Health Complex,17,68.5,True,False
+190,100-5291.mp4,Upazila Health Complex,9,50.0,True,True
+191,100-5286.mp4,Upazila Health Complex,39,38.0,False,True
+192,100-5288.mp4,Upazila Health Complex,48,40.0,True,True
+193,100-5294.mp4,Upazila Health Complex,48,30.0,False,False
+194,100-5296.mp4,Upazila Health Complex,7,33.0,False,False
+195,100-5300.mp4,Upazila Health Complex,30,26.5,False,False
+196,100-5302.mp4,Upazila Health Complex,7,61.5,True,False
+197,100-5304.mp4,Upazila Health Complex,53,31.5,False,False
+198,100-5306.mp4,Upazila Health Complex,5,30.0,False,False
+199,100-5309.mp4,Upazila Health Complex,48,32.5,False,False
+200,100-5312.mp4,Upazila Health Complex,2,53.0,True,False
+201,100-5320.mp4,Upazila Health Complex,6,27.5,False,False
+202,100-5314.mp4,Upazila Health Complex,54,24.5,False,False
+203,100-5318.mp4,Upazila Health Complex,2,58.5,True,False
+204,100-5316.mp4,Upazila Health Complex,42,68.5,True,False
+205,100-5321.mp4,Upazila Health Complex,11,41.0,False,False
+206,100-5324.mp4,Upazila Health Complex,36,48.0,True,False
+207,100-5332.mp4,Upazila Health Complex,10,25.0,False,False
+208,100-5327.mp4,Upazila Health Complex,7,51.5,True,True
+209,100-5335.mp4,Upazila Health Complex,36,31.5,False,False
+210,100-5339.mp4,Upazila Health Complex,42,27.0,False,False
+211,100-5341.mp4,Upazila Health Complex,36,35.0,False,False
+212,100-5337.mp4,Upazila Health Complex,24,35.5,False,False
+213,100-5345.mp4,Upazila Health Complex,2,49.0,False,True
+214,100-5348.mp4,Upazila Health Complex,32,40.5,True,True
+215,100-5350.mp4,Upazila Health Complex,36,35.0,False,False
+216,100-5352.mp4,Upazila Health Complex,36,38.0,False,True
+217,100-5354.mp4,Upazila Health Complex,13,38.5,False,True
+218,100-5358.mp4,Upazila Health Complex,48,30.5,False,False
+219,100-5356.mp4,Upazila Health Complex,6,45.5,False,False
+220,100-5365.mp4,Upazila Health Complex,1,77.0,True,False
+221,100-5361.mp4,Upazila Health Complex,30,38.5,False,True
+222,100-5373.mp4,Upazila Health Complex,13,28.0,False,False
+223,100-5363.mp4,Upazila Health Complex,6,56.5,True,False
+224,100-5371.mp4,Upazila Health Complex,0,49.0,False,False
+225,100-5377.mp4,Upazila Health Complex,30,27.5,False,False
+226,100-5369.mp4,Upazila Health Complex,16,35.5,False,False
+227,100-5382.mp4,Upazila Health Complex,19,47.0,True,False
+228,100-5385.mp4,Upazila Health Complex,5,69.5,True,False
+229,100-5388.mp4,Upazila Health Complex,55,23.0,False,False
+230,100-5396.mp4,Community Clinic,22,39.5,False,True
+231,100-5465.mp4,Community Clinic,8,23.0,False,False
+232,100-5458.mp4,Community Clinic,32,35.0,False,False
+233,100-5460.mp4,Community Clinic,36,28.0,False,False
+234,100-5462.mp4,Community Clinic,15,33.0,False,False
+235,100-5467.mp4,Community Clinic,10,23.5,False,False
+236,100-5471.mp4,Community Clinic,56,19.5,False,False
+237,100-5484.mp4,Community Clinic,9,34.0,False,False
+238,100-5479.mp4,Community Clinic,54,25.5,False,False
+239,100-5498.mp4,Community Clinic,31,41.0,True,True
+240,100-5503.mp4,Community Clinic,14,37.0,False,False
+241,100-5510.mp4,Community Clinic,24,39.5,False,True
+242,100-5514.mp4,Community Clinic,42,31.5,False,False
+243,100-5516.mp4,Community Clinic,15,44.0,True,False
+244,100-5518.mp4,Community Clinic,48,32.5,False,False
+245,100-5601.mp4,Community Clinic,11,31.0,False,False
+246,100-5603.mp4,Community Clinic,19,30.5,False,False
+247,100-5613.mp4,Community Clinic,50,34.0,False,False
+248,100-5615.mp4,Community Clinic,21,29.0,False,False
+249,100-5620.mp4,Community Clinic,27,45.5,True,False
+250,100-5622.mp4,Community Clinic,10,37.0,False,False
+251,100-5624.mp4,Community Clinic,46,36.5,False,False
+252,100-5628.mp4,Community Clinic,8,39.0,False,False
+253,100-5487.mp4,Community Clinic,15,30.5,False,False
+254,100-5665.mp4,Community Clinic,39,29.0,False,False
+255,100-5662.mp4,Community Clinic,53,16.0,False,False
+256,100-5657.mp4,Community Clinic,8,45.0,False,False
+257,100-5659.mp4,Community Clinic,46,21.5,False,False
+258,100-5682.mp4,Community Clinic,7,60.0,True,False
+259,100-5686.mp4,Community Clinic,35,33.0,False,False
+260,100-5688.mp4,Community Clinic,53,25.5,False,False
+261,100-5690.mp4,Community Clinic,25,37.0,False,False
+262,100-5694.mp4,Community Clinic,31,47.0,True,False
+263,100-5700.mp4,Community Clinic,12,35.5,False,False
+264,100-5703.mp4,Community Clinic,38,23.5,False,False
+265,100-5713.mp4,Community Clinic,47,28.5,False,False
+266,100-5715.mp4,Community Clinic,48,19.0,False,False
+267,100-5390.mp4,Community Clinic,56,21.0,False,False
+268,100-5392.mp4,Community Clinic,53,23.5,False,False
+269,100-5398.mp4,Community Clinic,56,28.0,False,False
+270,100-5400.mp4,Community Clinic,17,55.5,True,False
+271,100-5402.mp4,Community Clinic,18,35.0,False,False
+272,100-5404.mp4,Community Clinic,8,42.0,False,False
+273,100-5410.mp4,Community Clinic,6,42.0,False,False
+274,100-5424.mp4,Community Clinic,56,35.0,False,False
+275,100-5421.mp4,Community Clinic,40,25.0,False,False
+276,100-5442.mp4,Community Clinic,37,36.5,False,False
+277,100-5444.mp4,Community Clinic,48,31.5,False,False
+278,100-5440.mp4,Community Clinic,17,39.0,False,True
+279,100-5454.mp4,Community Clinic,51,35.0,False,False
+280,100-5473.mp4,Community Clinic,48,23.5,False,False
+281,100-5490.mp4,Community Clinic,50,21.0,False,False
+282,100-5496.mp4,Community Clinic,36,41.0,True,True
+283,100-5493.mp4,Community Clinic,56,23.0,False,False
+284,100-5521.mp4,Community Clinic,2,31.0,False,False
+285,100-5548.mp4,Community Clinic,23,33.0,False,False
+286,100-5551.mp4,Community Clinic,23,43.0,True,False
+287,100-5553.mp4,Community Clinic,5,44.5,False,False
+288,100-5558.mp4,Community Clinic,57,29.5,False,False
+289,100-5555.mp4,Community Clinic,9,26.0,False,False
+290,100-5567.mp4,Community Clinic,48,30.0,False,False
+291,100-5562.mp4,Community Clinic,36,34.0,False,False
+292,100-5560.mp4,Community Clinic,19,19.0,False,False
+293,100-5565.mp4,Community Clinic,48,28.5,False,False
+294,100-5569.mp4,Community Clinic,54,23.5,False,False
+295,100-5571.mp4,Community Clinic,11,32.0,False,False
+296,100-5574.mp4,Community Clinic,7,45.0,False,False
+297,100-5578.mp4,Community Clinic,48,19.0,False,False
+298,100-5580.mp4,Community Clinic,18,22.5,False,False
+299,100-5582.mp4,Community Clinic,53,32.0,False,False
+300,100-5584.mp4,Community Clinic,53,26.0,False,False
+301,100-5587.mp4,Community Clinic,10,35.0,False,False
+302,100-5589.mp4,Community Clinic,36,25.0,False,False
+303,100-5630.mp4,Community Clinic,36,31.0,False,False
+304,100-5632.mp4,Community Clinic,27,54.0,True,False
+305,100-5634.mp4,Community Clinic,15,45.0,True,False
+306,100-5648.mp4,Community Clinic,8,35.0,False,False
+307,100-5643.mp4,Community Clinic,18,23.0,False,False
+308,100-5645.mp4,Community Clinic,58,23.0,False,False
+309,100-5650.mp4,Community Clinic,55,29.0,False,False
+310,100-5655.mp4,Community Clinic,10,27.0,False,False
+311,100-5673.mp4,Community Clinic,20,26.0,False,False
+312,100-5669.mp4,Community Clinic,57,26.5,False,False
+313,100-5671.mp4,Community Clinic,58,26.0,False,False
+314,100-5429.mp4,Community Clinic,30,42.5,True,False
+315,100-5431.mp4,Community Clinic,17,26.5,False,False
+316,100-5435.mp4,Community Clinic,22,34.0,False,False
+317,100-5450.mp4,Community Clinic,20,33.0,False,False
+318,100-5452.mp4,Community Clinic,47,30.0,False,False
+319,100-5597.mp4,Community Clinic,32,28.0,False,False
+320,100-5593.mp4,Community Clinic,56,28.0,False,False
+321,100-5605.mp4,Community Clinic,54,20.5,False,False
+322,100-5609.mp4,Community Clinic,22,31.0,False,False
+323,100-5679.mp4,Community Clinic,39,38.5,False,True
+324,100-5675.mp4,Community Clinic,8,40.5,False,False
+325,100-5696.mp4,Community Clinic,59,30.5,False,False
+326,100-5698.mp4,Community Clinic,12,37.5,False,False
+327,100-5719.mp4,Community Clinic,45,63.5,True,False
+328,100-5721.mp4,Community Clinic,45,32.0,False,False
+329,100-5717.mp4,Community Clinic,19,24.0,False,False
+330,100-5723.mp4,Community Clinic,40,34.5,False,False
+331,100-5725.mp4,Community Clinic,15,29.0,False,False
+332,100-5726.mp4,Community Clinic,4,37.0,False,False
