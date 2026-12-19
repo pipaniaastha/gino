@@ -33,6 +33,13 @@ try {
         if ($LASTEXITCODE) { throw "The web push key could not be prepared" }
         sam deploy --no-fail-on-empty-changeset
         if ($LASTEXITCODE) { throw "sam deploy failed" }
+        # Keep one image only, so that storage stays at a few cents a month.
+        $policy = Join-Path $infra "ecr-lifecycle.json"
+        $repos = aws ecr describe-repositories --region ap-south-1 --query "repositories[?starts_with(repositoryName, 'gino')].repositoryName" --output text
+        foreach ($repo in ($repos -split "\s+" | Where-Object { $_ })) {
+            aws ecr put-lifecycle-policy --region ap-south-1 --repository-name $repo --lifecycle-policy-text "file://$policy" --query repositoryName --output text
+            if ($LASTEXITCODE) { throw "The image clean-up rule could not be set" }
+        }
     }
 } finally {
     Pop-Location

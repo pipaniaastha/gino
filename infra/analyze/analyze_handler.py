@@ -19,7 +19,7 @@ ssm = boto3.client("ssm")
 table = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
 push_table = boto3.resource("dynamodb").Table(os.environ["PUSH_TABLE_NAME"])
 
-MAX_CLIP_BYTES = 450 * 1024 * 1024  # /tmp holds 512 MB
+MAX_CLIP_BYTES = 100 * 1024 * 1024  # a 60 s recording made in the app is about 19 MB
 
 UNREADABLE = {
     "bpm": None, "confidence": 0.0, "classification": "INCONCLUSIVE",

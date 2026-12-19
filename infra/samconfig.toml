@@ -10,6 +10,7 @@ capabilities = "CAPABILITY_IAM"
 resolve_s3 = true
 resolve_image_repos = true
 confirm_changeset = false
+parameter_overrides = "AllowedOrigin=https://live.da74xyc9de2mi.amplifyapp.com"
 
 [default.delete.parameters]
 stack_name = "gino"

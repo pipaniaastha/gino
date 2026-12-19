@@ -68,7 +68,7 @@ export const STRINGS = {
   upload_file: ["वीडियो फ़ाइल चुनें", "Upload a video file"],
   no_village: ["सेटिंग में गाँव जोड़ें, ताकि जाँच गाँव के साथ सेव हो।",
     "Add your village in Settings, so that checks are saved under it."],
-  file_big: ["यह फ़ाइल बहुत बड़ी है। 450 MB से छोटा वीडियो चुनें।", "This file is too large. Choose a video under 450 MB."],
+  file_big: ["यह फ़ाइल बहुत बड़ी है। 100 MB से छोटा वीडियो चुनें।", "This file is too large. Choose a video under 100 MB."],
   file_type: ["यह वीडियो फ़ाइल नहीं है। कोई वीडियो चुनें।", "This is not a video file. Choose a video."],
 
   // Record: camera

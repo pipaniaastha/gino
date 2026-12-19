@@ -90,7 +90,7 @@ From `web/strings.js`.
 | 51 | इस पते पर लाइव कैमरा नहीं खुल सकता। फ़ोन के कैमरे से कम से कम 60 सेकंड रिकॉर्ड करें। | The live camera cannot open on this address. Use the phone camera and record at least 60 seconds. | `phone_camera_hint` |
 | 52 | वीडियो फ़ाइल चुनें | Upload a video file | `upload_file` |
 | 53 | सेटिंग में गाँव जोड़ें, ताकि जाँच गाँव के साथ सेव हो। | Add your village in Settings, so that checks are saved under it. | `no_village` |
-| 54 | यह फ़ाइल बहुत बड़ी है। 450 MB से छोटा वीडियो चुनें। | This file is too large. Choose a video under 450 MB. | `file_big` |
+| 54 | यह फ़ाइल बहुत बड़ी है। 100 MB से छोटा वीडियो चुनें। | This file is too large. Choose a video under 100 MB. | `file_big` |
 | 55 | यह वीडियो फ़ाइल नहीं है। कोई वीडियो चुनें। | This is not a video file. Choose a video. | `file_type` |
 
 ## App: Record: camera

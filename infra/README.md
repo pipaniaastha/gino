@@ -14,7 +14,7 @@ phone ── POST /upload-url ──> gino-api (Lambda + Function URL)
   └── GET /result?id= ──> gino-api ──> DynamoDB
 ```
 
-Clips are deleted right after analysis. A lifecycle rule removes any leftover after 1 day. Logs are kept for 7 days.
+Clips are deleted right after analysis. A lifecycle rule removes any leftover after 1 day. Logs are kept for 3 days.
 
 ## Endpoints
 
@@ -37,7 +37,7 @@ The base address is the stack output `ApiUrl`. Errors are `{"error_code", "error
 - `/correction` recomputes the rate itself. An `INCONCLUSIVE` check stays `INCONCLUSIVE`.
 - `PUT` the clip to `uploadUrl` with exactly the returned `headers`. They carry the age, mode, village and family, and they are signed. The URL works for 10 minutes.
 - An unknown `checkId` also reads as `PENDING`, so the app should stop polling after about 3 minutes.
-- An unreadable clip, or one over 450 MB, gives `INCONCLUSIVE` with `reason_code: unreadable_video`.
+- An unreadable clip, or one over 100 MB, gives `INCONCLUSIVE` with `reason_code: unreadable_video`.
 
 ## Web push
 
@@ -57,9 +57,12 @@ aws login
 .\scripts\deploy.ps1            # build only
 .\scripts\deploy.ps1 -Deploy    # build and deploy
 python scripts\smoke_test.py    # send one clip through it
+python scripts\deploy_web.py    # publish web/ on Amplify Hosting
 ```
 
 Use the script rather than plain `sam build`: it copies the current `core/` into `infra/analyze/core/` (git-ignored) so the image contains it. It also gives SAM the temporary `aws login` credentials, which SAM cannot read by itself.
+
+The web app is on Amplify Hosting (app `gino`, branch `live`, no build pipeline). `web/config.js` holds the API address, and `AllowedOrigin` in `samconfig.toml` the address of the web app.
 
 Settings are in `samconfig.toml`. Tests: `pytest infra/tests`.
 
@@ -71,14 +74,16 @@ cd infra
 sam delete
 ```
 
-This deletes all saved results. If the clips bucket is not empty, empty it first. The shared stack `aws-sam-cli-managed-default` stays and can be deleted in the CloudFormation console.
+The full list, with the web app, keys and budget, is in [docs/STATUS.md](../docs/STATUS.md). This deletes all saved results. If the clips bucket is not empty, empty it first. The shared stack `aws-sam-cli-managed-default` stays and can be deleted in the CloudFormation console.
 
 ## Cost
 
-Expect about zero for a demo. One check uses roughly 3 GB of memory for the length of the analysis, so a 20-second run is about 60 GB-seconds, or $0.001. DynamoDB, S3, SNS email and logs are negligible at this scale. The container image in ECR (about 1 GB) costs about $0.10 per month once past the free allowance. On a new account, credits cover all of this.
+Expect about zero for a demo. One check was measured at 28.5 s and 2048 MB: 57 GB-seconds, or $0.001. DynamoDB, S3, SNS email and logs are negligible at this scale. The container image in ECR is 332 MB, about $0.03 per month; only the latest one is kept.
+
+There is no reserved concurrency: AWS refuses it while the account limit is 10 functions at once. That limit is what caps abuse.
 
 ## Known limits (hackathon demo)
 
 - The API has no login. Anyone with the address can upload, read a village's cases, correct a check whose ID they know, and request a subscription email.
 - SNS allows 200 filter policies per topic by default, so about 200 subscribed parents.
-- Before real use: add sign-in, and set `AllowedOrigin` to the web app's address.
+- Before real use: add sign-in.

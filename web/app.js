@@ -8,7 +8,7 @@ import {
   $, STATUS, classify, esc, formatTime, getLang, icon, kindOf, measurement, notice, plain, showProblem, steps, store, t,
 } from "./ui.js";
 
-const MAX_BYTES = 450 * 1024 * 1024;
+const MAX_BYTES = 100 * 1024 * 1024;
 const POLL_MS = 2000;
 const SLOW_AFTER_MS = 45000;
 const RESULT_TIMEOUT_MS = 180000;

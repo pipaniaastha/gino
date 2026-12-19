@@ -92,13 +92,13 @@ Resources:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: /aws/lambda/gino-analyze
-      RetentionInDays: 7
+      RetentionInDays: 3
 
   ApiLogs:
     Type: AWS::Logs::LogGroup
     Properties:
       LogGroupName: /aws/lambda/gino-api
-      RetentionInDays: 7
+      RetentionInDays: 3
 
   AnalyzeFunction:
     Type: AWS::Serverless::Function
@@ -110,7 +110,7 @@ Resources:
       FunctionName: gino-analyze
       PackageType: Image
       Architectures: [x86_64]
-      MemorySize: 3008
+      MemorySize: 2048  # 3008 counts faster, but not enough to cost less
       Timeout: 120
       LoggingConfig:
         LogGroup: !Ref AnalyzeLogs
