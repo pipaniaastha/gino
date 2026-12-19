@@ -1,0 +1,3 @@
+# Copied from core/ by scripts/deploy.ps1 at build time
+analyze/core/
+.aws-sam/

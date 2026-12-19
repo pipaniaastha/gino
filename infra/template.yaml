@@ -1,0 +1,162 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: GINO - counts a child's breaths from a 60-second video
+
+Parameters:
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: Web origin allowed to call the API and upload clips
+
+Resources:
+  ClipsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      # A fixed name lets the IAM policies avoid a circular dependency with the S3 trigger.
+      BucketName: !Sub gino-clips-${AWS::AccountId}-${AWS::Region}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [PUT]
+            AllowedOrigins: [!Ref AllowedOrigin]
+            AllowedHeaders: ["*"]
+            MaxAge: 3000
+      LifecycleConfiguration:
+        Rules:
+          - Id: delete-clips-after-1-day
+            Status: Enabled
+            ExpirationInDays: 1
+
+  ChecksTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: gino-checks
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: checkId, AttributeType: S}
+        - {AttributeName: village, AttributeType: S}
+        - {AttributeName: createdAt, AttributeType: S}
+      KeySchema:
+        - {AttributeName: checkId, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: village-createdAt
+          KeySchema:
+            - {AttributeName: village, KeyType: HASH}
+            - {AttributeName: createdAt, KeyType: RANGE}
+          Projection:
+            ProjectionType: INCLUDE
+            NonKeyAttributes: [age_months, mode, bpm, confidence, classification, reason_code, reason]
+
+  AlertsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: gino-alerts
+
+  AnalyzeLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/gino-analyze
+      RetentionInDays: 7
+
+  ApiLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/gino-api
+      RetentionInDays: 7
+
+  AnalyzeFunction:
+    Type: AWS::Serverless::Function
+    Metadata:
+      DockerContext: analyze
+      Dockerfile: Dockerfile
+      DockerTag: latest
+    Properties:
+      FunctionName: gino-analyze
+      PackageType: Image
+      Architectures: [x86_64]
+      MemorySize: 3008
+      Timeout: 120
+      LoggingConfig:
+        LogGroup: !Ref AnalyzeLogs
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref ChecksTable
+          TOPIC_ARN: !Ref AlertsTopic
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: [s3:GetObject, s3:DeleteObject]
+              Resource: !Sub arn:${AWS::Partition}:s3:::gino-clips-${AWS::AccountId}-${AWS::Region}/uploads/*
+            - Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt ChecksTable.Arn
+            - Effect: Allow
+              Action: sns:Publish
+              Resource: !Ref AlertsTopic
+      Events:
+        ClipUploaded:
+          Type: S3
+          Properties:
+            Bucket: !Ref ClipsBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - {Name: prefix, Value: uploads/}
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: gino-api
+      CodeUri: api/
+      Handler: api_handler.handler
+      Runtime: python3.12
+      Architectures: [x86_64]
+      MemorySize: 256
+      Timeout: 10
+      LoggingConfig:
+        LogGroup: !Ref ApiLogs
+      Environment:
+        Variables:
+          BUCKET_NAME: !Ref ClipsBucket
+          TABLE_NAME: !Ref ChecksTable
+          TOPIC_ARN: !Ref AlertsTopic
+      Policies:
+        - Version: "2012-10-17"
+          Statement:
+            - Effect: Allow
+              Action: s3:PutObject
+              Resource: !Sub ${ClipsBucket.Arn}/uploads/*
+            - Effect: Allow
+              Action: dynamodb:GetItem
+              Resource: !GetAtt ChecksTable.Arn
+            - Effect: Allow
+              Action: dynamodb:Query
+              Resource: !Sub ${ChecksTable.Arn}/index/village-createdAt
+            - Effect: Allow
+              Action: sns:Subscribe
+              Resource: !Ref AlertsTopic
+              Condition:
+                StringEquals:
+                  sns:Protocol: email
+      FunctionUrlConfig:
+        AuthType: NONE  # hackathon demo only
+        Cors:
+          AllowOrigins: [!Ref AllowedOrigin]
+          AllowMethods: [GET, POST]
+          AllowHeaders: [content-type]
+          MaxAge: 3000
+
+Outputs:
+  ApiUrl:
+    Description: Function URL of the API
+    Value: !GetAtt ApiFunctionUrl.FunctionUrl
+  ClipsBucketName:
+    Value: !Ref ClipsBucket
+  AlertsTopicArn:
+    Value: !Ref AlertsTopic
