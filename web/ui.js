@@ -1,0 +1,135 @@
+// Small shared helpers: text, icons, storage and repeated components.
+import { STRINGS } from "./strings.js";
+
+export const $ = (selector, root = document) => root.querySelector(selector);
+export const esc = (value) => String(value).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+// localStorage can be missing or blocked (private tabs); fall back to memory.
+const memory = {};
+export const store = {
+  get(key, fallback) {
+    try {
+      const raw = localStorage.getItem(`gino.${key}`);
+      if (raw !== null) return JSON.parse(raw);
+    } catch { /* use memory */ }
+    return key in memory ? memory[key] : fallback;
+  },
+  set(key, value) {
+    memory[key] = value;
+    try {
+      localStorage.setItem(`gino.${key}`, JSON.stringify(value));
+      return true;
+    } catch {
+      return false;
+    }
+  },
+};
+
+export const getLang = () => document.documentElement.dataset.lang || "both";
+
+const fill = (text, vars) => text.replace(/\{(\w+)\}/g, (_, name) => vars[name] ?? "");
+
+/** Both languages as markup; CSS shows the chosen one(s). pair is a key or [hi, en]. */
+export function t(pair, vars = {}) {
+  const [hi, en] = Array.isArray(pair) ? pair : STRINGS[pair];
+  return `<span class="t"><span class="hi" lang="hi">${esc(fill(hi, vars))}</span>` +
+    `<span class="en" lang="en">${esc(fill(en, vars))}</span></span>`;
+}
+
+/** Plain text in the chosen language(s), for attributes and the page title. */
+export function plain(key, vars = {}) {
+  const [hi, en] = STRINGS[key].map((text) => fill(text, vars));
+  return { hi, en, both: `${hi} / ${en}` }[getLang()];
+}
+
+const ICONS = {
+  back: '<path d="M15 5l-7 7 7 7"/>',
+  next: '<path d="M9 5l7 7-7 7"/>',
+  settings: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/>',
+  home: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+  worker: '<circle cx="9" cy="7" r="4"/><path d="M2 21v-1a7 7 0 0 1 12-5M18 14v7M14.5 17.5h7"/>',
+  family: '<rect x="3" y="4" width="11" height="17" rx="2"/><path d="M7 17.5h3M17.5 8a6 6 0 0 1 0 9M20 5.5a10 10 0 0 1 0 14"/>',
+  stand: '<rect x="7" y="2" width="10" height="15" rx="2"/><path d="M12 17v4M6 21h12"/>',
+  chest: '<circle cx="12" cy="5" r="3"/><path d="M5 21v-6a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v6M8 16.5h2l1.5-2.5 1.5 4 1-1.5h2"/>',
+  light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5"/>',
+  camera: '<rect x="2" y="6" width="13" height="12" rx="2"/><path d="M15 11l7-4v10l-7-4z"/>',
+  upload: '<path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/>',
+  wave: '<path d="M2 12h3l2.5-6 4 13 3.500-10 2 3h5"/>',
+  phone: '<path d="M5 3h4l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2z"/>',
+  alert: '<path d="M12 3L2 20h20zM12 10v4M12 17v.1"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/>',
+  question: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.300c-.7.3-1 .8-1 1.700M12 16.500v.1"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.700 10.700l6.600-4.200M8.700 13.300l6.600 4.200"/>',
+  check: '<path d="M4 12l5 5L20 6"/>',
+  redo: '<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',
+  undo: '<path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="1"/>',
+};
+export const icon = (name) =>
+  `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+
+export const notice = (kind, body) =>
+  `<div class="notice notice-${kind}">${icon({ ok: "check", info: "info", warn: "alert" }[kind])}<div>${body}</div></div>`;
+
+/** Error summary, shown at the top and focused, as GOV.UK and the NHS do. */
+export function showProblem(slot, body) {
+  slot.innerHTML = `<div class="problem" role="alert" tabindex="-1">${icon("alert")}` +
+    `<div><h2>${t("problem")}</h2><div>${body}</div></div></div>`;
+  slot.firstElementChild.focus();
+}
+
+export function steps(current) {
+  const names = ["step_record", "step_count", "step_result"];
+  return `<ol class="steps" aria-label="${esc(plain("step_status", { n: current }))}">` + names.map((name, i) => {
+    const state = i + 1 < current ? "done" : i + 1 === current ? "now" : "todo";
+    return `<li class="${state}"${state === "now" ? ' aria-current="step"' : ""}>` +
+      `<span class="dot">${state === "done" ? icon("check") : i + 1}</span>${t(name)}</li>`;
+  }).join("") + "</ol>";
+}
+
+// Same cut-offs as core/analyze.py (WHO / SAANS).
+export const cutoffFor = (age) => (age < 2 ? 60 : age < 12 ? 50 : 40);
+const BORDERLINE_BPM = 2;
+
+export function classify(bpm, age) {
+  const over = bpm - cutoffFor(age);
+  return Math.abs(over) <= BORDERLINE_BPM ? "BORDERLINE" : over > 0 ? "FAST" : "NOT_FAST";
+}
+
+export const STATUS = {
+  FAST: { tone: "fast", icon: "alert" },
+  NOT_FAST: { tone: "notfast", icon: "info" },
+  BORDERLINE: { tone: "borderline", icon: "redo" },
+  INCONCLUSIVE: { tone: "unclear", icon: "question" },
+};
+
+/** The result to show. Anything this app does not know is treated as no result, never as good news. */
+export const kindOf = (check) => (check.classification in STATUS ? check.classification : "INCONCLUSIVE");
+
+/** Scale from 0 to 100 breaths/min with the age cut-off drawn as a line. */
+export function rateScale(bpm, cutoff) {
+  const marker = bpm === null ? "" :
+    `<span class="scale-marker" style="left:${Math.min(100, Math.max(0, bpm))}%"></span>`;
+  return `<div class="scale" aria-hidden="true"><div class="scale-bar">` +
+    `<span class="scale-fast" style="left:${cutoff}%"></span>` +
+    `<span class="scale-cutoff" style="left:${cutoff}%"></span>${marker}</div>` +
+    `<div class="scale-labels"><span>0</span><b style="left:${cutoff}%">${cutoff}</b><span>100</span></div></div>`;
+}
+
+export function measurement(bpm, age) {
+  const cutoff = cutoffFor(age);
+  return `<div class="measure"><div class="measure-main"><span class="number">${bpm ?? "–"}</span>` +
+    `<span class="unit">${t("bpm")}</span></div>` +
+    `<div class="measure-cutoff"><span class="label">${t("cutoff_label")}</span>` +
+    `<strong>${t("cutoff_value", { n: cutoff })}</strong></div></div>${rateScale(bpm, cutoff)}`;
+}
+
+export function formatTime(iso) {
+  const locale = getLang() === "en" ? "en-IN" : "hi-IN";
+  return new Date(iso).toLocaleString(locale,
+    { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", numberingSystem: "latn" });
+}
