@@ -24,13 +24,20 @@ def public_key(private_pem):
     return base64.urlsafe_b64encode(point).rstrip(b"=").decode()
 
 
+def signer(private_pem):
+    """py_vapid's own check refuses web addresses with a path as the contact; the standard allows them."""
+    vapid = Vapid.from_pem(private_pem.encode())
+    vapid.conf = {"no-strict": True}
+    return vapid
+
+
 def send(subscription, private_pem, subject):
     """Return "sent", "gone" or "failed". Never raises, so one phone cannot block another."""
     try:
         webpush({"endpoint": subscription["endpoint"],
                  "keys": {"p256dh": subscription["p256dh"], "auth": subscription["auth"]}},
                 json.dumps(MESSAGE, ensure_ascii=False),
-                vapid_private_key=Vapid.from_pem(private_pem.encode()),
+                vapid_private_key=signer(private_pem),
                 vapid_claims={"sub": subject}, ttl=TTL_S, timeout=TIMEOUT_S,
                 headers={"Urgency": "high"})
         return "sent"

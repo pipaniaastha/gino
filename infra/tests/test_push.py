@@ -19,7 +19,7 @@ from scripts import dev_server, vapid_keys
 
 FAMILY_A, FAMILY_B = "Home-AAAAAAAA22", "Home-BBBBBBBB33"
 PEM = vapid_keys.new_key()
-SUBJECT = "mailto:test@example.com"
+SUBJECT = "https://github.com/pipaniaastha/gino"  # same as PushContact in template.yaml
 
 
 def b64(data):

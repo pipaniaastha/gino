@@ -13,8 +13,8 @@ Parameters:
     Description: Made by scripts/vapid_keys.py, like the private key (a SecureString)
   PushContact:
     Type: String
-    Default: mailto:alerts@example.com
-    Description: Contact address that Google, Apple and Mozilla see with each push
+    Default: https://github.com/pipaniaastha/gino
+    Description: Contact address or page that Google, Apple and Mozilla see with each push
 
 Resources:
   ClipsBucket:

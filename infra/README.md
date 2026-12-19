@@ -44,7 +44,7 @@ The base address is the stack output `ApiUrl`. Errors are `{"error_code", "error
 Standard Web Push with VAPID. On `FAST` in `ghar` mode, the analyze function sends the same fixed Hindi and English text to the phones saved for that family in `gino-push`. The message has no name, rate or family code. A 404 or 410 answer means the phone unsubscribed, so it is deleted.
 
 - **Keys:** `scripts/vapid_keys.py` makes them once; `deploy.ps1` runs it. The private key is the SecureString `/gino/vapid-private-key`. Replacing it ends every subscription. Local development uses the git-ignored `data/dev_server/vapid.pem`.
-- **Contact:** push services want a contact address in each request. Set the `PushContact` parameter to a real one (`mailto:...`) before real use.
+- **Contact:** push services want a contact in each request. The `PushContact` parameter is the GitHub page of this project; a `mailto:` address works too.
 - **Android, local test:** Chrome refuses service workers behind the self-signed certificate of `dev_server.py`. Connect the phone by USB, open `chrome://inspect/#devices` on the laptop, forward port 8000 to `localhost:8000`, then open `http://localhost:8000` on the phone.
 - **iPhone:** needs iOS 16.4 or newer. Open the family link in Safari, then Share, "Add to Home Screen", open GINO from there and tap the button. Not yet tested on a real iPhone.
 
