@@ -6,3 +6,4 @@ pandas
 matplotlib
 pytest
 boto3
+requests
