@@ -24,11 +24,17 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path[:0] = [str(ROOT), str(ROOT / "infra" / "analyze"), str(ROOT / "infra" / "api"),
+                str(ROOT / "scripts")]
 
+import push  # noqa: E402
 from core.analyze import REASONS, analyze, classify  # noqa: E402
+from push_subscription import clean_subscription  # noqa: E402
+from vapid_keys import local_key  # noqa: E402
 
 CERT_DIR = ROOT / "data" / "dev_server"
+VAPID_FILE = CERT_DIR / "vapid.pem"
+VAPID_SUBJECT = "mailto:alerts@example.com"
 UPLOAD_EXPIRES_S = 600
 MAX_CLIP_BYTES = 450 * 1024 * 1024
 MAX_JSON_BYTES = 100_000
@@ -50,6 +56,8 @@ ERRORS = {
                      "first unsubscribe with the link in a GINO alert email.",
                      "इस ईमेल पर पहले से किसी दूसरे परिवार के अलर्ट जाते हैं। दूसरा ईमेल लिखें, या "
                      "पहले GINO अलर्ट ईमेल में दिए लिंक से उसे बंद करें।"),
+    "bad_push": ("This phone's alert subscription is not valid.",
+                 "इस फ़ोन का अलर्ट पंजीकरण सही नहीं है।"),
     "bad_breaths": ("The corrected breaths are not valid.", "सुधारी गई साँसें सही नहीं हैं।"),
     "not_found": ("Not found.", "नहीं मिला।"),
     "server": ("Something went wrong. Try again.", "कुछ गड़बड़ हुई। फिर से कोशिश करें।"),
@@ -63,10 +71,11 @@ UNREADABLE = {
 
 FAMILY_CODE = re.compile(r"Home-[A-Z0-9]{10}")
 
-lock = threading.Lock()  # guards the three collections below
+lock = threading.Lock()  # guards the four collections below
 uploads = {}  # checkId -> {"headers", "metadata", "expires"}
 checks = {}  # checkId -> finished record
 subscribers = {}  # email -> family code
+phones = {}  # push subscription id -> subscription with its family code
 one_at_a_time = threading.Semaphore(1)  # counting is CPU-heavy
 
 
@@ -146,6 +155,32 @@ def count_breaths(path, metadata):
           f"({record['reason_code']})", flush=True)
     if record["classification"] == "FAST" and record["mode"] == "ghar":
         print(f"  AWS would now email {emails} subscriber(s) of this family", flush=True)
+        send_push(record["family"])
+
+
+def send_push(family):
+    """Really sends: the browser's push service does not care that this server is local."""
+    with lock:
+        own = [phone for phone in phones.values() if phone["family"] == family]
+
+    def forget(phone):
+        with lock:
+            phones.pop(phone["id"], None)
+    results = push.send_all(own, local_key(VAPID_FILE), VAPID_SUBJECT, forget)
+    print(f"  push: {results.count('sent')} sent, {results.count('gone')} expired, "
+          f"{results.count('failed')} failed", flush=True)
+
+
+def push_subscribe(data):
+    family = clean_family(data.get("family"))
+    try:
+        subscription = clean_subscription(data.get("subscription"))
+    except ValueError:
+        raise ApiError("bad_push") from None
+    with lock:
+        phones[subscription["id"]] = {**subscription, "family": family}
+    print("push-subscribe: one phone saved", flush=True)
+    return {"saved": True}
 
 
 def get_result(query):
@@ -220,7 +255,8 @@ class Handler(SimpleHTTPRequestHandler):
     timeout = 60
     extensions_map = {**SimpleHTTPRequestHandler.extensions_map,
                       ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-                      ".html": "text/html; charset=utf-8", ".svg": "image/svg+xml"}
+                      ".html": "text/html; charset=utf-8", ".svg": "image/svg+xml",
+                      ".webmanifest": "application/manifest+json"}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT / "web"), **kwargs)
@@ -277,6 +313,8 @@ class Handler(SimpleHTTPRequestHandler):
             self.answer(lambda: get_result(query))
         elif url.path == "/cases":
             self.answer(lambda: list_cases(query))
+        elif url.path == "/push-key":
+            self.answer(lambda: {"publicKey": push.public_key(local_key(VAPID_FILE))})
         else:
             super().do_GET()
 
@@ -286,7 +324,8 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         base_url = f"{self.scheme}://{self.headers.get('Host', 'localhost')}"
         routes = {"/upload-url": lambda data: create_upload(data, base_url),
-                  "/subscribe": subscribe, "/correction": correct}
+                  "/subscribe": subscribe, "/push-subscribe": push_subscribe,
+                  "/correction": correct}
         action = routes.get(urlsplit(self.path).path.rstrip("/"))
 
         def run():

@@ -10,4 +10,6 @@ os.environ.update(
     AWS_REGION="ap-south-1", AWS_DEFAULT_REGION="ap-south-1", AWS_ACCESS_KEY_ID="test",
     AWS_SECRET_ACCESS_KEY="test", AWS_SESSION_TOKEN="test",
     BUCKET_NAME="clips", TABLE_NAME="checks",
+    PUSH_TABLE_NAME="push", VAPID_KEY_NAME="/gino/vapid-private-key",
+    VAPID_SUBJECT="mailto:test@example.com", VAPID_PUBLIC_KEY="public",
     TOPIC_ARN="arn:aws:sns:ap-south-1:123456789012:alerts")

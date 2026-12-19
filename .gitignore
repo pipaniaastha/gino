@@ -4,6 +4,9 @@ data/**/*.csv
 *.mp4
 *.hdf5
 
+# Private keys
+*.pem
+
 # Python
 .venv/
 __pycache__/

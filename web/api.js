@@ -36,6 +36,8 @@ export const createUpload = (age_months, mode, owner) => call("/upload-url", { a
 export const getResult = (id) => call(`/result?id=${encodeURIComponent(id)}`);
 export const getFamilyCases = (family) => call(`/cases?family=${encodeURIComponent(family)}`);
 export const subscribe = (email, family) => call("/subscribe", { email, family });
+export const getPushKey = () => call("/push-key");
+export const savePush = (subscription, family) => call("/push-subscribe", { subscription, family });
 export const saveCorrection = (checkId, breath_times) => call("/correction", { checkId, breath_times });
 
 /** PUT the clip with XMLHttpRequest, because fetch cannot report upload progress. */

@@ -7,13 +7,17 @@ from decimal import Decimal
 from urllib.parse import unquote, unquote_plus
 
 import boto3
+import push
+from boto3.dynamodb.conditions import Key
 from botocore.exceptions import ClientError
 
 from core.analyze import analyze
 
 s3 = boto3.client("s3")
 sns = boto3.client("sns")
+ssm = boto3.client("ssm")
 table = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
+push_table = boto3.resource("dynamodb").Table(os.environ["PUSH_TABLE_NAME"])
 
 MAX_CLIP_BYTES = 450 * 1024 * 1024  # /tmp holds 512 MB
 
@@ -82,6 +86,29 @@ def alert_text(record):
     ])
 
 
+def send_email(record):
+    sns.publish(TopicArn=os.environ["TOPIC_ARN"], Subject="GINO alert: FAST breathing",
+                Message=alert_text(record),
+                # Matched by each subscription's filter; not shown in the email.
+                MessageAttributes={"family": {"DataType": "String",
+                                              "StringValue": record["family"]}})
+
+
+def send_push(family):
+    """Push to the phones of this family only, and forget the ones that unsubscribed."""
+    try:
+        phones = push_table.query(IndexName="family",
+                                  KeyConditionExpression=Key("family").eq(family))["Items"]
+        if phones:
+            key = ssm.get_parameter(Name=os.environ["VAPID_KEY_NAME"], WithDecryption=True)
+            results = push.send_all(phones, key["Parameter"]["Value"], os.environ["VAPID_SUBJECT"],
+                                    lambda phone: push_table.delete_item(Key={"id": phone["id"]}))
+            print(f"push: {results.count('sent')} sent, {results.count('gone')} expired, "
+                  f"{results.count('failed')} failed")
+    except Exception as error:  # the result is already saved and the email is on its way
+        print(f"push failed: {type(error).__name__}")
+
+
 def process(bucket, key):
     try:
         clip = s3.head_object(Bucket=bucket, Key=key)
@@ -99,11 +126,10 @@ def process(bucket, key):
     table.put_item(Item=json.loads(json.dumps(record), parse_float=Decimal))
     try:
         if needs_alert(record):
-            sns.publish(TopicArn=os.environ["TOPIC_ARN"], Subject="GINO alert: FAST breathing",
-                        Message=alert_text(record),
-                        # Matched by each subscription's filter; not shown in the email.
-                        MessageAttributes={"family": {"DataType": "String",
-                                                      "StringValue": record["family"]}})
+            try:
+                send_email(record)
+            finally:
+                send_push(record["family"])
     finally:  # the video never outlives the result, even if the alert fails
         s3.delete_object(Bucket=bucket, Key=key)
     print(json.dumps({"checkId": record["checkId"], "classification": record["classification"],

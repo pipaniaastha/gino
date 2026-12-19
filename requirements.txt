@@ -7,3 +7,4 @@ matplotlib
 pytest
 boto3
 requests
+pywebpush

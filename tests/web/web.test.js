@@ -346,6 +346,28 @@ async function problems(browser, page) {
   await shot(http, "03-record-http");
 }
 
+/** Alerts on an iPhone need the Home Screen, and the family link must survive the move there. */
+async function iphoneAlerts(browser) {
+  const userAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+  const safari = await newPage(browser, { userAgent });
+  await open(safari, "#/family", "#push .notice");
+  ok("iPhone: told to add to the Home Screen", (await safari.textContent("#push")).includes("Add to Home Screen"));
+  const url = await safari.textContent(".link-box");
+  ok("iPhone: the address to save contains the family", safari.url() === url && url.includes("home=Home-"), safari.url());
+  await shot(safari, "17-family-iphone");
+
+  const app = await newPage(browser, { userAgent, permissions: ["notifications"] });
+  await app.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+  await open(app, "#/family", "#push .notice");
+  ok("iPhone app without a family link: warned, no button", !(await app.$("#push-on")) && (await app.textContent("#push")).includes("did not receive the family link"));
+  await app.goto("about:blank");
+  await app.goto(url);
+  await app.waitForSelector("#push-on");
+  await app.goto("about:blank");
+  await open(app, "#/family", "#push-on");
+  ok("iPhone app remembers its family", await app.textContent(".link-box") === url);
+}
+
 async function otherWidths(browser, id) {
   for (const [width, height] of [[360, 740], [414, 896], [1280, 800]]) {
     const page = await newPage(browser, { viewport: { width, height }, isMobile: width < 1000 });
@@ -383,6 +405,7 @@ async function main() {
     await otherResults(page);
     const corrected = await ashaCorrection(page);
     await problems(browser, page);
+    await iphoneAlerts(browser);
     await otherWidths(browser, corrected);
   } finally {
     await browser?.close();

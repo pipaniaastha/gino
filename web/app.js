@@ -3,6 +3,7 @@ import * as api from "./api.js";
 import { Alarm } from "./alarm.js";
 import { CLIP_SECONDS, Camera, cameraAvailable, keepAwake } from "./camera.js";
 import { BreathChart } from "./chart.js";
+import * as push from "./push.js";
 import {
   $, STATUS, classify, esc, formatTime, getLang, icon, kindOf, measurement, notice, plain, showProblem, steps, store, t,
 } from "./ui.js";
@@ -483,26 +484,52 @@ const alarm = new Alarm();
 function family(params) {
   const shared = params.get("home");
   if (shared) store.set("familyCode", shared);
+  // A Home Screen app on iPhone starts with empty storage: without the link it would make up a
+  // new family, and alerts for it would never come.
+  const lostLink = push.homeScreenApp() && !store.get("familyCode", null);
   const code = shared || store.get("familyCode", null) || householdCode();
   const url = `${location.origin}${location.pathname}#/family?home=${encodeURIComponent(code)}`;
+  // "Add to Home Screen" saves this address, so it must contain the family.
+  if (push.needsHomeScreen()) history.replaceState(null, "", url);
   const release = keepAwake();
   let alive = true;
   let ringing = null;
   let drawn = null;
 
   main.innerHTML = `${backLink("#/")}${heading("family_title")}<p class="lead">${t("family_lead")}</p>
-    <div id="connection" role="status"></div><div id="latest" aria-live="assertive"></div><div id="alerts"></div>
+    <div id="connection" role="status"></div><div id="latest" aria-live="assertive"></div>
+    <div id="push" role="status"></div><div id="alerts"></div>
     <section class="card"><h2>${t("share_title")}</h2><p>${t("share_lead")}</p>
       <p class="link-box">${esc(url)}</p>${button("secondary", "share", "share", 'id="share"')}
       <div id="shared" role="status"></div></section>`;
 
   const drawAlerts = () => {
     $("#alerts").innerHTML = alarm.enabled ? notice("ok", t("alerts_active"))
-      : button("primary", "bell", "alerts_on", 'id="enable"');
+      : button("secondary", "bell", "alerts_on", 'id="enable"');
     if (!alarm.enabled) {
       $("#enable").onclick = async () => { await alarm.enable().catch(() => {}); if (alive) drawAlerts(); };
     }
   };
+  const drawPush = (state, problem = "") => {
+    const text = { on: ["ok", "push_active"], denied: ["warn", "push_denied"],
+      iphone: ["info", "push_iphone"], unsupported: ["info", "push_unsupported"] }[state];
+    $("#push").innerHTML = problem + (text ? notice(text[0], t(text[1]))
+      : button("primary", "bell", "push_on", 'id="push-on"') + `<p class="hint">${t("push_on_sub")}</p>`);
+    if (text) return;
+    $("#push-on").onclick = async () => {
+      $("#push-on").disabled = true;
+      $("#push .hint").innerHTML = t("push_wait");
+      let next = "off";
+      let failure = "";
+      try { next = await push.turnOn(code); } catch (error) {
+        console.warn("push", error);
+        failure = notice("warn", errorText(error, "push_failed"));
+      }
+      if (alive) drawPush(next, failure);
+    };
+  };
+  if (lostLink) $("#push").innerHTML = notice("warn", t("push_iphone_link"));
+  else push.currentState(code).then((state) => { if (alive) drawPush(state); });
   $("#share").onclick = async () => {
     try {
       if (navigator.share) await navigator.share({ title: "GINO", url });

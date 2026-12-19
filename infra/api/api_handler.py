@@ -4,6 +4,7 @@ import json
 import os
 import re
 import uuid
+from datetime import datetime, timezone
 from decimal import Decimal
 from urllib.parse import quote
 
@@ -11,6 +12,7 @@ import boto3
 from boto3.dynamodb.conditions import Key
 from botocore.config import Config
 from botocore.exceptions import ClientError
+from push_subscription import clean_subscription
 
 REGION = os.environ["AWS_REGION"]
 # The regional endpoint matters: the global one redirects, and browsers refuse
@@ -19,6 +21,7 @@ s3 = boto3.client("s3", region_name=REGION, endpoint_url=f"https://s3.{REGION}.a
                   config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}))
 sns = boto3.client("sns")
 table = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
+push_table = boto3.resource("dynamodb").Table(os.environ["PUSH_TABLE_NAME"])
 
 UPLOAD_EXPIRES_S = 600
 MAX_CASES = 100
@@ -52,6 +55,8 @@ ERRORS = {
                      "first unsubscribe with the link in a GINO alert email.",
                      "इस ईमेल पर पहले से किसी दूसरे परिवार के अलर्ट जाते हैं। दूसरा ईमेल लिखें, या "
                      "पहले GINO अलर्ट ईमेल में दिए लिंक से उसे बंद करें।"),
+    "bad_push": ("This phone's alert subscription is not valid.",
+                 "इस फ़ोन का अलर्ट पंजीकरण सही नहीं है।"),
     "bad_breaths": ("The corrected breaths are not valid.", "सुधारी गई साँसें सही नहीं हैं।"),
     "not_found": ("Not found.", "नहीं मिला।"),
     "server": ("Something went wrong. Try again.", "कुछ गड़बड़ हुई। फिर से कोशिश करें।"),
@@ -233,12 +238,27 @@ def subscribe(data):
                         "hi": "अलर्ट पाने के लिए AWS से आया ईमेल खोलें और पुष्टि करें।"}}
 
 
+def push_subscribe(data):
+    """Tie this phone to one family. Its endpoint is the key, so asking again moves the phone:
+    unlike an email address, only the phone itself knows its endpoint."""
+    family = clean_family(data.get("family"))
+    try:
+        subscription = clean_subscription(data.get("subscription"))
+    except ValueError:
+        raise BadRequest("bad_push") from None
+    push_table.put_item(Item={**subscription, "family": family, "createdAt":
+                              datetime.now(timezone.utc).isoformat(timespec="seconds")})
+    return {"saved": True}
+
+
 ROUTES = {
     ("POST", "/upload-url"): lambda event: create_upload(read_body(event)),
     ("GET", "/result"): lambda event: get_result(event.get("queryStringParameters") or {}),
     ("GET", "/cases"): lambda event: list_cases(event.get("queryStringParameters") or {}),
     ("POST", "/correction"): lambda event: correct(read_body(event)),
     ("POST", "/subscribe"): lambda event: subscribe(read_body(event)),
+    ("GET", "/push-key"): lambda event: {"publicKey": os.environ["VAPID_PUBLIC_KEY"]},
+    ("POST", "/push-subscribe"): lambda event: push_subscribe(read_body(event)),
 }
 
 

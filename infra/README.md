@@ -10,6 +10,7 @@ phone ── POST /upload-url ──> gino-api (Lambda + Function URL)
   │                                          ├─ result ──> DynamoDB gino-checks
   │                                          ├─ deletes the clip
   │                                          └─ FAST + ghar ──> SNS gino-alerts (email)
+  │                                                         └─> web push to the family's phones (gino-push)
   └── GET /result?id= ──> gino-api ──> DynamoDB
 ```
 
@@ -27,6 +28,8 @@ The base address is the stack output `ApiUrl`. Errors are `{"error_code", "error
 | `GET /cases?family=Home-XXXXXXXXXX` | `{cases}` for one family, same shape |
 | `POST /correction` `{"checkId": "...", "breath_times": [1.2, 3.4]}` | The updated record, with `corrected`, `corrected_bpm` and `auto_bpm`. ASHA checks only |
 | `POST /subscribe` `{"email": "...", "family": "Home-XXXXXXXXXX"}` | AWS sends an email that must be confirmed |
+| `GET /push-key` | `{publicKey}`, which the browser needs to subscribe |
+| `POST /push-subscribe` `{"subscription": {...}, "family": "Home-XXXXXXXXXX"}` | `{"saved": true}`. One phone follows one family; asking again moves it |
 
 - `mode` defaults to `ghar`. `village` is optional and must match exactly in `/cases`.
 - `family` is required in `ghar` mode: `Home-` and 10 capital letters or digits, made by the web app. It is a secret between family members, so no response and no email contains it.
@@ -35,6 +38,15 @@ The base address is the stack output `ApiUrl`. Errors are `{"error_code", "error
 - `PUT` the clip to `uploadUrl` with exactly the returned `headers`. They carry the age, mode, village and family, and they are signed. The URL works for 10 minutes.
 - An unknown `checkId` also reads as `PENDING`, so the app should stop polling after about 3 minutes.
 - An unreadable clip, or one over 450 MB, gives `INCONCLUSIVE` with `reason_code: unreadable_video`.
+
+## Web push
+
+Standard Web Push with VAPID. On `FAST` in `ghar` mode, the analyze function sends the same fixed Hindi and English text to the phones saved for that family in `gino-push`. The message has no name, rate or family code. A 404 or 410 answer means the phone unsubscribed, so it is deleted.
+
+- **Keys:** `scripts/vapid_keys.py` makes them once; `deploy.ps1` runs it. The private key is the SecureString `/gino/vapid-private-key`. Replacing it ends every subscription. Local development uses the git-ignored `data/dev_server/vapid.pem`.
+- **Contact:** push services want a contact address in each request. Set the `PushContact` parameter to a real one (`mailto:...`) before real use.
+- **Android, local test:** Chrome refuses service workers behind the self-signed certificate of `dev_server.py`. Connect the phone by USB, open `chrome://inspect/#devices` on the laptop, forward port 8000 to `localhost:8000`, then open `http://localhost:8000` on the phone.
+- **iPhone:** needs iOS 16.4 or newer. Open the family link in Safari, then Share, "Add to Home Screen", open GINO from there and tap the button. Not yet tested on a real iPhone.
 
 ## Deploy
 

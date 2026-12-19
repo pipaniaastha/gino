@@ -28,6 +28,9 @@ try {
         $vars = aws configure export-credentials --format powershell
         if ($LASTEXITCODE) { throw "No AWS credentials. Run: aws login" }
         $vars | Out-String | Invoke-Expression
+        # The stack reads the web push keys from SSM. They are made once and then kept.
+        & (Join-Path $root ".venv\Scripts\python.exe") (Join-Path $root "scripts\vapid_keys.py") --aws
+        if ($LASTEXITCODE) { throw "The web push key could not be prepared" }
         sam deploy --no-fail-on-empty-changeset
         if ($LASTEXITCODE) { throw "sam deploy failed" }
     }

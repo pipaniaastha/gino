@@ -7,6 +7,14 @@ Parameters:
     Type: String
     Default: "*"
     Description: Web origin allowed to call the API and upload clips
+  VapidPublicKey:
+    Type: AWS::SSM::Parameter::Value<String>
+    Default: /gino/vapid-public-key
+    Description: Made by scripts/vapid_keys.py, like the private key (a SecureString)
+  PushContact:
+    Type: String
+    Default: mailto:alerts@example.com
+    Description: Contact address that Google, Apple and Mozilla see with each push
 
 Resources:
   ClipsBucket:
@@ -59,6 +67,22 @@ Resources:
             ProjectionType: INCLUDE
             NonKeyAttributes: [age_months, mode, bpm, confidence, classification, reason_code, reason]
 
+  PushTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: gino-push
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - {AttributeName: id, AttributeType: S}
+        - {AttributeName: family, AttributeType: S}
+      KeySchema:
+        - {AttributeName: id, KeyType: HASH}
+      GlobalSecondaryIndexes:
+        - IndexName: family
+          KeySchema:
+            - {AttributeName: family, KeyType: HASH}
+          Projection: {ProjectionType: ALL}
+
   AlertsTopic:
     Type: AWS::SNS::Topic
     Properties:
@@ -94,9 +118,21 @@ Resources:
         Variables:
           TABLE_NAME: !Ref ChecksTable
           TOPIC_ARN: !Ref AlertsTopic
+          PUSH_TABLE_NAME: !Ref PushTable
+          VAPID_KEY_NAME: /gino/vapid-private-key
+          VAPID_SUBJECT: !Ref PushContact
       Policies:
         - Version: "2012-10-17"
           Statement:
+            - Effect: Allow
+              Action: dynamodb:Query
+              Resource: !Sub ${PushTable.Arn}/index/family
+            - Effect: Allow
+              Action: dynamodb:DeleteItem
+              Resource: !GetAtt PushTable.Arn
+            - Effect: Allow
+              Action: ssm:GetParameter
+              Resource: !Sub arn:${AWS::Partition}:ssm:${AWS::Region}:${AWS::AccountId}:parameter/gino/vapid-private-key
             - Effect: Allow
               Action: [s3:GetObject, s3:DeleteObject]
               Resource: !Sub arn:${AWS::Partition}:s3:::gino-clips-${AWS::AccountId}-${AWS::Region}/uploads/*
@@ -134,9 +170,14 @@ Resources:
           BUCKET_NAME: !Ref ClipsBucket
           TABLE_NAME: !Ref ChecksTable
           TOPIC_ARN: !Ref AlertsTopic
+          PUSH_TABLE_NAME: !Ref PushTable
+          VAPID_PUBLIC_KEY: !Ref VapidPublicKey
       Policies:
         - Version: "2012-10-17"
           Statement:
+            - Effect: Allow
+              Action: dynamodb:PutItem
+              Resource: !GetAtt PushTable.Arn
             - Effect: Allow
               Action: s3:PutObject
               Resource: !Sub ${ClipsBucket.Arn}/uploads/*
