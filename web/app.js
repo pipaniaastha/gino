@@ -331,7 +331,7 @@ function withRecord(params, draw) {
       if (reply.status === "DONE") {
         state.record = reply;
         cleanup = draw(reply);
-        $("h1", main)?.focus();
+        $("h1", main)?.focus({ preventScroll: true }); // the danger signs can be above the title
         return;
       }
       body = t("not_ready");
@@ -371,6 +371,9 @@ const dangerSigns = () => `<section class="card danger"><h2>${icon("alert")}${t(
   <p>${t("danger_lead")}</p>
   <ul>${["drink", "sleepy", "fits", "chest"].map((sign) => `<li>${t(`danger_${sign}`)}</li>`).join("")}</ul></section>`;
 
+// GINO misses some children who breathe fast, so families see the danger signs before "not detected".
+const dangerFirst = (check) => kindOf(check) === "NOT_FAST" && check.mode !== "asha";
+
 const hasWave = (check) => check.waveform?.values?.length > 0;
 
 const result = (params) => withRecord(params, (check) => {
@@ -384,8 +387,10 @@ const result = (params) => withRecord(params, (check) => {
   else if (kind === "FAST" && check.mode === "ghar") buttons = callButton() + breathsLink("secondary") + checkAgain;
   const actions = `<div class="actions">${buttons}</div>`;
   const row = (key, value) => `<div><dt>${t(key)}</dt><dd>${value}</dd></div>`;
-  main.innerHTML = `${backLink("#/", "go_home")}${steps(3)}${resultCard(check)}
-    ${kind === "NOT_FAST" ? dangerSigns() + actions : actions + dangerSigns()}
+  const cards = dangerFirst(check) ? dangerSigns() + resultCard(check) + actions
+    : kind === "NOT_FAST" ? resultCard(check) + dangerSigns() + actions
+      : resultCard(check) + actions + dangerSigns();
+  main.innerHTML = `${backLink("#/", "go_home")}${steps(3)}${cards}
     <section class="card"><h2>${t("details")}</h2><dl>
       ${row("d_age", t("d_age_value", { n: check.age_months }))}
       ${check.clean_seconds ? row("d_clean", t("d_clean_value", { n: Math.round(check.clean_seconds) })) : ""}
@@ -522,7 +527,8 @@ function family(params) {
     }
     const seenButtons = `<div class="actions">${callButton()}${button("secondary", "check", "seen", 'id="seen"')}</div>`;
     $("#latest").innerHTML = `<p class="label">${t(unseen ? "alert" : "latest")}<span>${esc(formatTime(check.createdAt))}</span></p>
-      ${resultCard(check, "h2")}${unseen ? seenButtons : dangerSigns()}`;
+      ${unseen ? resultCard(check, "h2") + seenButtons
+    : dangerFirst(check) ? dangerSigns() + resultCard(check, "h2") : resultCard(check, "h2") + dangerSigns()}`;
     if (!unseen) { ringing = null; alarm.stop(); return; }
     if (ringing !== unseen.checkId) { ringing = unseen.checkId; alarm.start(); }
     $("#seen").onclick = () => {

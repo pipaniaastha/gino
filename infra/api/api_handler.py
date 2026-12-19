@@ -30,6 +30,10 @@ CASE_FIELDS = ("checkId", "village", "createdAt", "age_months", "mode", "bpm", "
 # Same wording as core/analyze.py, which needs SciPy and so cannot be imported here.
 COUNTED = {
     "ok": ("Breathing signal is clear.", "साँस का संकेत साफ़ है।"),
+    "not_fast": ("Fast breathing was not detected. This does not mean the child is well. "
+                 "If you are worried, see a health worker.",
+                 "तेज़ साँस नहीं मिली। इसका मतलब यह नहीं कि बच्चा ठीक है। "
+                 "चिंता हो तो स्वास्थ्य कार्यकर्ता को दिखाएँ।"),
     "borderline": ("Close to the fast-breathing limit — count again",
                    "तेज़ साँस की सीमा के पास — फिर से गिनें"),
 }
@@ -184,7 +188,7 @@ def corrected_fields(record, times):
     if record["classification"] != "INCONCLUSIVE":
         kind = classify(bpm, record["age_months"])
         reason = "borderline" if kind == "BORDERLINE" else "ok"
-        en, hi = COUNTED[reason]
+        en, hi = COUNTED["not_fast" if kind == "NOT_FAST" else reason]
         fields.update(bpm=round(bpm, 1), classification=kind, reason_code=reason,
                       reason={"en": en, "hi": hi})
     return fields

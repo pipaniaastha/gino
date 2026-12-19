@@ -206,7 +206,7 @@ def correct(data):
         if record["classification"] != "INCONCLUSIVE":
             kind = classify(bpm, record["age_months"])
             reason = "borderline" if kind == "BORDERLINE" else "ok"
-            en, hi = REASONS[reason]
+            en, hi = REASONS["not_fast" if kind == "NOT_FAST" else reason]
             updated.update(bpm=round(bpm, 1), classification=kind, reason_code=reason,
                            reason={"en": en, "hi": hi})
         checks[check_id] = updated

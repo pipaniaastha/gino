@@ -17,6 +17,11 @@ MIN_CELLS = 3  # fewer cannot confirm each other
 
 REASONS = {
     "ok": ("Breathing signal is clear.", "साँस का संकेत साफ़ है।"),
+    # Never reassure: GINO misses some children who breathe fast (eval/summary_final.md).
+    "not_fast": ("Fast breathing was not detected. This does not mean the child is well. "
+                 "If you are worried, see a health worker.",
+                 "तेज़ साँस नहीं मिली। इसका मतलब यह नहीं कि बच्चा ठीक है। "
+                 "चिंता हो तो स्वास्थ्य कार्यकर्ता को दिखाएँ।"),
     "borderline": ("Close to the fast-breathing limit — count again",
                    "तेज़ साँस की सीमा के पास — फिर से गिनें"),
     "too_dark": ("The video is too dark. Record again in better light.",
@@ -244,7 +249,7 @@ def _result(reason, age_months, bpm=None, **values):
         classification = classify(bpm, age_months)
         if classification == BORDERLINE:
             reason = "borderline"
-    en, hi = REASONS[reason]
+    en, hi = REASONS["not_fast" if classification == NOT_FAST else reason]
     result = {
         "bpm": bpm, "bpm_peaks": None, "bpm_fft": None, "confidence": 0.0,
         "clean_seconds": 0.0, "breath_times": [],

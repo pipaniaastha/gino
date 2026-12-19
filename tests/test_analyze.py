@@ -97,6 +97,13 @@ def test_is_fast_is_the_plain_cutoff(bpm, age, expected):
     assert is_fast(bpm, age) is expected
 
 
+def test_not_fast_is_never_reassuring():
+    reason = run(breathing_frames(30))["reason"]
+    assert "does not mean the child is well" in reason["en"]
+    assert "If you are worried, see a health worker." in reason["en"]
+    assert "इसका मतलब यह नहीं कि बच्चा ठीक है" in reason["hi"]
+
+
 def test_borderline_keeps_count_and_gives_reason():
     result = run(breathing_frames(50))
     assert result["classification"] == "BORDERLINE" and result["reason_code"] == "borderline"

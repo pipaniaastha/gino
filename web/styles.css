@@ -9,7 +9,7 @@
   --ink: #17212b; --muted: #4a5663;
   --primary: #14588f; --primary-dark: #0e4370; --primary-soft: #e6f0f8;
   --red: #b3261e; --red-dark: #8c1d18;
-  --amber: #ffc94d; --amber-ink: #3a2900; --amber-line: #8a6100; --amber-soft: #fff6df;
+  --amber: #ffc94d; --amber-ink: #3a2900; --amber-soft: #fff6df;
   --orange: #a34400;
   --grey: #4a5663; --grey-soft: #e9edf1;
   --green: #1c6b3c; --green-soft: #e6f4eb;
@@ -229,7 +229,8 @@ input[aria-invalid="true"] { border-color: var(--red); }
 /* Result */
 .result { overflow: hidden; background: var(--card); border: 2px solid var(--tone); border-radius: var(--radius); }
 .result-fast { --tone: var(--red); --on-tone: #fff; }
-.result-notfast { --tone: var(--amber); --on-tone: var(--amber-ink); border-color: var(--amber-line); }
+/* Neutral on purpose: "not detected" must never look like good news. */
+.result-notfast { --tone: var(--grey-soft); --on-tone: var(--ink); border-color: var(--field); }
 .result-borderline { --tone: var(--orange); --on-tone: #fff; }
 .result-unclear { --tone: var(--grey); --on-tone: #fff; }
 .result-title {
@@ -283,7 +284,7 @@ dd { font-weight: 600; text-align: right; }
 }
 html[data-lang="both"] .pill .en { font-size: var(--small); }
 .pill-fast { background: var(--red); color: #fff; }
-.pill-notfast { background: var(--amber); color: var(--amber-ink); }
+.pill-notfast { background: var(--grey-soft); color: var(--ink); box-shadow: inset 0 0 0 1px var(--field); }
 .pill-borderline { background: var(--orange); color: #fff; }
 .pill-unclear { background: var(--grey); color: #fff; }
 .chart { display: block; width: 100%; }
