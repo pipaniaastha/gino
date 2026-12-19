@@ -113,7 +113,13 @@ v3 counts only inside the chest box and answers only when several counts agree. 
 
 ### 3. Stress test on synthetic clips
 
-On 120 drawn clips with phone sway, other moving objects, flicker, clocks and covered chests, v3 called 6 of 54 fast clips NOT FAST, where v2 called 27. It did not find more of them: both flagged 25, and v3 gave no answer for a third of all clips. These clips say nothing about accuracy on children. Full report: [eval/summary_stress.md](eval/summary_stress.md).
+**On 120 synthetic stress clips, confident misses fell from 27 to 6 (of 54 fast clips), but no-answer rose from 4% to 33%.** These are drawn clips, not children, so they say nothing about accuracy on children.
+
+- v3 did not find more fast breathing: both versions flagged 25 of the 54.
+- Phone sway and other moving objects cause nearly all the trouble. With sway, v3 gave no answer for 60% of the clips.
+- Flicker, a clock or a partly covered chest, each on its own, caused no errors.
+
+Full report: [eval/summary_stress.md](eval/summary_stress.md).
 
 ### 4. Next to a trained model
 
