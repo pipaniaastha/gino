@@ -51,7 +51,9 @@ def main():
 
     start = time.monotonic()
     upload = call("POST", f"{url}/upload-url", json={
-        "age_months": args.age, "mode": args.mode, "village": args.village}).json()
+        "age_months": args.age, "mode": args.mode,
+        **({"family": "Home-SMOKETEST0"} if args.mode == "ghar" else {"village": args.village}),
+    }).json()
     call("PUT", upload["uploadUrl"], data=args.clip.read_bytes(), headers=upload["headers"])
     uploaded = time.monotonic()
     record = wait_for_result(url, upload["checkId"], args.timeout)

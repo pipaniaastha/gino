@@ -10,6 +10,7 @@ from urllib.parse import quote
 import boto3
 from boto3.dynamodb.conditions import Key
 from botocore.config import Config
+from botocore.exceptions import ClientError
 
 REGION = os.environ["AWS_REGION"]
 # The regional endpoint matters: the global one redirects, and browsers refuse
@@ -21,6 +22,17 @@ table = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
 
 UPLOAD_EXPIRES_S = 600
 MAX_CASES = 100
+MAX_BREATHS = 300
+# A private code made by the web app. It decides who gets alerts, so it is never sent back.
+FAMILY_CODE = re.compile(r"Home-[A-Z0-9]{10}")
+CASE_FIELDS = ("checkId", "village", "createdAt", "age_months", "mode", "bpm", "confidence",
+               "classification", "reason_code", "reason")
+# Same wording as core/analyze.py, which needs SciPy and so cannot be imported here.
+COUNTED = {
+    "ok": ("Breathing signal is clear.", "साँस का संकेत साफ़ है।"),
+    "borderline": ("Close to the fast-breathing limit — count again",
+                   "तेज़ साँस की सीमा के पास — फिर से गिनें"),
+}
 
 ERRORS = {
     "bad_json": ("The request is not valid JSON.", "अनुरोध सही JSON नहीं है।"),
@@ -31,13 +43,21 @@ ERRORS = {
                     "गाँव का नाम लिखें, अधिकतम 100 अक्षर।"),
     "bad_id": ("This check ID is not valid.", "यह जाँच ID सही नहीं है।"),
     "bad_email": ("Enter a valid email address.", "सही ईमेल पता लिखें।"),
+    "bad_family": ("The family code is missing or not valid.", "परिवार कोड नहीं है या सही नहीं है।"),
+    "email_in_use": ("This email already gets alerts for another family. Use another email, or "
+                     "first unsubscribe with the link in a GINO alert email.",
+                     "इस ईमेल पर पहले से किसी दूसरे परिवार के अलर्ट जाते हैं। दूसरा ईमेल लिखें, या "
+                     "पहले GINO अलर्ट ईमेल में दिए लिंक से उसे बंद करें।"),
+    "bad_breaths": ("The corrected breaths are not valid.", "सुधारी गई साँसें सही नहीं हैं।"),
     "not_found": ("Not found.", "नहीं मिला।"),
     "server": ("Something went wrong. Try again.", "कुछ गड़बड़ हुई। फिर से कोशिश करें।"),
 }
 
 
 class BadRequest(Exception):
-    pass
+    def __init__(self, code, status=400):
+        super().__init__(code)
+        self.status = status
 
 
 def respond(status, body):
@@ -76,9 +96,32 @@ def clean_village(value):
     if not isinstance(value, str):
         raise BadRequest("bad_village")
     village = " ".join(value.split())
-    if len(village) > 100:
+    if len(village) > 100 or FAMILY_CODE.fullmatch(village):  # villages are shown, codes never
         raise BadRequest("bad_village")
     return village
+
+
+def clean_family(value):
+    if not isinstance(value, str) or not FAMILY_CODE.fullmatch(value):
+        raise BadRequest("bad_family")
+    return value
+
+
+def clean_check_id(value):
+    try:
+        return str(uuid.UUID(value))
+    except (ValueError, TypeError, AttributeError):
+        raise BadRequest("bad_id") from None
+
+
+def without_family(record):
+    return {name: value for name, value in record.items() if name != "family"}
+
+
+def classify(bpm, age_months):
+    """Same rule as core.analyze.classify; a test keeps the two equal."""
+    over = bpm - (60 if age_months < 2 else 50 if age_months < 12 else 40)
+    return "BORDERLINE" if abs(over) <= 2 else "FAST" if over > 0 else "NOT_FAST"
 
 
 def create_upload(data):
@@ -92,6 +135,8 @@ def create_upload(data):
     metadata = {"checkid": check_id, "age_months": str(age), "mode": mode}
     if village:
         metadata["village"] = quote(village)  # S3 metadata is ASCII only
+    if mode == "ghar":  # required: without it nobody could be alerted
+        metadata["family"] = clean_family(data.get("family"))
     url = s3.generate_presigned_url("put_object", ExpiresIn=UPLOAD_EXPIRES_S, Params={
         "Bucket": os.environ["BUCKET_NAME"], "Key": f"uploads/{check_id}", "Metadata": metadata})
     # The metadata is part of the signature: the browser must send exactly these headers.
@@ -101,21 +146,67 @@ def create_upload(data):
 
 
 def get_result(query):
-    try:
-        check_id = str(uuid.UUID(query.get("id", "")))
-    except ValueError:
-        raise BadRequest("bad_id") from None
+    check_id = clean_check_id(query.get("id"))
     item = table.get_item(Key={"checkId": check_id}).get("Item")
-    return item or {"checkId": check_id, "status": "PENDING"}
+    return without_family(item) if item else {"checkId": check_id, "status": "PENDING"}
+
+
+def find_cases(field, value):
+    """Newest first. Only the listed fields leave the server, so never the family code."""
+    page = table.query(IndexName=f"{field}-createdAt", ScanIndexForward=False, Limit=MAX_CASES,
+                       KeyConditionExpression=Key(field).eq(value))
+    return [{name: item[name] for name in CASE_FIELDS if name in item} for item in page["Items"]]
 
 
 def list_cases(query):
+    if "family" in query:
+        return {"cases": find_cases("family", clean_family(query["family"]))}
     village = clean_village(query.get("village", ""))
     if not village:
         raise BadRequest("bad_village")
-    page = table.query(IndexName="village-createdAt", ScanIndexForward=False, Limit=MAX_CASES,
-                       KeyConditionExpression=Key("village").eq(village))
-    return {"village": village, "cases": page["Items"]}
+    return {"village": village, "cases": find_cases("village", village)}
+
+
+def corrected_fields(record, times):
+    """What changes when an ASHA worker edits the breath marks.
+
+    The rate is recomputed here, not trusted. An INCONCLUSIVE check stays INCONCLUSIVE:
+    marks on a weak signal would be a guess.
+    """
+    seconds = float(record.get("clean_seconds") or 0)
+    if record["mode"] != "asha" or not seconds:
+        raise BadRequest("bad_breaths")
+    if not isinstance(times, list) or len(times) > MAX_BREATHS \
+            or not all(type(t) in (int, float) and 0 <= t <= 61 for t in times):
+        raise BadRequest("bad_breaths")
+    bpm = len(times) / seconds * 60
+    fields = {"breath_times": sorted(times), "corrected": True, "corrected_bpm": round(bpm, 1)}
+    if record["classification"] != "INCONCLUSIVE":
+        kind = classify(bpm, record["age_months"])
+        reason = "borderline" if kind == "BORDERLINE" else "ok"
+        en, hi = COUNTED[reason]
+        fields.update(bpm=round(bpm, 1), classification=kind, reason_code=reason,
+                      reason={"en": en, "hi": hi})
+    return fields
+
+
+def correct(data):
+    key = {"checkId": clean_check_id(data.get("checkId"))}
+    record = table.get_item(Key=key).get("Item")
+    if record is None:
+        raise BadRequest("not_found", 404)
+    fields = corrected_fields(record, data.get("breath_times"))
+    # auto_bpm keeps GINO's own count from before the first correction. DynamoDB reads the
+    # right-hand side before it changes anything, so "bpm" there is still the old value.
+    changes = ["auto_bpm = if_not_exists(auto_bpm, bpm)", *(f"#{n} = :{n}" for n in fields)]
+    values = {f":{name}": value for name, value in fields.items()}
+    saved = table.update_item(
+        Key=key, UpdateExpression="SET " + ", ".join(changes),
+        ConditionExpression="attribute_exists(checkId)", ReturnValues="ALL_NEW",
+        ExpressionAttributeNames={f"#{name}": name for name in fields},
+        # DynamoDB does not accept floats.
+        ExpressionAttributeValues=json.loads(json.dumps(values), parse_float=Decimal))
+    return without_family(saved["Attributes"])
 
 
 def subscribe(data):
@@ -123,7 +214,17 @@ def subscribe(data):
     if not isinstance(email, str) or len(email) > 254 \
             or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         raise BadRequest("bad_email")
-    sns.subscribe(TopicArn=os.environ["TOPIC_ARN"], Protocol="email", Endpoint=email)
+    family = clean_family(data.get("family"))
+    try:
+        sns.subscribe(TopicArn=os.environ["TOPIC_ARN"], Protocol="email", Endpoint=email,
+                      Attributes={"FilterPolicy": json.dumps({"family": [family]})})
+    except ClientError as error:
+        # SNS keeps one filter per email and topic. Do not replace it: without a login, that
+        # would let anyone switch off another family's alerts.
+        details = error.response["Error"]
+        if details["Code"] == "InvalidParameter" and "already exists" in details.get("Message", ""):
+            raise BadRequest("email_in_use", 409) from None
+        raise
     return {"message": {"en": "Open the email from AWS and confirm to receive alerts.",
                         "hi": "अलर्ट पाने के लिए AWS से आया ईमेल खोलें और पुष्टि करें।"}}
 
@@ -132,6 +233,7 @@ ROUTES = {
     ("POST", "/upload-url"): lambda event: create_upload(read_body(event)),
     ("GET", "/result"): lambda event: get_result(event.get("queryStringParameters") or {}),
     ("GET", "/cases"): lambda event: list_cases(event.get("queryStringParameters") or {}),
+    ("POST", "/correction"): lambda event: correct(read_body(event)),
     ("POST", "/subscribe"): lambda event: subscribe(read_body(event)),
 }
 
@@ -143,7 +245,7 @@ def handler(event, context):
     try:
         return respond(200, route(event))
     except BadRequest as error:
-        return respond_error(400, str(error))
+        return respond_error(error.status, str(error))
     except Exception as error:
         print(f"unhandled error: {error!r}")
         return respond_error(500, "server")

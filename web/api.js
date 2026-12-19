@@ -31,10 +31,11 @@ async function call(path, body) {
   }
 }
 
-export const createUpload = (age_months, mode, village) => call("/upload-url", { age_months, mode, village });
+/** owner: { village } for an ASHA check, { family } for a check at home. */
+export const createUpload = (age_months, mode, owner) => call("/upload-url", { age_months, mode, ...owner });
 export const getResult = (id) => call(`/result?id=${encodeURIComponent(id)}`);
-export const getCases = (village) => call(`/cases?village=${encodeURIComponent(village)}`);
-export const subscribe = (email) => call("/subscribe", { email });
+export const getFamilyCases = (family) => call(`/cases?family=${encodeURIComponent(family)}`);
+export const subscribe = (email, family) => call("/subscribe", { email, family });
 export const saveCorrection = (checkId, breath_times) => call("/correction", { checkId, breath_times });
 
 /** PUT the clip with XMLHttpRequest, because fetch cannot report upload progress. */

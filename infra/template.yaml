@@ -39,6 +39,7 @@ Resources:
       AttributeDefinitions:
         - {AttributeName: checkId, AttributeType: S}
         - {AttributeName: village, AttributeType: S}
+        - {AttributeName: family, AttributeType: S}
         - {AttributeName: createdAt, AttributeType: S}
       KeySchema:
         - {AttributeName: checkId, KeyType: HASH}
@@ -46,6 +47,13 @@ Resources:
         - IndexName: village-createdAt
           KeySchema:
             - {AttributeName: village, KeyType: HASH}
+            - {AttributeName: createdAt, KeyType: RANGE}
+          Projection:
+            ProjectionType: INCLUDE
+            NonKeyAttributes: [age_months, mode, bpm, confidence, classification, reason_code, reason]
+        - IndexName: family-createdAt
+          KeySchema:
+            - {AttributeName: family, KeyType: HASH}
             - {AttributeName: createdAt, KeyType: RANGE}
           Projection:
             ProjectionType: INCLUDE
@@ -133,11 +141,13 @@ Resources:
               Action: s3:PutObject
               Resource: !Sub ${ClipsBucket.Arn}/uploads/*
             - Effect: Allow
-              Action: dynamodb:GetItem
+              Action: [dynamodb:GetItem, dynamodb:UpdateItem]
               Resource: !GetAtt ChecksTable.Arn
             - Effect: Allow
               Action: dynamodb:Query
-              Resource: !Sub ${ChecksTable.Arn}/index/village-createdAt
+              Resource:
+                - !Sub ${ChecksTable.Arn}/index/village-createdAt
+                - !Sub ${ChecksTable.Arn}/index/family-createdAt
             - Effect: Allow
               Action: sns:Subscribe
               Resource: !Ref AlertsTopic

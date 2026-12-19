@@ -21,13 +21,18 @@ The base address is the stack output `ApiUrl`. Errors are `{"error_code", "error
 
 | Request | Response |
 | --- | --- |
-| `POST /upload-url` `{"age_months": 6, "mode": "ghar" or "asha", "village": "Rampur"}` | `{checkId, uploadUrl, headers, expiresIn}` |
+| `POST /upload-url` `{"age_months": 6, "mode": "asha", "village": "Rampur"}` or `{"age_months": 6, "mode": "ghar", "family": "Home-XXXXXXXXXX"}` | `{checkId, uploadUrl, headers, expiresIn}` |
 | `GET /result?id=<checkId>` | The record, or `{checkId, "status": "PENDING"}` until it is ready |
 | `GET /cases?village=Rampur` | `{village, cases}`, newest first, up to 100 |
-| `POST /subscribe` `{"email": "..."}` | AWS sends an email that must be confirmed |
+| `GET /cases?family=Home-XXXXXXXXXX` | `{cases}` for one family, same shape |
+| `POST /correction` `{"checkId": "...", "breath_times": [1.2, 3.4]}` | The updated record, with `corrected`, `corrected_bpm` and `auto_bpm`. ASHA checks only |
+| `POST /subscribe` `{"email": "...", "family": "Home-XXXXXXXXXX"}` | AWS sends an email that must be confirmed |
 
 - `mode` defaults to `ghar`. `village` is optional and must match exactly in `/cases`.
-- `PUT` the clip to `uploadUrl` with exactly the returned `headers`. They carry the age, mode and village, and they are signed. The URL works for 10 minutes.
+- `family` is required in `ghar` mode: `Home-` and 10 capital letters or digits, made by the web app. It is a secret between family members, so no response and no email contains it.
+- Each email subscription has an SNS filter policy on `family`, and each alert carries a `family` message attribute, so a parent only gets alerts for their own child. One email address can follow one family; a second one gets `409 email_in_use`.
+- `/correction` recomputes the rate itself. An `INCONCLUSIVE` check stays `INCONCLUSIVE`.
+- `PUT` the clip to `uploadUrl` with exactly the returned `headers`. They carry the age, mode, village and family, and they are signed. The URL works for 10 minutes.
 - An unknown `checkId` also reads as `PENDING`, so the app should stop polling after about 3 minutes.
 - An unreadable clip, or one over 450 MB, gives `INCONCLUSIVE` with `reason_code: unreadable_video`.
 
@@ -62,6 +67,6 @@ Expect about zero for a demo. One check uses roughly 3 GB of memory for the leng
 
 ## Known limits (hackathon demo)
 
-- The API has no login. Anyone with the address can upload, read a village's cases and request a subscription email.
-- All subscribers get every `ghar` alert, from every family.
-- Before real use: add sign-in, limit alerts to each family, and set `AllowedOrigin` to the web app's address.
+- The API has no login. Anyone with the address can upload, read a village's cases, correct a check whose ID they know, and request a subscription email.
+- SNS allows 200 filter policies per topic by default, so about 200 subscribed parents.
+- Before real use: add sign-in, and set `AllowedOrigin` to the web app's address.

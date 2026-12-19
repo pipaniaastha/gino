@@ -20,7 +20,7 @@ const settings = () => ({ parentName: "", email: "", ashaName: "", village: "", 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const errorText = (error, fallback) => t(error?.text ?? fallback);
 
-/** Private code that groups one family's checks. It travels in the API's "village" field. */
+/** Private code for the checks made on this phone. Alerts and the family screen are tied to it. */
 function householdCode() {
   let code = store.get("household", null);
   if (!code) {
@@ -88,15 +88,16 @@ function settingsScreen() {
     if (!valid) return showProblem(message, `<a href="#email" data-focus="email">${t("bad_email")}</a>`);
 
     let text = store.set("settings", next) ? notice("ok", t("saved")) : notice("warn", t("saved_session"));
-    if (next.email && next.email !== store.get("subscribed", "")) {
+    const subscription = `${next.email} ${householdCode()}`;
+    if (next.email && subscription !== store.get("subscribed", "")) {
       const save = $("button", form);
       save.disabled = true;
       try {
-        const reply = await api.subscribe(next.email);
-        store.set("subscribed", next.email);
+        const reply = await api.subscribe(next.email, householdCode());
+        store.set("subscribed", subscription);
         text += notice("info", t([reply.message.hi, reply.message.en]));
-      } catch {
-        text += notice("warn", t("subscribe_failed"));
+      } catch (error) {
+        text += notice("warn", t("subscribe_failed") + (error.text ? `<p>${t(error.text)}</p>` : ""));
       }
       save.disabled = false;
     }
@@ -269,7 +270,8 @@ function count(params) {
     const { blob, age, mode } = state.clip;
     show("uploading", null, 0);
     try {
-      const target = await api.createUpload(age, mode, mode === "asha" ? settings().village : householdCode());
+      const target = await api.createUpload(age, mode,
+        mode === "asha" ? { village: settings().village } : { family: householdCode() });
       if (!alive) return;
       upload = api.putClip(target, blob, (share) => alive && setShare(share));
       await upload.done;
@@ -531,7 +533,7 @@ function family(params) {
   (async () => {
     while (alive) {
       try {
-        const { cases } = await api.getCases(code);
+        const { cases } = await api.getFamilyCases(code);
         if (!alive) return;
         $("#connection").innerHTML = "";
         draw(cases);

@@ -52,15 +52,18 @@ def build_record(metadata, result):
     village = unquote(metadata.get("village", ""))
     if village:  # an index key cannot be empty
         record["village"] = village
+    if metadata.get("family"):
+        record["family"] = metadata["family"]
     return record
 
 
 def needs_alert(record):
-    return record["classification"] == "FAST" and record["mode"] == "ghar"
+    return (record["classification"] == "FAST" and record["mode"] == "ghar"
+            and "family" in record)
 
 
 def alert_text(record):
-    """Return the email body. It gives the count only, never a diagnosis."""
+    """Return the email body: the count only, never a diagnosis or the family code."""
     age, bpm, check_id = record["age_months"], record["bpm"], record["checkId"]
     village = record.get("village")
     return "\n".join([
@@ -97,7 +100,10 @@ def process(bucket, key):
     try:
         if needs_alert(record):
             sns.publish(TopicArn=os.environ["TOPIC_ARN"], Subject="GINO alert: FAST breathing",
-                        Message=alert_text(record))
+                        Message=alert_text(record),
+                        # Matched by each subscription's filter; not shown in the email.
+                        MessageAttributes={"family": {"DataType": "String",
+                                                      "StringValue": record["family"]}})
     finally:  # the video never outlives the result, even if the alert fails
         s3.delete_object(Bucket=bucket, Key=key)
     print(json.dumps({"checkId": record["checkId"], "classification": record["classification"],

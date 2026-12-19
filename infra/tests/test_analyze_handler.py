@@ -4,20 +4,21 @@ import analyze_handler as worker
 import pytest
 from botocore.exceptions import ClientError
 
+FAMILY = "Home-ABCDEFGH23"
 EVENT = {"Records": [{"s3": {"bucket": {"name": "clips"}, "object": {"key": "uploads/abc"}}}]}
 
 
 @pytest.fixture
 def aws(monkeypatch):
-    """Fake AWS clients. Call it with (classification, mode) to set up one upload."""
+    """Fake AWS clients. Call it to set up one upload."""
     fake = MagicMock()
     for name in ("s3", "sns", "table"):
         monkeypatch.setattr(worker, name, getattr(fake, name))
 
-    def setup(classification="FAST", mode="ghar"):
+    def setup(classification="FAST", mode="ghar", family=FAMILY):
         fake.s3.head_object.return_value = {"ContentLength": 10, "Metadata": {
             "checkid": "abc", "age_months": "6", "mode": mode,
-            "village": "%E0%A4%B0%E0%A4%BE%E0%A4%AE"}}
+            "village": "%E0%A4%B0%E0%A4%BE%E0%A4%AE", **({"family": family} if family else {})}}
         monkeypatch.setattr(worker, "analyze", lambda path, age: {
             "bpm": 55.5, "classification": classification, "reason_code": "ok"})
         return fake
@@ -26,7 +27,7 @@ def aws(monkeypatch):
 
 @pytest.mark.parametrize("classification, mode, alerts", [
     ("FAST", "ghar", 1), ("FAST", "asha", 0), ("NOT_FAST", "ghar", 0),
-    ("INCONCLUSIVE", "ghar", 0)])
+    ("BORDERLINE", "ghar", 0), ("INCONCLUSIVE", "ghar", 0)])
 def test_saves_deletes_and_alerts(aws, classification, mode, alerts):
     fake = aws(classification, mode)
     worker.handler(EVENT, None)
@@ -41,6 +42,28 @@ def test_alert_has_both_languages_and_no_diagnosis(aws):
     worker.handler(EVENT, None)
     message = fake.sns.publish.call_args.kwargs["Message"]
     assert "not a diagnosis" in message and "साँस" in message and "55.5" in message
+
+
+def test_alert_is_addressed_to_the_family_but_never_shows_the_code(aws):
+    fake = aws()
+    worker.handler(EVENT, None)
+    sent = fake.sns.publish.call_args.kwargs
+    assert sent["MessageAttributes"] == {"family": {"DataType": "String", "StringValue": FAMILY}}
+    assert FAMILY not in sent["Message"] + sent["Subject"]
+    assert fake.table.put_item.call_args.kwargs["Item"]["family"] == FAMILY
+
+
+def test_no_alert_without_a_family(aws):
+    fake = aws(family=None)
+    worker.handler(EVENT, None)
+    fake.sns.publish.assert_not_called()
+    fake.table.put_item.assert_called_once()
+
+
+def test_family_code_is_not_logged(aws, capsys):
+    aws()
+    worker.handler(EVENT, None)
+    assert FAMILY not in capsys.readouterr().out
 
 
 def test_bad_clip_gives_inconclusive(aws, monkeypatch):

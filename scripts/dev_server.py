@@ -2,8 +2,7 @@
 
 Usage: python scripts/dev_server.py [--port 8000] [--https-port 8443]
 
-Same routes and JSON shapes as infra/api, plus POST /correction, which AWS does not have
-yet. Checks are kept in memory and clips are deleted once counted. Phones only allow the
+Same routes and JSON shapes as infra/api. Checks are kept in memory and clips are deleted once counted. Phones only allow the
 camera over HTTPS, so a self-signed certificate is made in data/dev_server (git-ignored).
 For development on a trusted network only: there is no login.
 """
@@ -46,6 +45,11 @@ ERRORS = {
                     "गाँव का नाम लिखें, अधिकतम 100 अक्षर।"),
     "bad_id": ("This check ID is not valid.", "यह जाँच ID सही नहीं है।"),
     "bad_email": ("Enter a valid email address.", "सही ईमेल पता लिखें।"),
+    "bad_family": ("The family code is missing or not valid.", "परिवार कोड नहीं है या सही नहीं है।"),
+    "email_in_use": ("This email already gets alerts for another family. Use another email, or "
+                     "first unsubscribe with the link in a GINO alert email.",
+                     "इस ईमेल पर पहले से किसी दूसरे परिवार के अलर्ट जाते हैं। दूसरा ईमेल लिखें, या "
+                     "पहले GINO अलर्ट ईमेल में दिए लिंक से उसे बंद करें।"),
     "bad_breaths": ("The corrected breaths are not valid.", "सुधारी गई साँसें सही नहीं हैं।"),
     "not_found": ("Not found.", "नहीं मिला।"),
     "server": ("Something went wrong. Try again.", "कुछ गड़बड़ हुई। फिर से कोशिश करें।"),
@@ -57,10 +61,12 @@ UNREADABLE = {
                "hi": "वीडियो पढ़ा नहीं जा सका। फिर से रिकॉर्ड करें।"},
 }
 
+FAMILY_CODE = re.compile(r"Home-[A-Z0-9]{10}")
+
 lock = threading.Lock()  # guards the three collections below
 uploads = {}  # checkId -> {"headers", "metadata", "expires"}
 checks = {}  # checkId -> finished record
-subscribers = set()
+subscribers = {}  # email -> family code
 one_at_a_time = threading.Semaphore(1)  # counting is CPU-heavy
 
 
@@ -71,9 +77,20 @@ class ApiError(Exception):
 
 
 def clean_village(value):
-    if not isinstance(value, str) or len(village := " ".join(value.split())) > 100:
+    if not isinstance(value, str) or len(village := " ".join(value.split())) > 100 \
+            or FAMILY_CODE.fullmatch(village):
         raise ApiError("bad_village")
     return village
+
+
+def clean_family(value):
+    if not isinstance(value, str) or not FAMILY_CODE.fullmatch(value):
+        raise ApiError("bad_family")
+    return value
+
+
+def without_family(record):
+    return {name: value for name, value in record.items() if name != "family"}
 
 
 def check_id_from(value):
@@ -94,6 +111,8 @@ def create_upload(data, base_url):
     metadata = {"checkid": check_id, "age_months": str(age), "mode": mode}
     if village:
         metadata["village"] = quote(village)
+    if mode == "ghar":
+        metadata["family"] = clean_family(data.get("family"))
     headers = {f"x-amz-meta-{name}": value for name, value in metadata.items()}
     with lock:
         uploads[check_id] = {"headers": headers, "metadata": metadata,
@@ -118,30 +137,37 @@ def count_breaths(path, metadata):
               "status": "DONE", "age_months": age, "mode": metadata["mode"], **result}
     if village := unquote(metadata.get("village", "")):
         record["village"] = village
+    if "family" in metadata:
+        record["family"] = metadata["family"]
     with lock:
         checks[record["checkId"]] = record
-        emails = len(subscribers)
+        emails = list(subscribers.values()).count(record.get("family"))
     print(f"{record['checkId']}: {record['classification']} bpm={record['bpm']} "
           f"({record['reason_code']})", flush=True)
     if record["classification"] == "FAST" and record["mode"] == "ghar":
-        print(f"  AWS would now email {emails} subscriber(s)", flush=True)
+        print(f"  AWS would now email {emails} subscriber(s) of this family", flush=True)
 
 
 def get_result(query):
     check_id = check_id_from(query.get("id"))
     with lock:
-        return checks.get(check_id) or {"checkId": check_id, "status": "PENDING"}
+        return without_family(checks.get(check_id) or {"checkId": check_id, "status": "PENDING"})
+
+
+def find_cases(field, value):
+    with lock:
+        found = [r for r in reversed(checks.values()) if r.get(field) == value]
+    found.sort(key=lambda r: r["createdAt"], reverse=True)
+    return [{k: r[k] for k in CASE_FIELDS if k in r} for r in found[:MAX_CASES]]
 
 
 def list_cases(query):
+    if "family" in query:
+        return {"cases": find_cases("family", clean_family(query["family"]))}
     village = clean_village(query.get("village", ""))
     if not village:
         raise ApiError("bad_village")
-    with lock:
-        found = [r for r in reversed(checks.values()) if r.get("village") == village]
-    found.sort(key=lambda r: r["createdAt"], reverse=True)
-    return {"village": village, "cases": [{k: r[k] for k in CASE_FIELDS if k in r}
-                                          for r in found[:MAX_CASES]]}
+    return {"village": village, "cases": find_cases("village", village)}
 
 
 def subscribe(data):
@@ -149,8 +175,10 @@ def subscribe(data):
     if not isinstance(email, str) or len(email) > 254 \
             or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
         raise ApiError("bad_email")
+    family = clean_family(data.get("family"))
     with lock:
-        subscribers.add(email)
+        if subscribers.setdefault(email, family) != family:
+            raise ApiError("email_in_use", 409)
     print(f"subscribe: {email} (local server, no email is sent)", flush=True)
     return {"message": {"en": "Open the email from AWS and confirm to receive alerts.",
                         "hi": "अलर्ट पाने के लिए AWS से आया ईमेल खोलें और पुष्टि करें।"}}
