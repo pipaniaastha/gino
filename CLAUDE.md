@@ -25,7 +25,7 @@ Evaluate ONLY on the AIR and Bangladesh (BD_RR) datasets (no own recordings), sp
 
 ## Structure
 
-- `core/analyze.py`: pure function `analyze(video_path, age_months) -> dict`. No web or AWS code inside `core/`.
+- `core/analyze.py`: pure function `analyze(video_path, age_months) -> dict`. No web or AWS code inside `core/`. It counts only inside the chest boxes of `core/boxes.py`; `GUIDE` there must match `.guide` in `web/styles.css`.
 - `eval/`: ground truth and evaluation scripts. The dataset lives in `./data` and is never committed.
 - `infra/`: AWS SAM template and thin Lambda handlers that call `core`.
 - `web/`: plain HTML/CSS/JS phone web app. No framework, no build step.

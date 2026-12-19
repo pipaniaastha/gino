@@ -20,7 +20,8 @@ import numpy as np
 import pandas as pd
 
 from common import AIR_AGE_MONTHS, CLOCK_MASK, EVAL, ROOT, load_truth, match_breaths, outside
-from core.analyze import BORDERLINE, FAST, INCONCLUSIVE, NOT_FAST, analyze, is_fast
+from core.analyze import BORDERLINE, FAST, INCONCLUSIVE, NOT_FAST, is_fast
+from core.analyze import analyze_whole_picture as analyze  # this test is about v2
 
 LOCKED = "6d21548"
 WORKERS = 8

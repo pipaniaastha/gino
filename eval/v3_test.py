@@ -15,12 +15,11 @@ import cv2
 import pandas as pd
 
 from common import EVAL, ROOT
-from core.analyze import INCONCLUSIVE, is_fast
+from core.analyze import INCONCLUSIVE, analyze, is_fast
 from final_test import air_jobs, bangladesh_jobs
-from v3_counter import analyze_v3
 
 HELD_OUT = "Institute of Child & Mother Health"
-FROZEN = ("core", "eval/v3_counter.py", "eval/v3_choice.md", "eval/v3_test.py")
+FROZEN = ("core", "eval/v3_choice.md", "eval/v3_test.py")
 
 
 def run_job(job):
@@ -28,7 +27,7 @@ def run_job(job):
     row = {k: job[k] for k in ("dataset", "video", "group", "age_months", "ref_bpm", "ref_borderline")}
     row["truly_fast"] = is_fast(job["ref_bpm"], job["age_months"])
     try:
-        result = analyze_v3(job["path"], job["age_months"], mask=job["mask"])
+        result = analyze(job["path"], job["age_months"], mask=job["mask"])
     except Exception as error:  # reported, not hidden
         return {**row, "classification": INCONCLUSIVE, "reason_code": f"error: {type(error).__name__}"}
     keys = ("bpm", "bpm_peaks", "bpm_fft", "classification", "reason_code", "confidence", "clean_seconds")

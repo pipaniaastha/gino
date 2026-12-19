@@ -1,0 +1,431 @@
+dataset,video,group,age_months,ref_bpm,ref_borderline,truly_fast,bpm,bpm_peaks,classification,reason_code,confidence
+Bangladesh,100-5088.mp4,Upazila Health Complex,49,21.5,False,False,21.0,21.0,NOT_FAST,ok,0.59
+Bangladesh,100-5090.mp4,Upazila Health Complex,38,27.5,False,False,27.0,27.0,NOT_FAST,ok,0.62
+Bangladesh,100-5104.mp4,Upazila Health Complex,7,58.0,False,True,58.1,58.1,FAST,ok,0.5
+Bangladesh,100-5099.mp4,Upazila Health Complex,18,21.5,False,False,22.4,22.4,NOT_FAST,ok,0.36
+Bangladesh,100-5106.mp4,Upazila Health Complex,30,25.0,False,False,28.2,28.2,NOT_FAST,ok,0.6
+Bangladesh,100-5110.mp4,Upazila Health Complex,8,67.5,False,True,67.1,67.1,FAST,ok,0.88
+Bangladesh,100-5126.mp4,Upazila Health Complex,5,51.0,True,True,54.4,54.4,FAST,ok,0.53
+Bangladesh,100-5118.mp4,Upazila Health Complex,59,45.5,False,True,45.1,45.1,FAST,ok,0.65
+Bangladesh,100-5132.mp4,Upazila Health Complex,53,29.0,False,False,29.0,29.0,NOT_FAST,ok,0.63
+Bangladesh,100-5134.mp4,Upazila Health Complex,7,24.0,False,False,24.5,24.5,NOT_FAST,ok,0.74
+Bangladesh,100-5138.mp4,Upazila Health Complex,1,45.5,False,False,44.1,44.1,NOT_FAST,ok,0.87
+Bangladesh,100-5146.mp4,Upazila Health Complex,36,33.5,False,False,32.2,32.2,NOT_FAST,ok,0.61
+Bangladesh,100-5151.mp4,Upazila Health Complex,7,52.0,True,True,,44.7,INCONCLUSIVE,methods_disagree,0.0
+Bangladesh,100-5153.mp4,Upazila Health Complex,17,27.5,False,False,27.9,27.9,NOT_FAST,ok,0.55
+Bangladesh,100-5154.mp4,Upazila Health Complex,5,50.0,True,True,,24.5,INCONCLUSIVE,weak_signal,0.0
+Bangladesh,100-5161.mp4,Upazila Health Complex,1,37.5,False,False,22.9,22.9,NOT_FAST,ok,0.41
+Bangladesh,100-5156.mp4,Upazila Health Complex,22,52.0,False,True,,52.1,INCONCLUSIVE,methods_disagree,0.0
+Bangladesh,100-5158.mp4,Upazila Health Complex,19,51.5,False,True,51.1,51.1,FAST,ok,0.8
+Bangladesh,100-5165.mp4,Upazila Health Complex,8,29.5,False,False,,41.1,INCONCLUSIVE,methods_disagree,0.0
+Bangladesh,100-5163.mp4,Upazila Health Complex,37,63.5,False,True,64.1,64.1,FAST,ok,0.56
+Bangladesh,100-5169.mp4,Upazila Health Complex,36,25.5,False,False,25.0,25.0,NOT_FAST,ok,0.68
+Bangladesh,100-5167.mp4,Upazila Health Complex,9,24.0,False,False,24.0,24.0,NOT_FAST,ok,0.73
+Bangladesh,100-5173.mp4,Upazila Health Complex,12,56.5,False,True,54.0,54.0,FAST,ok,0.59
+Bangladesh,100-5175.mp4,Upazila Health Complex,16,52.5,False,True,,26.5,INCONCLUSIVE,weak_signal,0.28
+Bangladesh,100-5179.mp4,Upazila Health Complex,53,24.0,False,False,24.0,24.0,NOT_FAST,ok,0.63
+Bangladesh,100-5181.mp4,Upazila Health Complex,42,20.0,False,False,19.9,19.9,NOT_FAST,ok,0.45
+Bangladesh,100-5185.mp4,Upazila Health Complex,18,36.5,False,False,,38.2,INCONCLUSIVE,methods_disagree,0.25
+Bangladesh,100-5187.mp4,Upazila Health Complex,27,33.0,False,False,39.1,39.1,BORDERLINE,borderline,0.71
+Bangladesh,100-5189.mp4,Upazila Health Complex,26,29.0,False,False,29.0,29.0,NOT_FAST,ok,0.78
+Bangladesh,100-5191.mp4,Upazila Health Complex,59,27.0,False,False,28.0,28.0,NOT_FAST,ok,0.78
+Bangladesh,100-5193.mp4,Upazila Health Complex,24,37.0,False,False,39.7,39.7,BORDERLINE,borderline,0.76
+Bangladesh,100-5197.mp4,Upazila Health Complex,9,66.0,False,True,,31.7,INCONCLUSIVE,methods_disagree,0.0
+Bangladesh,100-5195.mp4,Upazila Health Complex,24,36.0,False,False,35.0,35.0,NOT_FAST,ok,0.89
+Bangladesh,100-5212.mp4,Upazila Health Complex,5,49.5,True,False,23.6,23.6,NOT_FAST,ok,0.46
+Bangladesh,100-5216.mp4,Upazila Health Complex,9,28.0,False,False,,23.0,INCONCLUSIVE,methods_disagree,0.32
+Bangladesh,100-5202.mp4,Upazila Health Complex,2,34.5,False,False,37.0,37.0,NOT_FAST,ok,0.4
+Bangladesh,100-5221.mp4,Upazila Health Complex,1,30.0,False,False,,25.0,INCONCLUSIVE,methods_disagree,0.33
+Bangladesh,100-5225.mp4,Upazila Health Complex,18,35.5,False,False,,39.1,INCONCLUSIVE,methods_disagree,0.0
+Bangladesh,100-5232.mp4,Upazila Health Complex,48,27.5,False,False,29.0,29.0,NOT_FAST,ok,0.81
+Bangladesh,100-5239.mp4,Upazila Health Complex,24,46.0,False,True,46.1,46.1,FAST,ok,0.36
+Bangladesh,100-5241.mp4,Upazila Health Complex,6,70.0,False,True,71.1,71.1,FAST,ok,0.46
+Bangladesh,100-5243.mp4,Upazila Health Complex,3,32.0,False,False,,26.0,INCONCLUSIVE,methods_disagree,0.11
+Bangladesh,100-5251.mp4,Upazila Health Complex,0,45.0,False,False,45.1,45.1,NOT_FAST,ok,0.48
+Bangladesh,100-5259.mp4,Upazila Health Complex,1,41.0,False,False,40.1,40.1,NOT_FAST,ok,0.85
+Bangladesh,100-5267.mp4,Upazila Health Complex,24,35.0,False,False,34.0,34.0,NOT_FAST,ok,0.78
+Bangladesh,100-5265.mp4,Upazila Health Complex,13,34.0,False,False,33.0,33.0,NOT_FAST,ok,0.54
+Bangladesh,100-5271.mp4,Upazila Health Complex,0,58.5,True,False,,29.2,INCONCLUSIVE,weak_signal,0.0
+Bangladesh,100-5276.mp4,Upazila Health Complex,24,37.0,False,False,38.9,38.9,BORDERLINE,borderline,0.39
+Bangladesh,100-5284.mp4,Upazila Health Complex,0,52.0,False,False,52.1,52.1,NOT_FAST,ok,0.44
+Bangladesh,100-5280.mp4,Upazila Health Complex,5,72.0,False,True,69.1,69.1,FAST,ok,0.55
+Bangladesh,100-5282.mp4,Upazila Health Complex,17,58.5,False,True,58.1,58.1,FAST,ok,0.62
+Bangladesh,100-5293.mp4,Upazila Health Complex,17,68.5,False,True,68.1,68.1,FAST,ok,0.82
+Bangladesh,100-5291.mp4,Upazila Health Complex,9,50.0,True,True,,49.1,INCONCLUSIVE,methods_disagree,0.0
+Bangladesh,100-5286.mp4,Upazila Health Complex,39,38.0,True,False,38.7,38.7,BORDERLINE,borderline,0.6
+Bangladesh,100-5288.mp4,Upazila Health Complex,48,40.0,True,True,43.1,43.1,FAST,ok,0.55
+Bangladesh,100-5294.mp4,Upazila Health Complex,48,30.0,False,False,30.0,30.0,NOT_FAST,ok,0.61
+Bangladesh,100-5296.mp4,Upazila Health Complex,7,33.0,False,False,33.0,33.0,NOT_FAST,ok,0.65
+Bangladesh,100-5300.mp4,Upazila Health Complex,30,26.5,False,False,26.0,26.0,NOT_FAST,ok,0.77
+Bangladesh,100-5302.mp4,Upazila Health Complex,7,61.5,False,True,,62.1,INCONCLUSIVE,methods_disagree,0.0
+Bangladesh,100-5304.mp4,Upazila Health Complex,53,31.5,False,False,31.0,31.0,NOT_FAST,ok,0.6
+Bangladesh,100-5306.mp4,Upazila Health Complex,5,30.0,False,False,30.0,30.0,NOT_FAST,ok,0.85
+Bangladesh,100-5309.mp4,Upazila Health Complex,48,32.5,False,False,34.0,34.0,NOT_FAST,ok,0.51
+Bangladesh,100-5312.mp4,Upazila Health Complex,2,53.0,False,True,54.1,54.1,FAST,ok,0.35
+Bangladesh,100-5320.mp4,Upazila Health Complex,6,27.5,False,False,27.0,27.0,NOT_FAST,ok,0.61
+Bangladesh,100-5314.mp4,Upazila Health Complex,54,24.5,False,False,24.0,24.0,NOT_FAST,ok,0.74
+Bangladesh,100-5318.mp4,Upazila Health Complex,2,58.5,False,True,,24.9,INCONCLUSIVE,methods_disagree,0.1
+Bangladesh,100-5316.mp4,Upazila Health Complex,42,68.5,False,True,68.1,68.1,FAST,ok,0.75
+Bangladesh,100-5321.mp4,Upazila Health Complex,11,41.0,False,False,42.1,42.1,NOT_FAST,ok,0.72
+Bangladesh,100-5324.mp4,Upazila Health Complex,36,48.0,False,True,47.1,47.1,FAST,ok,0.67
+Bangladesh,100-5332.mp4,Upazila Health Complex,10,25.0,False,False,25.0,25.0,NOT_FAST,ok,0.67
+Bangladesh,100-5327.mp4,Upazila Health Complex,7,51.5,True,True,,57.1,INCONCLUSIVE,methods_disagree,0.28
+Bangladesh,100-5335.mp4,Upazila Health Complex,36,31.5,False,False,32.0,32.0,NOT_FAST,ok,0.77
+Bangladesh,100-5339.mp4,Upazila Health Complex,42,27.0,False,False,,29.0,INCONCLUSIVE,weak_signal,0.34
+Bangladesh,100-5341.mp4,Upazila Health Complex,36,35.0,False,False,35.0,35.0,NOT_FAST,ok,0.81
+Bangladesh,100-5337.mp4,Upazila Health Complex,24,35.5,False,False,35.0,35.0,NOT_FAST,ok,0.85
+Bangladesh,100-5345.mp4,Upazila Health Complex,2,49.0,True,False,26.6,26.6,NOT_FAST,ok,0.33
+Bangladesh,100-5348.mp4,Upazila Health Complex,32,40.5,True,True,41.1,41.1,BORDERLINE,borderline,0.66
+Bangladesh,100-5350.mp4,Upazila Health Complex,36,35.0,False,False,33.0,33.0,NOT_FAST,ok,0.85
+Bangladesh,100-5352.mp4,Upazila Health Complex,36,38.0,True,False,38.1,38.1,BORDERLINE,borderline,0.68
+Bangladesh,100-5354.mp4,Upazila Health Complex,13,38.5,True,False,44.1,44.1,FAST,ok,0.53
+Bangladesh,100-5358.mp4,Upazila Health Complex,48,30.5,False,False,35.0,35.0,NOT_FAST,ok,0.38
+Bangladesh,100-5356.mp4,Upazila Health Complex,6,45.5,False,False,,49.6,INCONCLUSIVE,methods_disagree,0.31
+Bangladesh,100-5365.mp4,Upazila Health Complex,1,77.0,False,True,,29.0,INCONCLUSIVE,methods_disagree,0.29
+Bangladesh,100-5361.mp4,Upazila Health Complex,30,38.5,True,False,38.1,38.1,BORDERLINE,borderline,0.73
+Bangladesh,100-5373.mp4,Upazila Health Complex,13,28.0,False,False,28.0,28.0,NOT_FAST,ok,0.78
+Bangladesh,100-5363.mp4,Upazila Health Complex,6,56.5,False,True,56.1,56.1,FAST,ok,0.77
+Bangladesh,100-5371.mp4,Upazila Health Complex,0,49.0,False,False,47.1,47.1,NOT_FAST,ok,0.56
+Bangladesh,100-5377.mp4,Upazila Health Complex,30,27.5,False,False,26.0,26.0,NOT_FAST,ok,0.53
+Bangladesh,100-5369.mp4,Upazila Health Complex,16,35.5,False,False,35.0,35.0,NOT_FAST,ok,0.87
+Bangladesh,100-5382.mp4,Upazila Health Complex,19,47.0,False,True,47.1,47.1,FAST,ok,0.92
+Bangladesh,100-5385.mp4,Upazila Health Complex,5,69.5,False,True,68.1,68.1,FAST,ok,0.66
+Bangladesh,100-5388.mp4,Upazila Health Complex,55,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.69
+Bangladesh,100-5396.mp4,Community Clinic,22,39.5,True,False,,43.1,INCONCLUSIVE,methods_disagree,0.0
+Bangladesh,100-5465.mp4,Community Clinic,8,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.57
+Bangladesh,100-5458.mp4,Community Clinic,32,35.0,False,False,34.0,34.0,NOT_FAST,ok,0.54
+Bangladesh,100-5460.mp4,Community Clinic,36,28.0,False,False,,23.0,INCONCLUSIVE,methods_disagree,0.03
+Bangladesh,100-5462.mp4,Community Clinic,15,33.0,False,False,35.0,35.0,NOT_FAST,ok,0.46
+Bangladesh,100-5467.mp4,Community Clinic,10,23.5,False,False,20.0,20.0,NOT_FAST,ok,0.39
+Bangladesh,100-5471.mp4,Community Clinic,56,19.5,False,False,24.0,24.0,NOT_FAST,ok,0.42
+Bangladesh,100-5484.mp4,Community Clinic,9,34.0,False,False,,18.4,INCONCLUSIVE,weak_signal,0.0
+Bangladesh,100-5479.mp4,Community Clinic,54,25.5,False,False,25.0,25.0,NOT_FAST,ok,0.71
+Bangladesh,100-5498.mp4,Community Clinic,31,41.0,True,True,41.1,41.1,BORDERLINE,borderline,0.73
+Bangladesh,100-5503.mp4,Community Clinic,14,37.0,False,False,37.0,37.0,NOT_FAST,ok,0.8
+Bangladesh,100-5510.mp4,Community Clinic,24,39.5,True,False,37.0,37.0,NOT_FAST,ok,0.54
+Bangladesh,100-5514.mp4,Community Clinic,42,31.5,False,False,32.0,32.0,NOT_FAST,ok,0.65
+Bangladesh,100-5516.mp4,Community Clinic,15,44.0,False,True,44.1,44.1,FAST,ok,0.72
+Bangladesh,100-5518.mp4,Community Clinic,48,32.5,False,False,35.0,35.0,NOT_FAST,ok,0.52
+Bangladesh,100-5601.mp4,Community Clinic,11,31.0,False,False,,30.0,INCONCLUSIVE,methods_disagree,0.07
+Bangladesh,100-5603.mp4,Community Clinic,19,30.5,False,False,19.7,19.7,NOT_FAST,ok,0.5
+Bangladesh,100-5613.mp4,Community Clinic,50,34.0,False,False,35.5,35.5,NOT_FAST,ok,0.65
+Bangladesh,100-5615.mp4,Community Clinic,21,29.0,False,False,28.0,28.0,NOT_FAST,ok,0.74
+Bangladesh,100-5620.mp4,Community Clinic,27,45.5,False,True,44.1,44.1,FAST,ok,0.75
+Bangladesh,100-5622.mp4,Community Clinic,10,37.0,False,False,37.0,37.0,NOT_FAST,ok,0.83
+Bangladesh,100-5624.mp4,Community Clinic,46,36.5,False,False,,21.6,INCONCLUSIVE,methods_disagree,0.28
+Bangladesh,100-5628.mp4,Community Clinic,8,39.0,False,False,39.1,39.1,NOT_FAST,ok,0.42
+Bangladesh,100-5487.mp4,Community Clinic,15,30.5,False,False,30.0,30.0,NOT_FAST,ok,0.76
+Bangladesh,100-5665.mp4,Community Clinic,39,29.0,False,False,28.0,28.0,NOT_FAST,ok,0.77
+Bangladesh,100-5662.mp4,Community Clinic,53,16.0,False,False,18.0,18.0,NOT_FAST,ok,0.59
+Bangladesh,100-5657.mp4,Community Clinic,8,45.0,False,False,45.1,45.1,NOT_FAST,ok,0.8
+Bangladesh,100-5659.mp4,Community Clinic,46,21.5,False,False,21.0,21.0,NOT_FAST,ok,0.66
+Bangladesh,100-5682.mp4,Community Clinic,7,60.0,False,True,23.3,23.3,NOT_FAST,ok,0.49
+Bangladesh,100-5686.mp4,Community Clinic,35,33.0,False,False,33.0,33.0,NOT_FAST,ok,0.6
+Bangladesh,100-5688.mp4,Community Clinic,53,25.5,False,False,26.0,26.0,NOT_FAST,ok,0.56
+Bangladesh,100-5690.mp4,Community Clinic,25,37.0,False,False,,21.0,INCONCLUSIVE,methods_disagree,0.0
+Bangladesh,100-5694.mp4,Community Clinic,31,47.0,False,True,46.1,46.1,FAST,ok,0.76
+Bangladesh,100-5700.mp4,Community Clinic,12,35.5,False,False,40.7,40.7,BORDERLINE,borderline,0.43
+Bangladesh,100-5703.mp4,Community Clinic,38,23.5,False,False,24.0,24.0,NOT_FAST,ok,0.59
+Bangladesh,100-5713.mp4,Community Clinic,47,28.5,False,False,27.0,27.0,NOT_FAST,ok,0.79
+Bangladesh,100-5715.mp4,Community Clinic,48,19.0,False,False,18.0,18.0,NOT_FAST,ok,0.56
+Bangladesh,100-5390.mp4,Community Clinic,56,21.0,False,False,,25.0,INCONCLUSIVE,methods_disagree,0.26
+Bangladesh,100-5392.mp4,Community Clinic,53,23.5,False,False,23.0,23.0,NOT_FAST,ok,0.41
+Bangladesh,100-5398.mp4,Community Clinic,56,28.0,False,False,29.0,29.0,NOT_FAST,ok,0.46
+Bangladesh,100-5400.mp4,Community Clinic,17,55.5,False,True,55.1,55.1,FAST,ok,0.63
+Bangladesh,100-5402.mp4,Community Clinic,18,35.0,False,False,36.0,36.0,NOT_FAST,ok,0.57
+Bangladesh,100-5404.mp4,Community Clinic,8,42.0,False,False,,43.1,INCONCLUSIVE,methods_disagree,0.05
+Bangladesh,100-5410.mp4,Community Clinic,6,42.0,False,False,44.0,44.0,NOT_FAST,ok,0.46
+Bangladesh,100-5424.mp4,Community Clinic,56,35.0,False,False,35.0,35.0,NOT_FAST,ok,0.66
+Bangladesh,100-5421.mp4,Community Clinic,40,25.0,False,False,26.0,26.0,NOT_FAST,ok,0.62
+Bangladesh,100-5442.mp4,Community Clinic,37,36.5,False,False,38.1,38.1,BORDERLINE,borderline,0.61
+Bangladesh,100-5444.mp4,Community Clinic,48,31.5,False,False,34.0,34.0,NOT_FAST,ok,0.45
+Bangladesh,100-5440.mp4,Community Clinic,17,39.0,True,False,,23.6,INCONCLUSIVE,methods_disagree,0.08
+Bangladesh,100-5454.mp4,Community Clinic,51,35.0,False,False,35.0,35.0,NOT_FAST,ok,0.64
+Bangladesh,100-5473.mp4,Community Clinic,48,23.5,False,False,27.0,27.0,NOT_FAST,ok,0.32
+Bangladesh,100-5490.mp4,Community Clinic,50,21.0,False,False,21.0,21.0,NOT_FAST,ok,0.61
+Bangladesh,100-5496.mp4,Community Clinic,36,41.0,True,True,41.8,41.8,BORDERLINE,borderline,0.48
+Bangladesh,100-5493.mp4,Community Clinic,56,23.0,False,False,25.0,25.0,NOT_FAST,ok,0.43
+Bangladesh,100-5521.mp4,Community Clinic,2,31.0,False,False,31.0,31.0,NOT_FAST,ok,0.56
+Bangladesh,100-5548.mp4,Community Clinic,23,33.0,False,False,29.0,29.0,NOT_FAST,ok,0.46
+Bangladesh,100-5551.mp4,Community Clinic,23,43.0,False,True,43.1,43.1,FAST,ok,0.56
+Bangladesh,100-5553.mp4,Community Clinic,5,44.5,False,False,,27.5,INCONCLUSIVE,methods_disagree,0.0
+Bangladesh,100-5558.mp4,Community Clinic,57,29.5,False,False,29.0,29.0,NOT_FAST,ok,0.58
+Bangladesh,100-5555.mp4,Community Clinic,9,26.0,False,False,26.0,26.0,NOT_FAST,ok,0.64
+Bangladesh,100-5567.mp4,Community Clinic,48,30.0,False,False,33.8,33.8,NOT_FAST,ok,0.5
+Bangladesh,100-5562.mp4,Community Clinic,36,34.0,False,False,,22.0,INCONCLUSIVE,weak_signal,0.02
+Bangladesh,100-5560.mp4,Community Clinic,19,19.0,False,False,,20.4,INCONCLUSIVE,methods_disagree,0.1
+Bangladesh,100-5565.mp4,Community Clinic,48,28.5,False,False,29.0,29.0,NOT_FAST,ok,0.64
+Bangladesh,100-5569.mp4,Community Clinic,54,23.5,False,False,22.0,22.0,NOT_FAST,ok,0.58
+Bangladesh,100-5571.mp4,Community Clinic,11,32.0,False,False,25.0,25.0,NOT_FAST,ok,0.42
+Bangladesh,100-5574.mp4,Community Clinic,7,45.0,False,False,,27.0,INCONCLUSIVE,weak_signal,0.11
+Bangladesh,100-5578.mp4,Community Clinic,48,19.0,False,False,23.0,23.0,NOT_FAST,ok,0.47
+Bangladesh,100-5580.mp4,Community Clinic,18,22.5,False,False,22.4,22.4,NOT_FAST,ok,0.61
+Bangladesh,100-5582.mp4,Community Clinic,53,32.0,False,False,32.0,32.0,NOT_FAST,ok,0.64
+Bangladesh,100-5584.mp4,Community Clinic,53,26.0,False,False,31.2,31.2,NOT_FAST,ok,0.45
+Bangladesh,100-5587.mp4,Community Clinic,10,35.0,False,False,,34.0,INCONCLUSIVE,methods_disagree,0.0
+Bangladesh,100-5589.mp4,Community Clinic,36,25.0,False,False,25.0,25.0,NOT_FAST,ok,0.69
+Bangladesh,100-5630.mp4,Community Clinic,36,31.0,False,False,32.0,32.0,NOT_FAST,ok,0.66
+Bangladesh,100-5632.mp4,Community Clinic,27,54.0,False,True,,25.0,INCONCLUSIVE,weak_signal,0.24
+Bangladesh,100-5634.mp4,Community Clinic,15,45.0,False,True,44.1,44.1,FAST,ok,0.49
+Bangladesh,100-5648.mp4,Community Clinic,8,35.0,False,False,34.0,34.0,NOT_FAST,ok,0.79
+Bangladesh,100-5643.mp4,Community Clinic,18,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.74
+Bangladesh,100-5645.mp4,Community Clinic,58,23.0,False,False,24.0,24.0,NOT_FAST,ok,0.49
+Bangladesh,100-5650.mp4,Community Clinic,55,29.0,False,False,35.0,35.0,NOT_FAST,ok,0.48
+Bangladesh,100-5655.mp4,Community Clinic,10,27.0,False,False,26.0,26.0,NOT_FAST,ok,0.81
+Bangladesh,100-5673.mp4,Community Clinic,20,26.0,False,False,23.0,23.0,NOT_FAST,ok,0.63
+Bangladesh,100-5669.mp4,Community Clinic,57,26.5,False,False,26.0,26.0,NOT_FAST,ok,0.63
+Bangladesh,100-5671.mp4,Community Clinic,58,26.0,False,False,26.0,26.0,NOT_FAST,ok,0.72
+Bangladesh,100-5429.mp4,Community Clinic,30,42.5,False,True,43.1,43.1,FAST,ok,0.64
+Bangladesh,100-5431.mp4,Community Clinic,17,26.5,False,False,27.0,27.0,NOT_FAST,ok,0.6
+Bangladesh,100-5435.mp4,Community Clinic,22,34.0,False,False,39.1,39.1,BORDERLINE,borderline,0.43
+Bangladesh,100-5450.mp4,Community Clinic,20,33.0,False,False,32.0,32.0,NOT_FAST,ok,0.33
+Bangladesh,100-5452.mp4,Community Clinic,47,30.0,False,False,29.0,29.0,NOT_FAST,ok,0.7
+Bangladesh,100-5597.mp4,Community Clinic,32,28.0,False,False,24.0,24.0,NOT_FAST,ok,0.35
+Bangladesh,100-5593.mp4,Community Clinic,56,28.0,False,False,27.0,27.0,NOT_FAST,ok,0.64
+Bangladesh,100-5605.mp4,Community Clinic,54,20.5,False,False,21.0,21.0,NOT_FAST,ok,0.44
+Bangladesh,100-5609.mp4,Community Clinic,22,31.0,False,False,,25.0,INCONCLUSIVE,methods_disagree,0.35
+Bangladesh,100-5679.mp4,Community Clinic,39,38.5,True,False,,39.1,INCONCLUSIVE,methods_disagree,0.0
+Bangladesh,100-5675.mp4,Community Clinic,8,40.5,False,False,,40.1,INCONCLUSIVE,methods_disagree,0.0
+Bangladesh,100-5696.mp4,Community Clinic,59,30.5,False,False,31.0,31.0,NOT_FAST,ok,0.64
+Bangladesh,100-5698.mp4,Community Clinic,12,37.5,False,False,38.1,38.1,BORDERLINE,borderline,0.58
+Bangladesh,100-5719.mp4,Community Clinic,45,63.5,False,True,62.1,62.1,FAST,ok,0.52
+Bangladesh,100-5721.mp4,Community Clinic,45,32.0,False,False,32.0,32.0,NOT_FAST,ok,0.64
+Bangladesh,100-5717.mp4,Community Clinic,19,24.0,False,False,24.0,24.0,NOT_FAST,ok,0.64
+Bangladesh,100-5723.mp4,Community Clinic,40,34.5,False,False,33.0,33.0,NOT_FAST,ok,0.69
+Bangladesh,100-5725.mp4,Community Clinic,15,29.0,False,False,28.0,28.0,NOT_FAST,ok,0.81
+Bangladesh,100-5726.mp4,Community Clinic,4,37.0,False,False,38.1,38.1,NOT_FAST,ok,0.79
+AIR,S01/1.mp4,S01,6,18.0,False,False,19.0,19.0,NOT_FAST,ok,0.58
+AIR,S01/2.mp4,S01,6,19.0,False,False,,19.0,INCONCLUSIVE,methods_disagree,0.06
+AIR,S01/3.mp4,S01,6,19.0,False,False,19.0,19.0,NOT_FAST,ok,0.54
+AIR,S01/4.mp4,S01,6,22.0,False,False,24.0,24.0,NOT_FAST,ok,0.33
+AIR,S01/5.mp4,S01,6,27.0,False,False,27.0,27.0,NOT_FAST,ok,0.49
+AIR,S01/6.mp4,S01,6,21.0,False,False,25.3,25.3,NOT_FAST,ok,0.47
+AIR,S01/7.mp4,S01,6,23.0,False,False,24.0,24.0,NOT_FAST,ok,0.35
+AIR,S01/8.mp4,S01,6,25.0,False,False,,24.0,INCONCLUSIVE,methods_disagree,0.15
+AIR,S01/9.mp4,S01,6,15.0,False,False,22.9,22.9,NOT_FAST,ok,0.38
+AIR,S01/10.mp4,S01,6,20.0,False,False,,23.0,INCONCLUSIVE,weak_signal,0.27
+AIR,S01/11.mp4,S01,6,20.0,False,False,,,INCONCLUSIVE,weak_signal,0.0
+AIR,S01/12.mp4,S01,6,19.0,False,False,19.0,19.0,NOT_FAST,ok,0.65
+AIR,S01/13.mp4,S01,6,18.0,False,False,18.0,18.0,NOT_FAST,ok,0.52
+AIR,S01/14.mp4,S01,6,18.0,False,False,19.0,19.0,NOT_FAST,ok,0.58
+AIR,S01/15.mp4,S01,6,19.0,False,False,,19.0,INCONCLUSIVE,methods_disagree,0.32
+AIR,S01/16.mp4,S01,6,20.0,False,False,20.0,20.0,NOT_FAST,ok,0.51
+AIR,S01/17.mp4,S01,6,18.0,False,False,18.0,18.0,NOT_FAST,ok,0.42
+AIR,S01/18.mp4,S01,6,17.0,False,False,18.0,18.0,NOT_FAST,ok,0.51
+AIR,S01/19.mp4,S01,6,19.0,False,False,20.0,20.0,NOT_FAST,ok,0.52
+AIR,S01/20.mp4,S01,6,18.0,False,False,18.0,18.0,NOT_FAST,ok,0.48
+AIR,S02/1.mp4,S02,6,24.0,False,False,,,INCONCLUSIVE,weak_signal,0.0
+AIR,S02/2.mp4,S02,6,24.0,False,False,23.0,23.0,NOT_FAST,ok,0.7
+AIR,S02/3.mp4,S02,6,24.0,False,False,24.0,24.0,NOT_FAST,ok,0.7
+AIR,S02/4.mp4,S02,6,24.0,False,False,,,INCONCLUSIVE,weak_signal,0.0
+AIR,S02/5.mp4,S02,6,23.0,False,False,,,INCONCLUSIVE,weak_signal,0.0
+AIR,S02/6.mp4,S02,6,25.0,False,False,25.0,25.0,NOT_FAST,ok,0.56
+AIR,S02/7.mp4,S02,6,24.0,False,False,24.5,24.5,NOT_FAST,ok,0.49
+AIR,S02/8.mp4,S02,6,24.0,False,False,25.0,25.0,NOT_FAST,ok,0.58
+AIR,S02/9.mp4,S02,6,25.0,False,False,23.4,23.4,NOT_FAST,ok,0.52
+AIR,S02/10.mp4,S02,6,26.0,False,False,,27.0,INCONCLUSIVE,methods_disagree,0.31
+AIR,S02/11.mp4,S02,6,24.0,False,False,23.0,23.0,NOT_FAST,ok,0.6
+AIR,S02/12.mp4,S02,6,22.0,False,False,20.0,20.0,NOT_FAST,ok,0.62
+AIR,S02/13.mp4,S02,6,24.0,False,False,,,INCONCLUSIVE,weak_signal,0.0
+AIR,S02/14.mp4,S02,6,25.0,False,False,25.0,25.0,NOT_FAST,ok,0.65
+AIR,S02/15.mp4,S02,6,24.0,False,False,24.0,24.0,NOT_FAST,ok,0.79
+AIR,S02/16.mp4,S02,6,24.0,False,False,24.0,24.0,NOT_FAST,ok,0.57
+AIR,S02/17.mp4,S02,6,25.0,False,False,25.0,25.0,NOT_FAST,ok,0.64
+AIR,S02/18.mp4,S02,6,24.0,False,False,24.0,24.0,NOT_FAST,ok,0.56
+AIR,S02/19.mp4,S02,6,24.0,False,False,24.0,24.0,NOT_FAST,ok,0.58
+AIR,S02/20.mp4,S02,6,24.0,False,False,24.0,24.0,NOT_FAST,ok,0.56
+AIR,S02/21.mp4,S02,6,24.0,False,False,,,INCONCLUSIVE,weak_signal,0.0
+AIR,S02/22.mp4,S02,6,26.0,False,False,27.0,27.0,NOT_FAST,ok,0.58
+AIR,S02/23.mp4,S02,6,23.0,False,False,23.6,23.6,NOT_FAST,ok,0.53
+AIR,S02/24.mp4,S02,6,26.0,False,False,26.0,26.0,NOT_FAST,ok,0.62
+AIR,S02/25.mp4,S02,6,26.0,False,False,26.0,26.0,NOT_FAST,ok,0.61
+AIR,S02/26.mp4,S02,6,24.0,False,False,24.7,24.7,NOT_FAST,ok,0.57
+AIR,S02/27.mp4,S02,6,27.0,False,False,27.0,27.0,NOT_FAST,ok,0.78
+AIR,S02/28.mp4,S02,6,27.0,False,False,26.0,26.0,NOT_FAST,ok,0.8
+AIR,S02/29.mp4,S02,6,25.0,False,False,26.0,26.0,NOT_FAST,ok,0.7
+AIR,S02/30.mp4,S02,6,26.0,False,False,26.0,26.0,NOT_FAST,ok,0.82
+AIR,S02/31.mp4,S02,6,26.0,False,False,25.0,25.0,NOT_FAST,ok,0.53
+AIR,S02/32.mp4,S02,6,29.0,False,False,28.2,28.2,NOT_FAST,ok,0.6
+AIR,S02/33.mp4,S02,6,23.0,False,False,,25.8,INCONCLUSIVE,methods_disagree,0.07
+AIR,S02/34.mp4,S02,6,25.0,False,False,25.0,25.0,NOT_FAST,ok,0.65
+AIR,S02/35.mp4,S02,6,24.0,False,False,24.0,24.0,NOT_FAST,ok,0.73
+AIR,S02/36.mp4,S02,6,26.0,False,False,25.0,25.0,NOT_FAST,ok,0.71
+AIR,S02/37.mp4,S02,6,25.0,False,False,25.0,25.0,NOT_FAST,ok,0.56
+AIR,S02/38.mp4,S02,6,25.0,False,False,25.0,25.0,NOT_FAST,ok,0.81
+AIR,S02/39.mp4,S02,6,25.0,False,False,25.0,25.0,NOT_FAST,ok,0.68
+AIR,S02/40.mp4,S02,6,25.0,False,False,25.0,25.0,NOT_FAST,ok,0.53
+AIR,S03/1.mp4,S03,6,27.0,False,False,,,INCONCLUSIVE,weak_signal,0.0
+AIR,S03/2.mp4,S03,6,17.0,False,False,18.5,18.5,NOT_FAST,ok,0.42
+AIR,S03/3.mp4,S03,6,26.0,False,False,,20.5,INCONCLUSIVE,methods_disagree,0.1
+AIR,S03/4.mp4,S03,6,22.0,False,False,,,INCONCLUSIVE,weak_signal,0.0
+AIR,S03/5.mp4,S03,6,20.0,False,False,,,INCONCLUSIVE,weak_signal,0.0
+AIR,S03/6.mp4,S03,6,24.0,False,False,,,INCONCLUSIVE,weak_signal,0.0
+AIR,S03/7.mp4,S03,6,23.0,False,False,,,INCONCLUSIVE,weak_signal,0.0
+AIR,S03/8.mp4,S03,6,21.0,False,False,,,INCONCLUSIVE,weak_signal,0.0
+AIR,S03/9.mp4,S03,6,23.0,False,False,,,INCONCLUSIVE,weak_signal,0.0
+AIR,S03/10.mp4,S03,6,23.0,False,False,,,INCONCLUSIVE,weak_signal,0.0
+AIR,S04/1.mp4,S04,6,31.0,False,False,32.1,32.1,NOT_FAST,ok,0.59
+AIR,S04/2.mp4,S04,6,38.0,False,False,38.1,38.1,NOT_FAST,ok,0.52
+AIR,S04/3.mp4,S04,6,32.0,False,False,31.1,31.1,NOT_FAST,ok,0.65
+AIR,S04/4.mp4,S04,6,35.0,False,False,35.1,35.1,NOT_FAST,ok,0.76
+AIR,S04/5.mp4,S04,6,26.0,False,False,28.3,28.3,NOT_FAST,ok,0.61
+AIR,S04/6.mp4,S04,6,31.0,False,False,32.4,32.4,NOT_FAST,ok,0.59
+AIR,S04/7.mp4,S04,6,30.0,False,False,30.1,30.1,NOT_FAST,ok,0.75
+AIR,S04/8.mp4,S04,6,33.0,False,False,33.1,33.1,NOT_FAST,ok,0.81
+AIR,S04/9.mp4,S04,6,32.0,False,False,32.1,32.1,NOT_FAST,ok,0.79
+AIR,S04/10.mp4,S04,6,33.0,False,False,33.1,33.1,NOT_FAST,ok,0.82
+AIR,S04/11.mp4,S04,6,39.0,False,False,,40.1,INCONCLUSIVE,methods_disagree,0.15
+AIR,S04/12.mp4,S04,6,58.0,False,True,,22.6,INCONCLUSIVE,weak_signal,0.03
+AIR,S04/13.mp4,S04,6,37.0,False,False,36.1,36.1,NOT_FAST,ok,0.31
+AIR,S04/14.mp4,S04,6,41.0,False,False,,41.1,INCONCLUSIVE,methods_disagree,0.0
+AIR,S04/15.mp4,S04,6,39.0,False,False,39.5,39.5,NOT_FAST,ok,0.37
+AIR,S04/16.mp4,S04,6,34.0,False,False,34.1,34.1,NOT_FAST,ok,0.87
+AIR,S04/17.mp4,S04,6,32.0,False,False,33.1,33.1,NOT_FAST,ok,0.86
+AIR,S04/18.mp4,S04,6,34.0,False,False,34.1,34.1,NOT_FAST,ok,0.83
+AIR,S04/19.mp4,S04,6,34.0,False,False,34.1,34.1,NOT_FAST,ok,0.85
+AIR,S04/20.mp4,S04,6,34.0,False,False,33.1,33.1,NOT_FAST,ok,0.87
+AIR,S04/21.mp4,S04,6,44.0,False,False,42.1,42.1,NOT_FAST,ok,0.43
+AIR,S04/22.mp4,S04,6,40.0,False,False,42.1,42.1,NOT_FAST,ok,0.43
+AIR,S04/23.mp4,S04,6,41.0,False,False,,33.1,INCONCLUSIVE,weak_signal,0.0
+AIR,S04/24.mp4,S04,6,33.0,False,False,37.1,37.1,NOT_FAST,ok,0.33
+AIR,S04/25.mp4,S04,6,24.0,False,False,,12.1,INCONCLUSIVE,weak_signal,0.0
+AIR,S05/1.mp4,S05,6,27.0,False,False,28.0,28.0,NOT_FAST,ok,0.51
+AIR,S05/2.mp4,S05,6,15.0,False,False,21.3,21.3,NOT_FAST,ok,0.28
+AIR,S05/3.mp4,S05,6,21.0,False,False,18.4,18.4,NOT_FAST,ok,0.31
+AIR,S05/4.mp4,S05,6,20.0,False,False,22.4,22.4,NOT_FAST,ok,0.5
+AIR,S05/5.mp4,S05,6,24.0,False,False,,27.8,INCONCLUSIVE,methods_disagree,0.26
+AIR,S05/6.mp4,S05,6,23.0,False,False,26.0,26.0,NOT_FAST,ok,0.52
+AIR,S05/7.mp4,S05,6,25.0,False,False,27.0,27.0,NOT_FAST,ok,0.45
+AIR,S05/8.mp4,S05,6,24.0,False,False,,29.0,INCONCLUSIVE,weak_signal,0.35
+AIR,S05/9.mp4,S05,6,20.0,False,False,,25.5,INCONCLUSIVE,weak_signal,0.2
+AIR,S05/10.mp4,S05,6,21.0,False,False,,25.0,INCONCLUSIVE,methods_disagree,0.05
+AIR,S05/11.mp4,S05,6,24.0,False,False,24.0,24.0,NOT_FAST,ok,0.73
+AIR,S05/12.mp4,S05,6,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.65
+AIR,S05/13.mp4,S05,6,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.49
+AIR,S05/14.mp4,S05,6,21.0,False,False,21.0,21.0,NOT_FAST,ok,0.58
+AIR,S05/15.mp4,S05,6,23.0,False,False,22.0,22.0,NOT_FAST,ok,0.74
+AIR,S05/16.mp4,S05,6,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.72
+AIR,S05/17.mp4,S05,6,22.0,False,False,22.0,22.0,NOT_FAST,ok,0.66
+AIR,S05/18.mp4,S05,6,22.0,False,False,22.0,22.0,NOT_FAST,ok,0.57
+AIR,S05/19.mp4,S05,6,24.0,False,False,23.0,23.0,NOT_FAST,ok,0.74
+AIR,S05/20.mp4,S05,6,22.0,False,False,22.0,22.0,NOT_FAST,ok,0.7
+AIR,S05/21.mp4,S05,6,21.0,False,False,22.0,22.0,NOT_FAST,ok,0.65
+AIR,S05/22.mp4,S05,6,22.0,False,False,22.0,22.0,NOT_FAST,ok,0.64
+AIR,S05/23.mp4,S05,6,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.62
+AIR,S05/24.mp4,S05,6,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.72
+AIR,S05/25.mp4,S05,6,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.77
+AIR,S05/26.mp4,S05,6,21.0,False,False,21.0,21.0,NOT_FAST,ok,0.74
+AIR,S05/27.mp4,S05,6,20.0,False,False,20.0,20.0,NOT_FAST,ok,0.74
+AIR,S05/28.mp4,S05,6,21.0,False,False,22.0,22.0,NOT_FAST,ok,0.66
+AIR,S05/29.mp4,S05,6,22.0,False,False,22.0,22.0,NOT_FAST,ok,0.66
+AIR,S05/30.mp4,S05,6,20.0,False,False,22.6,22.6,NOT_FAST,ok,0.59
+AIR,S05/31.mp4,S05,6,22.0,False,False,21.0,21.0,NOT_FAST,ok,0.7
+AIR,S05/32.mp4,S05,6,21.0,False,False,21.0,21.0,NOT_FAST,ok,0.74
+AIR,S05/33.mp4,S05,6,22.0,False,False,22.0,22.0,NOT_FAST,ok,0.77
+AIR,S05/34.mp4,S05,6,21.0,False,False,21.0,21.0,NOT_FAST,ok,0.75
+AIR,S05/35.mp4,S05,6,21.0,False,False,21.0,21.0,NOT_FAST,ok,0.61
+AIR,S05/36.mp4,S05,6,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.74
+AIR,S05/37.mp4,S05,6,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.78
+AIR,S05/38.mp4,S05,6,23.0,False,False,22.0,22.0,NOT_FAST,ok,0.68
+AIR,S05/39.mp4,S05,6,22.0,False,False,22.0,22.0,NOT_FAST,ok,0.76
+AIR,S05/40.mp4,S05,6,22.0,False,False,22.0,22.0,NOT_FAST,ok,0.75
+AIR,S05/41.mp4,S05,6,22.0,False,False,22.4,22.4,NOT_FAST,ok,0.65
+AIR,S05/42.mp4,S05,6,19.0,False,False,20.0,20.0,NOT_FAST,ok,0.72
+AIR,S05/43.mp4,S05,6,21.0,False,False,21.0,21.0,NOT_FAST,ok,0.74
+AIR,S05/44.mp4,S05,6,22.0,False,False,22.0,22.0,NOT_FAST,ok,0.75
+AIR,S05/45.mp4,S05,6,11.0,False,False,20.6,20.6,NOT_FAST,ok,0.44
+AIR,S06/1.mp4,S06,6,15.0,False,False,,22.0,INCONCLUSIVE,methods_disagree,0.09
+AIR,S06/2.mp4,S06,6,17.0,False,False,17.0,17.0,NOT_FAST,ok,0.53
+AIR,S06/3.mp4,S06,6,19.0,False,False,19.0,19.0,NOT_FAST,ok,0.5
+AIR,S06/4.mp4,S06,6,16.0,False,False,18.0,18.0,NOT_FAST,ok,0.56
+AIR,S06/5.mp4,S06,6,17.0,False,False,19.0,19.0,NOT_FAST,ok,0.41
+AIR,S06/6.mp4,S06,6,17.0,False,False,19.0,19.0,NOT_FAST,ok,0.57
+AIR,S06/7.mp4,S06,6,20.0,False,False,24.0,24.0,NOT_FAST,ok,0.4
+AIR,S06/8.mp4,S06,6,22.0,False,False,,27.4,INCONCLUSIVE,methods_disagree,0.24
+AIR,S06/9.mp4,S06,6,20.0,False,False,22.0,22.0,NOT_FAST,ok,0.45
+AIR,S06/10.mp4,S06,6,20.0,False,False,22.0,22.0,NOT_FAST,ok,0.44
+AIR,S06/11.mp4,S06,6,21.0,False,False,24.0,24.0,NOT_FAST,ok,0.47
+AIR,S06/12.mp4,S06,6,13.0,False,False,23.6,23.6,NOT_FAST,ok,0.23
+AIR,S06/13.mp4,S06,6,24.0,False,False,25.0,25.0,NOT_FAST,ok,0.4
+AIR,S06/14.mp4,S06,6,20.0,False,False,23.0,23.0,NOT_FAST,ok,0.37
+AIR,S06/15.mp4,S06,6,22.0,False,False,24.0,24.0,NOT_FAST,ok,0.42
+AIR,S06/16.mp4,S06,6,21.0,False,False,24.0,24.0,NOT_FAST,ok,0.32
+AIR,S06/17.mp4,S06,6,23.0,False,False,25.0,25.0,NOT_FAST,ok,0.52
+AIR,S06/18.mp4,S06,6,20.0,False,False,23.0,23.0,NOT_FAST,ok,0.32
+AIR,S06/19.mp4,S06,6,22.0,False,False,22.0,22.0,NOT_FAST,ok,0.48
+AIR,S06/20.mp4,S06,6,14.0,False,False,22.6,22.6,NOT_FAST,ok,0.4
+AIR,S06/21.mp4,S06,6,17.0,False,False,18.1,18.1,NOT_FAST,ok,0.34
+AIR,S06/22.mp4,S06,6,11.0,False,False,,19.9,INCONCLUSIVE,weak_signal,0.16
+AIR,S06/23.mp4,S06,6,16.0,False,False,17.0,17.0,NOT_FAST,ok,0.38
+AIR,S06/24.mp4,S06,6,18.0,False,False,18.0,18.0,NOT_FAST,ok,0.6
+AIR,S06/25.mp4,S06,6,18.0,False,False,18.0,18.0,NOT_FAST,ok,0.49
+AIR,S06/26.mp4,S06,6,19.0,False,False,19.0,19.0,NOT_FAST,ok,0.58
+AIR,S06/27.mp4,S06,6,18.0,False,False,18.0,18.0,NOT_FAST,ok,0.65
+AIR,S06/28.mp4,S06,6,19.0,False,False,19.0,19.0,NOT_FAST,ok,0.66
+AIR,S06/29.mp4,S06,6,20.0,False,False,18.0,18.0,NOT_FAST,ok,0.67
+AIR,S06/30.mp4,S06,6,17.0,False,False,18.0,18.0,NOT_FAST,ok,0.6
+AIR,S06/31.mp4,S06,6,17.0,False,False,19.8,19.8,NOT_FAST,ok,0.53
+AIR,S06/32.mp4,S06,6,19.0,False,False,19.0,19.0,NOT_FAST,ok,0.72
+AIR,S06/33.mp4,S06,6,19.0,False,False,19.0,19.0,NOT_FAST,ok,0.73
+AIR,S06/34.mp4,S06,6,19.0,False,False,19.0,19.0,NOT_FAST,ok,0.69
+AIR,S06/35.mp4,S06,6,17.0,False,False,17.4,17.4,NOT_FAST,ok,0.57
+AIR,S06/36.mp4,S06,6,16.0,False,False,19.0,19.0,NOT_FAST,ok,0.4
+AIR,S06/37.mp4,S06,6,18.0,False,False,18.0,18.0,NOT_FAST,ok,0.66
+AIR,S06/38.mp4,S06,6,19.0,False,False,19.0,19.0,NOT_FAST,ok,0.73
+AIR,S06/39.mp4,S06,6,18.0,False,False,19.8,19.8,NOT_FAST,ok,0.62
+AIR,S06/40.mp4,S06,6,11.0,False,False,,16.9,INCONCLUSIVE,methods_disagree,0.21
+AIR,S06/41.mp4,S06,6,19.0,False,False,18.0,18.0,NOT_FAST,ok,0.65
+AIR,S06/42.mp4,S06,6,19.0,False,False,18.0,18.0,NOT_FAST,ok,0.6
+AIR,S06/43.mp4,S06,6,15.0,False,False,,17.2,INCONCLUSIVE,methods_disagree,0.25
+AIR,S06/44.mp4,S06,6,18.0,False,False,19.0,19.0,NOT_FAST,ok,0.67
+AIR,S06/45.mp4,S06,6,19.0,False,False,19.0,19.0,NOT_FAST,ok,0.56
+AIR,S06/46.mp4,S06,6,19.0,False,False,19.0,19.0,NOT_FAST,ok,0.74
+AIR,S06/47.mp4,S06,6,18.0,False,False,19.0,19.0,NOT_FAST,ok,0.71
+AIR,S06/48.mp4,S06,6,11.0,False,False,,18.3,INCONCLUSIVE,too_little_clean,0.39
+AIR,S06/49.mp4,S06,6,15.0,False,False,,17.9,INCONCLUSIVE,weak_signal,0.37
+AIR,S06/50.mp4,S06,6,14.0,False,False,17.9,17.9,NOT_FAST,ok,0.43
+AIR,S07/01.mp4,S07,6,25.0,False,False,24.5,24.5,NOT_FAST,ok,0.51
+AIR,S07/02.mp4,S07,6,27.0,False,False,26.8,26.8,NOT_FAST,ok,0.46
+AIR,S07/03.mp4,S07,6,22.0,False,False,23.1,23.1,NOT_FAST,ok,0.45
+AIR,S07/04.mp4,S07,6,21.0,False,False,24.4,24.4,NOT_FAST,ok,0.35
+AIR,S07/05.mp4,S07,6,22.0,False,False,23.2,23.2,NOT_FAST,ok,0.4
+AIR,S07/06.mp4,S07,6,19.0,False,False,22.6,22.6,NOT_FAST,ok,0.51
+AIR,S07/07.mp4,S07,6,24.0,False,False,25.1,25.1,NOT_FAST,ok,0.57
+AIR,S07/08.mp4,S07,6,22.0,False,False,22.0,22.0,NOT_FAST,ok,0.69
+AIR,S07/09.mp4,S07,6,22.0,False,False,22.0,22.0,NOT_FAST,ok,0.66
+AIR,S07/10.mp4,S07,6,21.0,False,False,20.2,20.2,NOT_FAST,ok,0.67
+AIR,S07/11.mp4,S07,6,20.0,False,False,20.0,20.0,NOT_FAST,ok,0.47
+AIR,S07/12.mp4,S07,6,12.0,False,False,,18.8,INCONCLUSIVE,methods_disagree,0.17
+AIR,S07/13.mp4,S07,6,15.0,False,False,22.9,22.9,NOT_FAST,ok,0.42
+AIR,S07/14.mp4,S07,6,19.0,False,False,21.0,21.0,NOT_FAST,ok,0.47
+AIR,S07/15.mp4,S07,6,19.0,False,False,19.1,19.1,NOT_FAST,ok,0.68
+AIR,S07/16.mp4,S07,6,20.0,False,False,20.0,20.0,NOT_FAST,ok,0.62
+AIR,S07/17.mp4,S07,6,19.0,False,False,20.0,20.0,NOT_FAST,ok,0.47
+AIR,S07/18.mp4,S07,6,19.0,False,False,20.0,20.0,NOT_FAST,ok,0.44
+AIR,S07/19.mp4,S07,6,19.0,False,False,20.0,20.0,NOT_FAST,ok,0.48
+AIR,S07/20.mp4,S07,6,18.0,False,False,18.9,18.9,NOT_FAST,ok,0.42
+AIR,S07/21.mp4,S07,6,20.0,False,False,20.0,20.0,NOT_FAST,ok,0.49
+AIR,S07/22.mp4,S07,6,20.0,False,False,21.0,21.0,NOT_FAST,ok,0.5
+AIR,S07/23.mp4,S07,6,19.0,False,False,19.0,19.0,NOT_FAST,ok,0.53
+AIR,S07/24.mp4,S07,6,21.0,False,False,20.0,20.0,NOT_FAST,ok,0.49
+AIR,S07/25.mp4,S07,6,19.0,False,False,20.2,20.2,NOT_FAST,ok,0.51
+AIR,S08/1.mp4,S08,6,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.75
+AIR,S08/2.mp4,S08,6,23.0,False,False,23.7,23.7,NOT_FAST,ok,0.6
+AIR,S08/3.mp4,S08,6,25.0,False,False,25.6,25.6,NOT_FAST,ok,0.65
+AIR,S08/4.mp4,S08,6,25.0,False,False,25.0,25.0,NOT_FAST,ok,0.77
+AIR,S08/5.mp4,S08,6,24.0,False,False,24.0,24.0,NOT_FAST,ok,0.78
+AIR,S08/6.mp4,S08,6,24.0,False,False,24.5,24.5,NOT_FAST,ok,0.76
+AIR,S08/7.mp4,S08,6,24.0,False,False,24.0,24.0,NOT_FAST,ok,0.76
+AIR,S08/8.mp4,S08,6,23.0,False,False,22.5,22.5,NOT_FAST,ok,0.64
+AIR,S08/9.mp4,S08,6,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.76
+AIR,S08/10.mp4,S08,6,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.81
+AIR,S08/11.mp4,S08,6,24.0,False,False,24.0,24.0,NOT_FAST,ok,0.78
+AIR,S08/12.mp4,S08,6,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.79
+AIR,S08/13.mp4,S08,6,22.0,False,False,22.8,22.8,NOT_FAST,ok,0.71
+AIR,S08/14.mp4,S08,6,23.0,False,False,22.0,22.0,NOT_FAST,ok,0.77
+AIR,S08/15.mp4,S08,6,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.79
+AIR,S08/16.mp4,S08,6,23.0,False,False,22.0,22.0,NOT_FAST,ok,0.77
+AIR,S08/17.mp4,S08,6,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.8
+AIR,S08/18.mp4,S08,6,23.0,False,False,23.0,23.0,NOT_FAST,ok,0.68
+AIR,S08/19.mp4,S08,6,24.0,False,False,23.0,23.0,NOT_FAST,ok,0.75
+AIR,S08/20.mp4,S08,6,21.0,False,False,21.7,21.7,NOT_FAST,ok,0.73

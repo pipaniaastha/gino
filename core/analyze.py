@@ -1,19 +1,29 @@
 """Count a child's breaths from a video and compare the rate with WHO/SAANS cut-offs.
 
 This is a screening aid. It never diagnoses, and says INCONCLUSIVE rather than guess.
+
+analyze() is v3. It counts only where the app asks the user to put the chest. Counting
+anywhere in the picture (v2) can lock on to something slower than the child, such as phone
+sway or the adult holding the child. v3 uses the guide box and a wider one, and counts each
+in three ways. All six counts must agree. If the guide box shows no clear rhythm, the chest
+is not in it, and the three counts of the wider box must agree instead.
 """
 from dataclasses import dataclass
 
 import numpy as np
-from scipy.ndimage import binary_dilation, gaussian_filter, label, maximum_filter, maximum_filter1d
+from scipy.ndimage import (binary_dilation, gaussian_filter, label, maximum_filter, maximum_filter1d,
+                           uniform_filter)
 from scipy.signal import butter, find_peaks, sosfiltfilt
 
+from core.boxes import box_motions
 from core.motion import extract_motion, read_frames
 
 FAST, NOT_FAST, BORDERLINE, INCONCLUSIVE = "FAST", "NOT_FAST", "BORDERLINE", "INCONCLUSIVE"
 BORDERLINE_BPM = 2  # this close to the cut-off, one miscounted breath could change the answer
 WAVEFORM_HZ = 5
 MIN_CELLS = 3  # fewer cannot confirm each other
+AGREEMENT_BPM = 5.0  # the counts must all lie within this range
+LOCAL_CELLS = 5  # "local" motion is measured against this many neighbouring cells
 
 REASONS = {
     "ok": ("Breathing signal is clear.", "साँस का संकेत साफ़ है।"),
@@ -35,6 +45,16 @@ REASONS = {
     "methods_disagree": ("Two ways of counting gave different results. Record again.",
                          "गिनती के दो तरीकों के नतीजे अलग आए। फिर से रिकॉर्ड करें।"),
 }
+
+
+@dataclass
+class Count:
+    """One way of counting the breaths in one box."""
+    bpm: float
+    quality: float
+    clean: np.ndarray
+    wave: np.ndarray
+    peaks: np.ndarray
 
 
 @dataclass(frozen=True)
@@ -260,7 +280,10 @@ def _result(reason, age_months, bpm=None, **values):
 
 
 def analyze_motion(motion, age_months, min_clean_seconds=40, settings=Settings()):
-    """Return (result, debug) from extracted motion. debug is for plots only."""
+    """v2: count anywhere in the picture. Kept to reproduce the v2 evaluation.
+
+    Return (result, debug) from extracted motion. debug is for plots only.
+    """
     fast_cutoff(age_months)  # validates the age
     fps, grid = motion.fps, settings.grid
     duration = motion.n_frames / fps
@@ -329,6 +352,107 @@ def analyze_motion(motion, age_months, min_clean_seconds=40, settings=Settings()
     return result, debug
 
 
+def motion_kinds(v):
+    """Three views of the same motion (time, rows, columns, axes).
+
+    all: as it is. local: relative to the neighbouring cells, which removes rocking.
+    spread: how much the skin stretches or shrinks, as a chest does when it fills.
+    """
+    nearby = np.stack([uniform_filter(v[..., i], (0, LOCAL_CELLS, LOCAL_CELLS), mode="nearest")
+                       for i in range(2)], axis=-1)
+    spread = np.gradient(v[..., 0], axis=2) + np.gradient(v[..., 1], axis=1)
+    return {"all": v, "local": v - nearby, "spread": spread[..., None]}
+
+
+def count_kind(v, signal, usable, fps, low, high, s):
+    """Count breaths in one kind of motion. Same steps as v2. None if nothing to count."""
+    limit = np.percentile(np.abs(signal), 90, axis=0) + 1e-6
+    clipped = np.clip(signal, -limit, limit)
+    axes, grid = signal.shape[-1], v.shape[1]
+    if axes == 1:
+        usable = usable.all(axis=-1, keepdims=True)
+    n_cells = max(3, round(s.top_cells * grid * grid))
+    clean = np.ones(len(v), bool)
+    for final in (False, True):
+        x = breathing_band(clipped * clean[:, None, None, None], fps, low, high, s.leak)
+        _, score = periodicity(x, clean, fps, low, high, s.window_s)
+        cells = choose_cells(score, usable, n_cells, s.smooth_cells)
+        if len(cells) < MIN_CELLS:
+            return None
+        if not final:
+            clean = ~moving_frames(v, cells // axes * 2, fps)
+    wave, coherence = combine(x, cells)
+    freq = dominant_frequency(wave * clean, fps, low, high)
+    quality = signal_quality(wave, coherence, clean, freq, fps, low, high, s.window_s)
+    peaks = find_breaths(wave, fps, freq)
+    peaks = peaks[clean[peaks]]
+    seconds = clean.mean() * len(v) / fps
+    return Count(len(peaks) / seconds * 60 if seconds else 0.0, quality, clean, wave, peaks)
+
+
+def count_box(motion, age_months, s):
+    """The three counts for one box (None where nothing could be counted).
+
+    An empty list means that the picture moved too much.
+    """
+    fps, v = motion.fps, motion.cells[s.grid].astype(float)
+    camera = np.median(v, axis=(1, 2))
+    if is_too_shaky(camera, fps):
+        return []
+    v = v - camera[:, None, None, :]
+    v -= np.median(v, axis=0)
+    clock, ticking = clock_like(v, fps)
+    usable = motion.usable[s.grid][..., None] & ~clock & ~near_stronger_clock(v, ticking)[..., None]
+    low, high = s.band_low, upper_band_hz(age_months) * s.band_scale
+    return [count_kind(v, signal, usable, fps, low, high, s) for signal in motion_kinds(v).values()]
+
+
+def box_quality(counts):
+    return float(np.median([c.quality if c else 0.0 for c in counts])) if counts else 0.0
+
+
+def analyze_boxes(motions, age_months, min_clean_seconds=40, settings=Settings()):
+    """Result of analyze() from the motion in the two chest boxes."""
+    fast_cutoff(age_months)  # validates the age
+    fps, duration = motions[0].fps, motions[0].n_frames / motions[0].fps
+    if min(m.brightness for m in motions) < 20:
+        return _result("too_dark", age_months)
+    if duration < min_clean_seconds or duration < 10:
+        return _result("too_little_clean", age_months, clean_seconds=round(duration, 1))
+    guide, wide = (count_box(m, age_months, settings) for m in motions)
+    if not guide and not wide:
+        return _result("too_shaky", age_months)
+    counts = guide + wide if box_quality(guide) >= settings.min_quality else wide
+    if None in counts or not wide:
+        return _result("weak_signal", age_months)
+
+    rates = np.array([c.bpm for c in counts])
+    quality = box_quality(counts)
+    middle, spread = np.median(rates), np.ptp(rates)
+    # Show the breaths of the count nearest the middle; of equals, the clearest.
+    shown = min(counts, key=lambda c: (round(abs(c.bpm - middle), 1), -c.quality))
+    clean_seconds = shown.clean.mean() * len(shown.wave) / fps
+    if clean_seconds < min_clean_seconds:
+        reason = "too_little_clean"
+    elif quality < settings.min_quality:
+        reason = "weak_signal"
+    elif spread > AGREEMENT_BPM:
+        reason = "methods_disagree"
+    else:
+        reason = "ok"
+    times = (np.arange(len(shown.wave)) + 0.5) / fps  # flow sits between two frames
+    sampled = np.arange(0, times[-1], 1 / WAVEFORM_HZ)
+    low, high = settings.band_low, upper_band_hz(age_months) * settings.band_scale
+    return _result(
+        reason, age_months, bpm=float(shown.bpm) if reason == "ok" else None, bpm_peaks=round(float(shown.bpm), 1),
+        bpm_fft=round(dominant_frequency(shown.wave * shown.clean, fps, low, high) * 60, 1),
+        confidence=round(float(quality * max(0.0, 1 - spread / 10)), 2), clean_seconds=round(float(clean_seconds), 1),
+        breath_times=[round(float(t), 2) for t in times[shown.peaks]],
+        waveform={"hz": WAVEFORM_HZ,
+                  "values": [round(float(w), 2) for w in np.interp(sampled, times, shown.wave)]},
+        flagged_segments=to_segments(~shown.clean, fps))
+
+
 def analyze(video_path, age_months, max_seconds=60, mask=None, min_clean_seconds=40,
             settings=Settings()):
     """Count breaths in the first max_seconds of a video.
@@ -336,6 +460,14 @@ def analyze(video_path, age_months, max_seconds=60, mask=None, min_clean_seconds
     mask: rectangles to ignore, each (x, y, width, height) as fractions of the frame,
     for example an on-screen clock.
     """
+    fast_cutoff(age_months)
+    motions = box_motions(video_path, max_seconds, mask, settings.grid)
+    return analyze_boxes(motions, age_months, min_clean_seconds, settings)
+
+
+def analyze_whole_picture(video_path, age_months, max_seconds=60, mask=None, min_clean_seconds=40,
+                          settings=Settings()):
+    """v2. Same arguments and result as analyze(). Kept for evaluation only."""
     fast_cutoff(age_months)
     frames, fps = read_frames(video_path, max_seconds)
     motion = extract_motion(frames, fps, (settings.grid,), mask)
