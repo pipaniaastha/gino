@@ -2,7 +2,7 @@
 
 **A phone web app that counts a child's breaths from a 60-second video and flags fast breathing, using WHO/SAANS cut-offs.**
 
-In Hindi and English, for parents at home (*Ghar*) and for ASHA workers. Built  17–20 December 2026.
+In Hindi and English, for parents at home (*Ghar*) and for ASHA workers. Built 17–20 December 2026.
 
 > GINO is a prototype. It is not a medical device and it does not diagnose. It misses some children who breathe fast, so "fast breathing was not detected" never means that a child is well.
 
@@ -18,7 +18,7 @@ One early sign needs no equipment: breathing too fast. But someone has to count 
 | 2 to 11 months | 50 or more |
 | 12 to 59 months | 40 or more |
 
-Cut-offs: [WHO IMCI chart booklet](https://apo.who.int/publications/i/item/9789241506823) and India's [F-IMNCI chart booklet](https://nhm.gov.in/images/pdf/programmes/child-health/guidelines/Revised-F-IMNCI-Modules-2023/FIMNCI-Chart-Booklet-2023.pdf).
+Cut-offs: [WHO IMCI chart booklet](https://www.who.int/publications/m/item/integrated-management-of-childhood-illness---chart-booklet-%28march-2014%29) and India's [F-IMNCI chart booklet](https://nhm.gov.in/images/pdf/programmes/child-health/guidelines/Revised-F-IMNCI-Modules-2023/FIMNCI-Chart-Booklet-2023.pdf).
 
 ## How it works
 
@@ -181,7 +181,8 @@ pytest
 | `web/` | Phone web app: plain HTML, CSS and JavaScript |
 | `infra/` | AWS SAM template and Lambda handlers |
 | `eval/` | Ground truth, evaluation scripts and results |
-| `scripts/` | Local server, deploy, demo clips, charts |
+| `scripts/` | Local server, deploy, demo clips, charts, video slides |
+| `docs/` | Write-up, demo script, slides, Hindi review list, open issues |
 
 ## Datasets and credits
 
