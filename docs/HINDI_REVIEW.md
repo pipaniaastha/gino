@@ -1,6 +1,6 @@
 # Hindi review list
 
-Every Hindi text a user can see, 264 in all, with its English. Copied from the code on 19 December 2026; no. 165 was then changed to Astha's wording, and the texts from no. 186 on were added on 20 December. `{n}` and `{name}` are filled in by the app.
+Every Hindi text a user can see, 273 in all, with its English. Copied from the code on 19 December 2026; no. 165 was then changed to Astha's wording, and the texts from no. 186 on were added on 20 December. Rows marked "(removed)" are no longer in the app. `{n}` and `{name}` are filled in by the app.
 
 To change one, give its number and the new Hindi.
 
@@ -61,7 +61,7 @@ From `web/strings.js`.
 | 29 | ईमेल | Email | `email` |
 | 30 | इस फ़ोन पर घर की जाँच में तेज़ साँस मिले, तो अलर्ट इस पते पर जाएगा। | If a home check on this phone finds fast breathing, an alert goes to this address. | `email_hint` |
 | 31 | गाँव | Village | `village` |
-| 32 | हर जाँच के साथ भेजा जाता है। | Sent with each check. | `village_hint` |
+| 32 | ज़रूरी नहीं। पहली विज़िट में यही गाँव पहले से लिखा मिलेगा। | Optional. Filled in for you on the first visit. | `village_hint` |
 | 33 | सेव करें | Save | `save` |
 | 34 | सेव हो गया | Saved | `saved` |
 | 35 | इस फ़ोन पर सेव नहीं हो सका। पेज बंद होने तक ही याद रहेगा। | This phone did not allow saving. It is remembered only until you close the page. | `saved_session` |
@@ -89,7 +89,7 @@ From `web/strings.js`.
 | 50 | फ़ोन के कैमरे से रिकॉर्ड करें | Record with the phone camera | `phone_camera` |
 | 51 | इस पते पर लाइव कैमरा नहीं खुल सकता। फ़ोन के कैमरे से कम से कम 60 सेकंड रिकॉर्ड करें। | The live camera cannot open on this address. Use the phone camera and record at least 60 seconds. | `phone_camera_hint` |
 | 52 | वीडियो फ़ाइल चुनें | Upload a video file | `upload_file` |
-| 53 | सेटिंग में गाँव जोड़ें, ताकि जाँच गाँव के साथ सेव हो। | Add your village in Settings, so that checks are saved under it. | `no_village` |
+| 53 | (removed) | (removed) | `no_village` |
 | 54 | यह फ़ाइल बहुत बड़ी है। 100 MB से छोटा वीडियो चुनें। | This file is too large. Choose a video under 100 MB. | `file_big` |
 | 55 | यह वीडियो फ़ाइल नहीं है। कोई वीडियो चुनें। | This is not a video file. Choose a video. | `file_type` |
 
@@ -293,24 +293,24 @@ From `infra/api/api_handler.py`. Mostly for rare errors. The app checks most of 
 | 184 | कुछ गड़बड़ हुई। फिर से कोशिश करें। | Something went wrong. Try again. | `server` |
 | 185 | अलर्ट पाने के लिए AWS से आया ईमेल खोलें और पुष्टि करें। | Open the email from AWS and confirm to receive alerts. | `subscribe` |
 
-## App: My village checks (added 20 December, new texts to check)
+## App: Village lists (added 20 December, new texts to check)
 
 From `web/strings.js`. Also used in the CSV file.
 
 | # | Hindi | English | Key |
 | --- | --- | --- | --- |
-| 186 | मेरे गाँव की जाँचें | My village checks | `village_title` |
+| 186 | गाँवों की सूचियाँ | Village lists | `village_title` |
 | 187 | सूची देखें और Excel के लिए डाउनलोड करें | See the list and download it for Excel | `village_link_sub` |
 | 188 | नाम ऑनलाइन सेव नहीं किए जाते। गाँव का नाम जानने वाला कोई भी यह सूची देख सकता है; साइन-इन अगला कदम है। | No names are stored online. Anyone who knows the village name can see this list; sign-in comes next. | `village_note` |
-| 189 | सूची देखने के लिए सेटिंग में अपना गाँव जोड़ें। | Add your village in Settings to see the list. | `village_missing` |
+| 189 | (removed) | (removed) | `village_missing` |
 | 190 | इस गाँव की कोई जाँच नहीं मिली | No checks found for this village | `village_empty` |
 | 191 | गाँव का नाम हर बार एक जैसा लिखा होना चाहिए। | The village name must be spelled the same way each time. | `village_empty_sub` |
 | 192 | {n} जाँचें, सबसे नई पहले | {n} checks, newest first | `village_count` |
-| 193 | सिर्फ़ सबसे नई {n} जाँचें दिखती हैं। | Only the newest {n} checks are shown. | `village_limit` |
-| 194 | देखा जा रहा है कि कौन सी गिनती सुधारी गई… | Looking up which counts were corrected… | `village_looking` |
+| 193 | हर गाँव की सिर्फ़ सबसे नई {n} जाँचें मिलती हैं। | Only the newest {n} checks of each village are included. | `village_limit` |
+| 194 | (removed) | (removed) | `village_looking` |
 | 195 | कुछ जाँचों में पता नहीं चला कि गिनती सुधारी गई थी या नहीं। फ़ाइल में वहाँ “पता नहीं” लिखा होगा। | For some checks we could not find out whether the count was corrected. The file says “Unknown” there. | `village_unsure` |
 | 196 | आशा ने सुधारी | Corrected by ASHA | `corrected_by_asha` |
-| 197 | सूची डाउनलोड करें (CSV) | Download list (CSV) | `download_csv` |
+| 197 | (removed) | (removed) | `download_csv` |
 | 198 | सूची डाउनलोड हो रही है | The list is downloading | `downloaded` |
 | 199 | तारीख और समय | Date and time | `csv_time` |
 | 200 | हाँ | Yes | `yes` |
@@ -385,3 +385,23 @@ From `web/strings.js`. **Check the safety texts first:** `h_go`, `h_none`, `h_ot
 | 262 | आपने गिना | Counted by you | `counted_by_you` |
 | 263 | नाम सिर्फ़ इसी फ़ोन पर रहते हैं। | Names stay on this phone only. | `names_local` |
 | 264 | फ़ाइल में ये नाम होंगे। उसे सोच-समझकर ही भेजें। | The file includes these names. Share it with care. | `csv_names` |
+
+## App: village on each visit, and lists of all villages (added 20 December, new texts to check)
+
+From `web/strings.js`.
+
+| # | Hindi | English | Key |
+| --- | --- | --- | --- |
+| 265 | जाँच इसी गाँव की सूची में सेव होगी। | The check is saved in this village's list. | `visit_village_hint` |
+| 266 | पहले इस्तेमाल किए गाँव | Villages used before | `villages_used` |
+| 267 | नया गाँव | New village | `new_village` |
+| 268 | गाँव का नाम लिखें | Enter the village name | `bad_village` |
+| 269 | गाँव चुनें | Choose a village | `village_choose` |
+| 270 | अभी कोई गाँव नहीं | No villages yet | `village_none` |
+| 271 | पहली आशा विज़िट के बाद गाँव यहाँ दिखेगा। | A village shows here after your first ASHA visit. | `village_none_sub` |
+| 272 | आशा विज़िट शुरू करें | Start an ASHA visit | `start_visit` |
+| 273 | सभी गाँवों की सूचियाँ लाई जा रही हैं… | Getting the lists of all villages… | `village_getting_all` |
+| 274 | सभी गाँवों की सूचियाँ नहीं मिलीं, इसलिए फ़ाइल नहीं बनी। इंटरनेट जाँचें और फिर से कोशिश करें। | Not every village list could be loaded, so no file was made. Check the internet and try again. | `village_all_failed` |
+| 275 | किसी गाँव की कोई जाँच नहीं मिली | No checks found for any village | `village_empty_all` |
+| 276 | इस गाँव की सूची डाउनलोड करें (CSV) | Download this village (CSV) | `download_village` |
+| 277 | सभी गाँवों की सूची डाउनलोड करें (CSV) | Download all villages (CSV) | `download_all` |

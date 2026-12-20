@@ -3,7 +3,7 @@ import * as api from "./api.js";
 import { Alarm } from "./alarm.js";
 import { CLIP_SECONDS, Camera, cameraAvailable, keepAwake } from "./camera.js";
 import { BreathChart } from "./chart.js";
-import { RESULT_TEXT, csvName, download, villageCsv } from "./csv.js";
+import { RESULT_TEXT, checksCsv, csvName, download } from "./csv.js";
 import { mountHelper } from "./helper.js";
 import * as push from "./push.js";
 import {
@@ -20,9 +20,10 @@ const FAMILY_ALERT_MS = 24 * 3600 * 1000;
 const VILLAGE_MAX = 100; // the server sends at most this many checks
 const VILLAGE_LOOKUPS = 6; // at the same time
 const MAX_NAMES = 2000;
+const MAX_VILLAGES = 30;
 
 const main = $("#main");
-const state = { mode: "ghar", age: "", childName: "", clip: null, record: null };
+const state = { mode: "ghar", age: "", childName: "", village: "", clip: null, record: null };
 const settings = () => ({ parentName: "", email: "", ashaName: "", village: "", ashaPhone: "", ...store.get("settings", {}) });
 /** Names of children, written by an ASHA worker. They are kept on this phone and never sent. */
 const childNames = {
@@ -36,6 +37,24 @@ const childNames = {
     store.set("names", Object.fromEntries(names.slice(-MAX_NAMES)));
   },
 };
+const tidy = (text) => text.trim().replace(/\s+/g, " ");
+/** Villages used on this phone, the last one first, and then the default from Settings. */
+const villages = {
+  all() {
+    const seen = new Set();
+    return [...store.get("villages", []), settings().village].filter((name) => {
+      const key = name.toLowerCase();
+      return name && !seen.has(key) && seen.add(key);
+    });
+  },
+  /** The server keeps "rampur" and "Rampur" apart, so use the spelling that this phone knows. */
+  known: (name) => villages.all().find((known) => known.toLowerCase() === name.toLowerCase()) ?? name,
+  used(name) {
+    store.set("villages", [name, ...store.get("villages", []).filter((other) => other !== name)].slice(0, MAX_VILLAGES));
+  },
+};
+const villageChips = (names, chosen) => names.map((name) =>
+  `<button type="button" class="chip" data-village="${esc(name)}" aria-pressed="${name === chosen}">${esc(name)}</button>`).join("");
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const errorText = (error, fallback) => t(error?.text ?? fallback);
 
@@ -75,7 +94,7 @@ const heading = (key) => `<h1 tabindex="-1">${t(key)}</h1>`;
 
 // ---------- Home ----------
 function home() {
-  const { parentName, ashaName, village } = settings();
+  const { parentName, ashaName } = settings();
   const choice = (mode, name, person) => `
     <a class="choice choice-${mode}" href="#/record?mode=${mode}"><span class="choice-icon">${icon(name)}</span>
       <span class="choice-text"><strong>${t(mode)}</strong>
@@ -84,7 +103,7 @@ function home() {
     <div class="intro">${heading("home_title")}<p class="lead">${t("home_lead")}</p></div>
     <section class="stack" aria-labelledby="who"><h2 id="who">${t("who")}</h2>
       ${choice("ghar", "home", parentName)}${choice("asha", "worker", ashaName)}</section>
-    <div class="stack">${village ? villageLink() : ""}
+    <div class="stack">${villages.all().length ? villageLink() : ""}
       ${rowLink("family", "family_link", "family_link_sub", "#/family")}</div>
     <p class="quiet">${icon("lock")}${t("privacy")}</p>`;
 }
@@ -115,7 +134,7 @@ function settingsScreen() {
     event.preventDefault();
     const next = {};
     for (const id of ["parentName", "email", "ashaName", "village", "ashaPhone"]) {
-      next[id] = $(`#${id}`).value.trim().replace(/\s+/g, " ");
+      next[id] = tidy($(`#${id}`).value);
     }
     const digits = next.ashaPhone.replace(/\D/g, "").length;
     const problems = {
@@ -155,10 +174,14 @@ function record(params) {
     // Only a retake keeps the name and age: the next child must not get them. A wrong age is a wrong limit.
     const again = params.get("again");
     state.childName = childNames.get(again);
-    if (state.mode === "asha") state.age = again && state.record?.checkId === again ? state.record.age_months : "";
+    const before = again && state.record?.checkId === again ? state.record : null;
+    if (state.mode === "asha") state.age = before ? before.age_months : "";
+    state.village = before?.village || (villages.all()[0] ?? "");
   }
   showMode(state.mode);
   const live = cameraAvailable();
+  const asha = state.mode === "asha";
+  const used = villages.all().slice(0, 8);
   main.innerHTML = `${backLink("#/")}${steps(1)}${heading("age_title")}<div id="message"></div>
     <div class="card"><div><label for="age">${t("age_label")}</label>
       <p class="hint" id="age-hint">${t("age_hint")}</p><p class="error" id="age-error"></p></div>
@@ -167,30 +190,44 @@ function record(params) {
           aria-describedby="age-hint age-error">
         <button type="button" class="square" id="more" aria-label="${esc(plain("older"))}">${icon("plus")}</button>
         <span class="stepper-unit">${t("months")}</span></div></div>
-    ${state.mode === "asha" ? `<div class="card"><div><label for="child-name">${t("child_name")}</label>
+    ${asha ? `<div class="card"><div><label for="child-name">${t("child_name")}</label>
       <p class="hint" id="child-name-hint">${t("child_name_hint")}</p>
-      <input id="child-name" maxlength="60" autocomplete="off" value="${esc(state.childName)}" aria-describedby="child-name-hint"></div></div>` : ""}
+      <input id="child-name" maxlength="60" autocomplete="off" value="${esc(state.childName)}" aria-describedby="child-name-hint"></div></div>
+      <div class="card"><div><label for="visit-village">${t("village")}</label>
+        <p class="hint" id="visit-village-hint">${t("visit_village_hint")}</p><p class="error" id="visit-village-error"></p>
+        <input id="visit-village" maxlength="100" autocomplete="off" value="${esc(state.village)}"
+          aria-describedby="visit-village-hint visit-village-error"></div>
+        ${used.length ? `<div class="chips" role="group" aria-label="${esc(plain("villages_used"))}">${villageChips(used, state.village)}
+          <button type="button" class="chip chip-new" id="new-village">${icon("plus")}${t("new_village")}</button></div>` : ""}</div>` : ""}
     <section class="card"><h2>${t("before")}</h2><ul class="tips">
       <li>${icon("stand")}${t("tip_stand")}</li><li>${icon("chest")}${t("tip_chest")}</li>
       <li>${icon("light")}${t("tip_light")}</li></ul></section>
-    ${state.mode === "asha" && !settings().village ? notice("info", `<a href="#/settings">${t("no_village")}</a>`) : ""}
     ${live ? "" : notice("info", t("phone_camera_hint"))}
     <div class="actions">${button("primary", "camera", live ? "open_camera" : "phone_camera", 'id="open"')}
       ${button("secondary", "upload", "upload_file", 'id="upload"')}</div>
-    ${state.mode === "asha" ? villageLink() : ""}
+    ${asha ? villageLink() : ""}
     <input type="file" id="file" accept="video/*" hidden>
     <input type="file" id="native" accept="video/*" capture="environment" hidden>`;
 
   const message = $("#message");
   const input = $("#age");
   const readAge = () => (/^\d{1,2}$/.test(input.value.trim()) && Number(input.value) < 60 ? Number(input.value) : null);
-  const checkAge = () => {
+  const villageInput = $("#visit-village");
+  const checkForm = () => {
     const age = readAge();
-    input.setAttribute("aria-invalid", String(age === null));
-    $("#age-error").innerHTML = age === null ? t("bad_age") : "";
-    if (age === null) showProblem(message, `<a href="#age" data-focus="age">${t("bad_age")}</a>`);
-    else { message.innerHTML = ""; state.age = age; }
-    return age !== null;
+    const village = asha ? villages.known(tidy(villageInput.value)) : "";
+    const wrong = [];
+    const mark = (field, bad, key) => {
+      field.setAttribute("aria-invalid", String(bad));
+      $(`#${field.id}-error`).innerHTML = bad ? t(key) : "";
+      if (bad) wrong.push(`<a href="#${field.id}" data-focus="${field.id}">${t(key)}</a>`);
+    };
+    mark(input, age === null, "bad_age");
+    // The server refuses a family code as a village, because villages are shown and codes never.
+    if (asha) mark(villageInput, !village || /^Home-[A-Z0-9]{10}$/.test(village), "bad_village");
+    if (wrong.length) showProblem(message, wrong.join(""));
+    else { message.innerHTML = ""; Object.assign(state, { age, village }); }
+    return !wrong.length;
   };
   const nudge = (by) => {
     const age = readAge();
@@ -198,25 +235,36 @@ function record(params) {
     state.age = input.value;
   };
   input.oninput = () => { state.age = input.value; };
-  if ($("#child-name")) $("#child-name").oninput = (event) => { state.childName = event.target.value; };
+  if (asha) {
+    $("#child-name").oninput = (event) => { state.childName = event.target.value; };
+    const chips = document.querySelectorAll("[data-village]");
+    const setVillage = (name) => {
+      state.village = name;
+      chips.forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.village === villages.known(tidy(name)))));
+    };
+    const pick = (name) => { villageInput.value = name; setVillage(name); };
+    villageInput.oninput = () => setVillage(villageInput.value);
+    chips.forEach((chip) => { chip.onclick = () => pick(chip.dataset.village); });
+    if ($("#new-village")) $("#new-village").onclick = () => { pick(""); villageInput.focus(); };
+  }
   $("#less").onclick = () => nudge(-1);
   $("#more").onclick = () => nudge(1);
-  $("#upload").onclick = () => checkAge() && $("#file").click();
-  $("#open").onclick = () => { if (checkAge()) { if (live) go("#/camera"); else $("#native").click(); } };
+  $("#upload").onclick = () => checkForm() && $("#file").click();
+  $("#open").onclick = () => { if (checkForm()) { if (live) go("#/camera"); else $("#native").click(); } };
   $("#file").onchange = $("#native").onchange = (event) => {
     const file = event.target.files[0];
     if (!file) return;
     // Some phones give no type, so only refuse a type that is clearly something else.
     if (file.type && !file.type.startsWith("video/")) showProblem(message, t("file_type"));
     else if (file.size > MAX_BYTES) showProblem(message, t("file_big"));
-    else sendClip(file);
+    else if (checkForm()) sendClip(file);
     event.target.value = "";
   };
 }
 
 function sendClip(blob) {
   state.clip = { blob, age: Number(state.age), mode: state.mode,
-    childName: state.mode === "asha" ? state.childName.trim().replace(/\s+/g, " ") : "" };
+    village: state.village, childName: state.mode === "asha" ? tidy(state.childName) : "" };
   go("#/count");
 }
 
@@ -325,17 +373,18 @@ function count(params) {
   };
 
   const send = async () => {
-    const { blob, age } = state.clip;
+    const { blob, age, village } = state.clip;
     show("uploading", null, 0);
     try {
       const target = await api.createUpload(age, mode,
-        mode === "asha" ? { village: settings().village } : { family: householdCode() });
+        mode === "asha" ? { village } : { family: householdCode() });
       if (!alive) return;
       upload = api.putClip(target, blob, (share) => alive && setShare(share));
       await upload.done;
       if (!alive) return;
       id = target.checkId;
       childNames.set(id, state.clip.childName);
+      if (mode === "asha") villages.used(village);
       state.clip = null;
       history.replaceState(null, "", `#/count?id=${id}&mode=${mode}`); // a reload now waits instead of sending again
       poll();
@@ -536,71 +585,105 @@ const breaths = (params) => withRecord(params, (check) => {
   return () => chart.destroy();
 });
 
-// ---------- Village checks (ASHA) ----------
-function villageChecks() {
+// ---------- Village lists (ASHA) ----------
+/** The newest checks of one village, with the names that this phone knows. */
+async function villageChecks(village) {
+  const { cases } = await api.getVillageCases(village);
+  const checks = cases.map((check) => ({ ...check, village, name: childNames.get(check.checkId) })); // "": made on another phone
+  // The server leaves "corrected" out when it could not look it up: then ask for that check.
+  const waiting = checks.filter((check) => typeof check.corrected !== "boolean");
+  const worker = async () => {
+    while (waiting.length) {
+      const check = waiting.shift();
+      try { check.corrected = (await api.getResult(check.checkId)).corrected === true; } catch { check.corrected = null; }
+    }
+  };
+  await Promise.all(Array.from({ length: VILLAGE_LOOKUPS }, worker));
+  return checks;
+}
+
+function villageItem(check) {
+  const kind = kindOf(check);
+  return `<li class="card">${check.name ? `<h3 class="check-name">${esc(check.name)}</h3>` : ""}<p class="check-top"><span>${esc(formatTime(check.createdAt))}</span>
+      <span>${t("d_age_value", { n: check.age_months })}</span></p>
+    <div class="pill-row">${pill(kind)}${kind === "INCONCLUSIVE" ? "" : `<p class="check-rate"><strong>${esc(check.bpm)}</strong>${t("bpm")}</p>`}</div>
+    ${check.corrected ? `<p class="check-corrected">${icon("check")}${t("corrected_by_asha")}</p>` : ""}</li>`;
+}
+
+function villageLists() {
   showMode("asha");
-  const { village } = settings();
+  const names = villages.all();
   const top = `${backLink("#/record?mode=asha")}${heading("village_title")}`;
-  if (!village) {
-    main.innerHTML = `${top}${notice("info", t("village_missing"))}${link("primary", "settings", "settings", "#/settings")}`;
+  if (!names.length) {
+    main.innerHTML = `${top}<div class="empty">${icon("list")}<h2>${t("village_none")}</h2><p>${t("village_none_sub")}</p></div>
+      ${link("primary", "worker", "start_visit", "#/record?mode=asha")}`;
     return undefined;
   }
   let alive = true;
-  main.innerHTML = `${top}<p class="lead">${esc(village)}</p>${notice("info", `<p>${t("names_local")}</p><p>${t("village_note")}</p>`)}
-    <div id="message"></div><div class="stack" id="list"><p class="lead center" role="status">${t("loading")}</p></div>`;
-  const list = $("#list");
+  let chosen = null;
+  main.innerHTML = `${top}<section class="stack" aria-labelledby="choose"><h2 id="choose">${t("village_choose")}</h2>
+      <div class="chips">${villageChips(names, "")}</div></section>
+    <div id="message" aria-live="polite"></div>
+    <div class="actions">${button("primary", "download", "download_village", 'id="download" disabled')}
+      ${names.length > 1 ? button("secondary", "download", "download_all", 'id="download-all"') : ""}</div>
+    <div class="stack" id="list"></div>
+    ${notice("info", `<p>${t("names_local")}</p><p>${t("village_note")}</p>`)}`;
+  const [list, message, one, all] = ["#list", "#message", "#download", "#download-all"].map((id) => $(id));
+  const limited = (checks) => (checks.length >= VILLAGE_MAX ? notice("info", t("village_limit", { n: VILLAGE_MAX })) : "");
+  const unsure = (checks) => (checks.some((check) => check.corrected === null) ? notice("warn", t("village_unsure")) : "");
+  const save = (name, checks) => {
+    download(csvName(name), checksCsv(checks));
+    message.innerHTML = notice("ok", t("downloaded"));
+  };
 
-  const item = (check) => {
-    const kind = kindOf(check);
-    return `<li class="card">${check.name ? `<h2 class="check-name">${esc(check.name)}</h2>` : ""}<p class="check-top"><span>${esc(formatTime(check.createdAt))}</span>
-        <span>${t("d_age_value", { n: check.age_months })}</span></p>
-      <div class="pill-row">${pill(kind)}${kind === "INCONCLUSIVE" ? "" : `<p class="check-rate"><strong>${esc(check.bpm)}</strong>${t("bpm")}</p>`}</div>
-      ${check.corrected ? `<p class="check-corrected">${icon("check")}${t("corrected_by_asha")}</p>` : ""}</li>`;
-  };
-  /** The list does not say which counts were corrected, so ask for each check. */
-  const findCorrected = async (checks) => {
-    const waiting = [...checks];
-    const worker = async () => {
-      while (alive && waiting.length) {
-        const check = waiting.shift();
-        try { check.corrected = (await api.getResult(check.checkId)).corrected === true; } catch { check.corrected = null; }
-      }
-    };
-    await Promise.all(Array.from({ length: VILLAGE_LOOKUPS }, worker));
-  };
-  const load = async () => {
+  const show = async (village) => {
+    chosen = village;
+    document.querySelectorAll("[data-village]").forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.village === village)));
+    message.innerHTML = "";
+    one.disabled = true;
+    list.innerHTML = `<p class="lead center" role="status">${t("loading")}</p>`;
     let checks;
     try {
-      checks = (await api.getVillageCases(village)).cases;
+      checks = await villageChecks(village);
     } catch (error) {
-      if (!alive) return;
+      if (!alive || chosen !== village) return;
       list.innerHTML = button("primary", "redo", "try_again", 'id="again"');
-      $("#again").onclick = () => { $("#message").innerHTML = ""; load(); };
-      showProblem($("#message"), errorText(error, "load_failed"));
+      $("#again").onclick = () => show(village);
+      showProblem(message, errorText(error, "load_failed"));
       return;
     }
-    if (!alive) return;
-    for (const check of checks) check.name = childNames.get(check.checkId); // "" for a check from another phone
-    if (!checks.length) {
-      list.innerHTML = `<div class="empty">${icon("list")}<h2>${t("village_empty")}</h2><p>${t("village_empty_sub")}</p></div>`;
-      return;
-    }
-    list.innerHTML = `${button("primary", "download", "download_csv", 'id="download" disabled')}
-      ${checks.some((check) => check.name) ? `<p class="hint">${t("csv_names")}</p>` : ""}
-      <div id="corrected" role="status"><p class="hint">${t("village_looking")}</p></div>
-      <p class="label">${t("village_count", { n: checks.length })}</p><ul class="checks">${checks.map(item).join("")}</ul>
-      ${checks.length >= VILLAGE_MAX ? notice("info", t("village_limit", { n: checks.length })) : ""}`;
-    await findCorrected(checks);
-    if (!alive) return;
-    $(".checks", list).innerHTML = checks.map(item).join("");
-    $("#corrected").innerHTML = checks.some((check) => check.corrected === null) ? notice("warn", t("village_unsure")) : "";
-    $("#download").disabled = false;
-    $("#download").onclick = () => {
-      download(csvName(village), villageCsv(village, checks));
-      $("#message").innerHTML = notice("ok", t("downloaded"));
-    };
+    if (!alive || chosen !== village) return; // another village was tapped in the meantime
+    list.innerHTML = `<h2>${esc(village)}</h2>${checks.length
+      ? `<p class="label">${t("village_count", { n: checks.length })}</p>
+        ${checks.some((check) => check.name) ? `<p class="hint">${t("csv_names")}</p>` : ""}${unsure(checks)}
+        <ul class="checks">${checks.map(villageItem).join("")}</ul>${limited(checks)}`
+      : `<div class="empty">${icon("list")}<h3>${t("village_empty")}</h3><p>${t("village_empty_sub")}</p></div>`}`;
+    one.disabled = !checks.length;
+    one.onclick = () => save(village, checks);
   };
-  load();
+  document.querySelectorAll("[data-village]").forEach((chip) => { chip.onclick = () => show(chip.dataset.village); });
+
+  if (all) all.onclick = async () => {
+    all.disabled = true;
+    message.innerHTML = notice("info", t("village_getting_all"));
+    try {
+      const lists = [];
+      for (const name of names) {
+        lists.push(await villageChecks(name));
+        if (!alive) return;
+      }
+      const checks = lists.flat();
+      if (checks.length) {
+        save("all-villages", checks);
+        message.innerHTML += unsure(checks) + (lists.map(limited).find(Boolean) ?? "");
+      } else message.innerHTML = notice("info", t("village_empty_all"));
+    } catch { // a file with a village missing would look complete
+      if (!alive) return;
+      message.innerHTML = notice("warn", t("village_all_failed"));
+    }
+    all.disabled = false;
+  };
+  show(names[0]);
   return () => { alive = false; };
 }
 
@@ -712,7 +795,7 @@ function family(params) {
 const SCREENS = {
   "/": [home, "home_title"], "/settings": [settingsScreen, "settings"], "/record": [record, "step_record"],
   "/camera": [cameraScreen, "camera_title"], "/count": [count, "counting"], "/result": [result, "step_result"],
-  "/breaths": [breaths, "breaths_title"], "/family": [family, "family_title"], "/village": [villageChecks, "village_title"],
+  "/breaths": [breaths, "breaths_title"], "/family": [family, "family_title"], "/village": [villageLists, "village_title"],
   "/helper": [helper, "helper_title"], "/get-help": [getHelp, "get_help"],
 };
 let cleanup;

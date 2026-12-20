@@ -1,4 +1,4 @@
-// The village list as a file for Excel. The names come from this phone; there are never family codes.
+// Checks of one or more villages as a file for Excel. The names come from this phone; there are never family codes.
 import { kindOf, plain } from "./ui.js";
 
 export const RESULT_TEXT = {
@@ -15,11 +15,11 @@ function cell(value) {
 }
 
 /** name of a check: "" when it was made on another phone. corrected: true, false, or null when it could not be looked up. */
-export function villageCsv(village, checks) {
+export function checksCsv(checks) {
   const rows = checks.map((check) => {
     const kind = kindOf(check);
     const time = new Date(check.createdAt);
-    return [`${dateText(time)} ${two(time.getHours())}:${two(time.getMinutes())}`, village, check.name, check.age_months,
+    return [`${dateText(time)} ${two(time.getHours())}:${two(time.getMinutes())}`, check.village, check.name, check.age_months,
       plain(RESULT_TEXT[kind]), kind === "INCONCLUSIVE" ? "" : check.bpm,
       plain(check.corrected === null ? "unknown" : check.corrected ? "yes" : "no")];
   });
@@ -28,8 +28,9 @@ export function villageCsv(village, checks) {
   return "\uFEFF" + [titles, ...rows].map((row) => row.map(cell).join(",") + "\r\n").join("");
 }
 
-export function csvName(village) {
-  const safe = village.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, "-");
+/** subject: a village, or "all-villages". */
+export function csvName(subject) {
+  const safe = subject.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, "-");
   return `gino-checks-${safe}-${dateText(new Date())}.csv`;
 }
 

@@ -547,6 +547,7 @@ async function villageList(browser, page, id) {
   await open(page, "#/record?mode=asha", "#age");
   await page.tap("a[href='#/village']");
   await page.waitForSelector("#download:not([disabled])");
+  ok("village lists: one village needs no file for all", !(await page.$("#download-all")));
   const { cases } = await getJson(page, "/cases?village=Rampur");
   const rows = await page.$$eval(".checks li", (items) => items.map((e) => e.textContent));
   ok("village: every check, newest first", rows.length === cases.length && cases.length >= 2 && cases[0].checkId === id
@@ -576,7 +577,7 @@ async function villageList(browser, page, id) {
   many = ["BORDERLINE", "INCONCLUSIVE", "FAST", "NOT_FAST", "new-kind", ...Array(95).fill("NOT_FAST")].map((kind, n) => check(n, kind));
   await other.reload();
   await other.waitForSelector("#download:not([disabled])");
-  ok("village: a failed look-up is explained", (await other.textContent("#corrected")).includes("could not find out"));
+  ok("village: a failed look-up is explained", (await other.textContent("#list")).includes("could not find out"));
   ok("village: a full list says it is cut", (await other.textContent("#list")).includes("Only the newest 100"));
   ok("village: unclear checks have no number", (await other.$$(".checks .pill-unclear")).length === 2 && (await other.$$(".check-rate")).length === 98);
   await shot(other, "12-village-full");
@@ -591,9 +592,83 @@ async function villageList(browser, page, id) {
   ok("village: a failed load can be tried again", await other.isVisible("#again"));
 
   const fresh = await newPage(browser);
-  await open(fresh, "#/village", "main .notice-info");
-  ok("village: without a village, Settings is offered", await fresh.isVisible("main a[href='#/settings']"));
+  await open(fresh, "#/village", ".empty");
+  ok("village lists: without a village, a visit is offered", await fresh.isVisible("main a.button[href='#/record?mode=asha']"));
   await shot(fresh, "12-village-missing");
+}
+
+/** The village is asked on each visit, without Settings, and each village has its list. */
+async function visitVillage(browser) {
+  const page = await newPage(browser, { permissions: [] });
+  const sent = [];
+  page.on("request", (request) => { if (request.url().endsWith("/upload-url")) sent.push(JSON.parse(request.postData()).village); });
+  const visit = async (name) => {
+    await open(page, "#/", "h1");
+    await page.tap("a[href='#/record?mode=asha']");
+    await page.waitForSelector("#visit-village");
+    await page.fill("#age", "6");
+    if (name) await page.fill("#child-name", name);
+  };
+  const send = async () => {
+    await page.setInputFiles("#file", clip("dark.mp4"));
+    await page.waitForSelector(".result", { timeout: 120000 });
+  };
+  const value = () => page.inputValue("#visit-village");
+  const chips = () => page.$$eval("[data-village]", (all) => all.map((e) => e.textContent + (e.getAttribute("aria-pressed") === "true" ? "*" : "")).join("|"));
+
+  await visit("Asha");
+  ok("visit: no village yet, and Settings is not asked for", await value() === "" && !(await page.$("main a[href='#/settings']")) && await chips() === "");
+  for (const bad of ["  ", "Home-ABCDEFGHJK"]) {
+    await page.fill("#visit-village", bad);
+    await page.tap("#open");
+    ok(`visit: village "${bad}" is refused`, (await page.textContent("#visit-village-error")).includes("Enter the village name") && await page.isVisible(".problem"));
+  }
+  await shot(page, "16-visit-village-error");
+  await page.fill("#visit-village", "");
+  await page.setInputFiles("#file", clip("dark.mp4"));
+  ok("visit: nothing is sent without a village", !sent.length && await page.isVisible(".problem"));
+  await page.fill("#visit-village", "  Bela   Gaon ");
+  await send();
+  await visit("Ravi");
+  ok("visit: the last village is filled in", await value() === "Bela Gaon" && await chips() === "Bela Gaon*", `${await value()} ${await chips()}`);
+  await page.tap("#new-village");
+  ok("visit: one tap to type a new village", await value() === "" && await page.evaluate(() => document.activeElement.id === "visit-village"));
+  await page.fill("#visit-village", "चंदनपुर");
+  await send();
+  await page.locator("main > .actions a[href^='#/record']").tap();
+  await page.waitForSelector("#visit-village");
+  ok("visit: a retake keeps the village", await value() === "चंदनपुर");
+  await visit();
+  await page.tap("[data-village='Bela Gaon']");
+  ok("visit: one tap to pick a village used before", await value() === "Bela Gaon" && await chips() === "चंदनपुर|Bela Gaon*", await chips());
+  await shot(page, "16-visit-village");
+  await page.fill("#visit-village", "bela gaon");
+  await send();
+  ok("visit: the village is sent with each check, always in the same spelling", sent.join("|") === "Bela Gaon|चंदनपुर|Bela Gaon", sent.join("|"));
+
+  await open(page, "#/village", "#download:not([disabled])");
+  const names = () => page.$$eval(".checks li", (all) => all.map((e) => e.querySelector(".check-name")?.textContent ?? "-").join("|"));
+  ok("village lists: opens on the last village", await chips() === "Bela Gaon*|चंदनपुर" && await names() === "-|Asha", `${await chips()} ${await names()}`);
+  await page.tap("[data-village='चंदनपुर']");
+  await page.waitForFunction(() => document.querySelector("#list h2")?.textContent === "चंदनपुर");
+  ok("village lists: a tap shows another village", await names() === "Ravi", await names());
+  await shot(page, "16-village-lists");
+  const read = async (selector) => {
+    const [file] = await Promise.all([page.waitForEvent("download"), page.tap(selector)]);
+    return [file.suggestedFilename(), fs.readFileSync(await file.path(), "utf8").trimEnd().split("\r\n").slice(1)];
+  };
+  const [oneName, one] = await read("#download");
+  ok("CSV: this village only", oneName.startsWith("gino-checks-चंदनपुर-") && one.length === 1 && one[0].includes('"चंदनपुर","Ravi"'), oneName + one);
+  const [allName, all] = await read("#download-all");
+  ok("CSV: all villages in one file, with names", /^gino-checks-all-villages-\d{4}-\d{2}-\d{2}\.csv$/.test(allName) && all.length === 3
+    && all[0].includes('"Bela Gaon",""') && all[1].includes('"Bela Gaon","Asha"') && all[2].includes('"चंदनपुर","Ravi"'), allName + all.join("|"));
+  await page.route("**/cases?village=Bela*", (route) => route.abort());
+  let files = 0;
+  page.on("download", () => { files += 1; });
+  await page.tap("#download-all");
+  await page.waitForSelector("#message .notice-warn");
+  ok("CSV: no file when a village is missing from it", files === 0 && (await page.textContent("#message")).includes("no file was made") && await page.isEnabled("#download-all"));
+  await page.context().close();
 }
 
 async function problems(browser, page) {
@@ -686,6 +761,7 @@ async function main() {
     await childNames(browser);
     await modeBand(browser, page, corrected);
     await villageList(browser, page, corrected);
+    await visitVillage(browser);
     await problems(browser, page);
     await iphoneAlerts(browser);
     await otherWidths(browser, corrected);
