@@ -244,8 +244,8 @@ From `core/analyze.py`. The app shows the reason when a result is INCONCLUSIVE. 
 | # | Hindi | English | Key |
 | --- | --- | --- | --- |
 | 158 | साँस का संकेत साफ़ है। | Breathing signal is clear. | `ok` |
-| 159 | तेज़ साँस नहीं मिली | Fast breathing was not detected | `not_fast` |
-| 160 | सीमा के पास — फिर से गिनें | Close to the limit — count again | `borderline` |
+| 159 | तेज़ साँस नहीं मिली। इसका मतलब यह नहीं कि बच्चा ठीक है। चिंता हो तो स्वास्थ्य कार्यकर्ता को दिखाएँ। | Fast breathing was not detected. This does not mean the child is well. If you are worried, see a health worker. | `not_fast` |
+| 160 | तेज़ साँस की सीमा के पास — फिर से गिनें | Close to the fast-breathing limit — count again | `borderline` |
 | 161 | वीडियो बहुत अंधेरा है। बेहतर रोशनी में फिर से रिकॉर्ड करें। | The video is too dark. Record again in better light. | `too_dark` |
 | 162 | कैमरा बहुत हिला। फ़ोन को स्थिर रखकर फिर से रिकॉर्ड करें। | The camera moved too much. Keep the phone still and record again. | `too_shaky` |
 | 163 | स्थिर वीडियो काफ़ी नहीं है। बच्चा शांत हो तब फिर से रिकॉर्ड करें। | Not enough still video. Record again when the child is calm. | `too_little_clean` |
@@ -270,7 +270,7 @@ From `infra/analyze/analyze_handler.py`. `{…}` is filled in by the app. The su
 | --- | --- | --- | --- |
 | 169 | GINO: तेज़ साँस | GINO: FAST breathing | `heading` |
 | 170 | {age} महीने के बच्चे की साँस की गिनती {bpm} प्रति मिनट आई, जो इस उम्र के लिए तेज़ है। | A child aged {age} months was counted at {bpm} breaths per minute, which is fast for this age. | `count` |
-| 171 | गाँव | Village | `village` |
+| 171 | गाँव: {village} | Village: {village} | `village` |
 | 172 | यह बीमारी की पहचान नहीं है। कृपया आज ही स्वास्थ्य कार्यकर्ता से बच्चे की जाँच करवाएँ। | This is not a diagnosis. Please have a health worker check the child today. | `advice` |
 
 ## Messages from the server
@@ -280,11 +280,11 @@ From `infra/api/api_handler.py`. Mostly for rare errors. The app checks most of 
 | # | Hindi | English | Key |
 | --- | --- | --- | --- |
 | 173 | अनुरोध सही JSON नहीं है। | The request is not valid JSON. | `bad_json` |
-| 174 | 0 से 59 के बीच पूरी संख्या लिखें | Enter a whole number from 0 to 59 | `bad_age` |
+| 174 | उम्र 0 से 59 महीने के बीच पूरी संख्या होनी चाहिए। | Age must be a whole number from 0 to 59 months. | `bad_age` |
 | 175 | मोड ghar या asha होना चाहिए। | Mode must be ghar or asha. | `bad_mode` |
 | 176 | गाँव का नाम लिखें, अधिकतम 100 अक्षर। | Enter a village name of up to 100 letters. | `bad_village` |
 | 177 | यह जाँच ID सही नहीं है। | This check ID is not valid. | `bad_id` |
-| 178 | सही ईमेल पता लिखें, जैसे naam@example.com | Enter a valid email address, like name@example.com | `bad_email` |
+| 178 | सही ईमेल पता लिखें। | Enter a valid email address. | `bad_email` |
 | 179 | परिवार कोड नहीं है या सही नहीं है। | The family code is missing or not valid. | `bad_family` |
 | 180 | इस ईमेल पर पहले से किसी दूसरे परिवार के अलर्ट जाते हैं। दूसरा ईमेल लिखें, या पहले GINO अलर्ट ईमेल में दिए लिंक से उसे बंद करें। | This email already gets alerts for another family. Use another email, or first unsubscribe with the link in a GINO alert email. | `email_in_use` |
 | 181 | इस फ़ोन का अलर्ट पंजीकरण सही नहीं है। | This phone's alert subscription is not valid. | `bad_push` |
