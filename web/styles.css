@@ -254,12 +254,11 @@ html[data-lang="both"] .result .result-title .en { font-size: var(--body); color
 .advice { font-size: var(--large); font-weight: 600; line-height: 1.4; }
 html[data-lang="both"] .advice .en { margin-top: 4px; font-size: var(--body); }
 .reason { padding: var(--s2); background: var(--grey-soft); border-radius: 8px; }
-.measure { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--s2); }
+.measure { display: flex; flex-direction: column; gap: var(--s1); }
 .measure-main { display: flex; flex-direction: column; }
 .number { font-size: var(--number); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .unit { margin-top: var(--s1); font-size: var(--small); font-weight: 600; }
-.measure-cutoff { padding-left: var(--s2); border-left: 2px solid var(--line); line-height: 1.4; }
-.measure-cutoff .label { display: block; margin-bottom: 4px; }
+.age-limit { font-size: var(--small); line-height: 1.4; color: var(--muted); }
 .scale { padding: 8px 8px 0; }
 .scale-bar { position: relative; height: 12px; background: var(--grey-soft); border: 1px solid var(--field); border-radius: 6px; }
 .scale-fast { position: absolute; top: 0; bottom: 0; right: 0; background: #e8aaa6; border-radius: 0 5px 5px 0; }
@@ -285,6 +284,27 @@ dl > div { display: flex; justify-content: space-between; gap: var(--s2); paddin
 dl > div:last-child { padding-bottom: 0; }
 dt { flex: none; color: var(--muted); }
 dd { font-weight: 600; text-align: right; }
+
+/* Breathing rate for age: soft zones, so that the chart informs and does not alarm */
+.age-chart { position: relative; margin: 0; --zone-fast: #f2b5a7; --zone-borderline: #ffe29a; --zone-not-fast: #cfdde8; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.age-chart svg { display: block; width: 100%; height: auto; }
+.age-chart text { font-size: 14px; fill: var(--muted); }
+.age-chart .dot-value { font-size: 18px; font-weight: 700; fill: var(--ink); stroke: #fff; stroke-width: 4px; paint-order: stroke; stroke-linejoin: round; }
+.age-chart circle { fill: var(--ink); stroke: #fff; stroke-width: 3px; }
+.age-chart .limit { fill: none; stroke: var(--muted); stroke-width: 1px; }
+.age-chart .lead-line { stroke: var(--ink); stroke-width: 1px; stroke-dasharray: 3 3; }
+.age-chart rect { shape-rendering: crispEdges; }
+.zone-fast { fill: var(--zone-fast); }
+.zone-borderline { fill: var(--zone-borderline); }
+.zone-not_fast { fill: var(--zone-not-fast); }
+.caption { font-weight: 600; }
+html[data-lang="both"] .caption .en { margin-top: 4px; font-weight: 400; }
+.legend .key-child { background: var(--ink); border-radius: 50%; }
+.legend .key-fast { background: var(--zone-fast); }
+.legend .key-borderline { background: var(--zone-borderline); }
+.legend .key-not_fast { background: var(--zone-not-fast); }
+.legend [class^="key-"]:not(.key-child, .key-breath, .key-added) { border: 1px solid var(--field); }
 
 /* Every breath */
 .pill-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); }

@@ -242,6 +242,7 @@ async function familyAlert(browser, page) {
   ok("seen stops the alarm", !(await relative.$("body.alarm")));
   await shot(relative, "08-family-seen");
   ok("the family screen links to the helper and to help", await relative.isVisible("#latest a[href^='#/helper']") && await relative.isVisible("#latest a[href^='#/get-help']"));
+  ok("the family screen shows the chart once the alarm is seen", await relative.isVisible("#latest .age-chart"));
   ok("another family sees nothing", await stranger.isVisible(".empty"));
 
   const record = JSON.stringify(await getJson(page, `/result?id=${id}`));
@@ -324,6 +325,66 @@ async function ashaCorrection(page) {
   await page.waitForSelector(".result");
   await shot(page, "10-result-corrected");
   return id;
+}
+
+/** The age-limit line and the chart: every age group and result, and each language. */
+async function ageLimits(browser) {
+  const page = await newPage(browser, { viewport: { width: 360, height: 740 } });
+  let record;
+  await page.route("**/result?id=*", (route) => route.fulfill({ json: record }));
+  const start = async (age_months, bpm, classification, mode = "ghar") => {
+    record = { checkId: "c1", status: "DONE", createdAt: "2026-12-19T10:00:00+00:00", age_months, mode, bpm, classification,
+      reason_code: "ok", clean_seconds: 55, breath_times: [], reason: { hi: "कारण", en: "Reason" } };
+    await page.goto("about:blank");
+    await open(page, "#/result?id=c1", ".result");
+  };
+  const setLang = (lang) => page.tap(`[data-set-lang="${lang}"]`);
+  /** The chart's name, as a screen reader gets it. */
+  const spoken = async () => (await page.locator(".age-chart").ariaSnapshot()).match(/img "(.*)"/)?.[1] ?? "";
+  const CAPTIONS = {
+    FAST: ["Above the limit for this age. Please show the child to a health worker today.", "सीमा से ऊपर", "Fast for age"],
+    BORDERLINE: ["Close to the limit. Please count again.", "कृपया फिर से गिनें", "Close to the limit"],
+    NOT_FAST: ["Below the fast-breathing limit for this age.", "सीमा से नीचे", "Not fast"],
+  };
+  for (const [age, cutoff, en, hi] of [[1, 60, "under 2 months", "2 महीने से कम"], [2, 50, "2–11 months", "2–11 महीने की"],
+    [11, 50, "2–11 months", "2–11 महीने की"], [12, 40, "1–5 years", "1–5 साल की"], [59, 40, "1–5 years", "1–5 साल की"]]) {
+    for (const [bpm, kind] of [[cutoff + 8.5, "FAST"], [cutoff + 2, "BORDERLINE"], [cutoff - 2, "BORDERLINE"], [cutoff - 9, "NOT_FAST"]]) {
+      const name = `${kind} ${bpm} at ${age} months`;
+      await start(age, bpm, kind);
+      await setLang("en");
+      const line = await page.innerText(".age-limit");
+      ok(`age limit: ${name}`, line === `Fast for age ${en}: ${cutoff} or more (WHO)`, line);
+      const english = await page.innerText(".age-chart");
+      const label = await spoken();
+      ok(`chart: ${name}`, english.includes(CAPTIONS[kind][0]) && label.includes(`age ${age} months, ${bpm} breaths per minute. Zone: ${CAPTIONS[kind][2]}.`), `${english}|${label}`);
+      // The dot must lie on the colour that the words name.
+      const under = await page.evaluate(() => {
+        const dot = document.querySelector(".age-chart circle");
+        const [cx, cy] = ["cx", "cy"].map((key) => Number(dot.getAttribute(key)));
+        return [...document.querySelectorAll(".age-chart rect")].filter((zone) => {
+          const [left, top, width, height] = ["x", "y", "width", "height"].map((key) => Number(zone.getAttribute(key)));
+          return cx >= left && cx <= left + width && cy >= top - 0.01 && cy <= top + height + 0.01;
+        }).map((zone) => zone.getAttribute("class"));
+      });
+      ok(`chart: the dot is in its zone: ${name}`, under.includes(`zone-${kind.toLowerCase()}`), under.join());
+      const text = await page.innerText(".result") + english + label;
+      ok(`no "normal", percentage or Hindi in English: ${name}`, !/normal|%|[\u0900-\u097f]/i.test(text), text);
+      if (kind === "NOT_FAST") ok(`still no reassurance: ${name}`, text.includes("This does not mean the child is well"));
+      await setLang("hi");
+      const hindi = `${await page.innerText(".age-chart")}|${await spoken()}`;
+      const limit = await page.innerText(".age-limit");
+      ok(`Hindi: ${name}`, limit === `${hi} उम्र में तेज़: ${cutoff} या ज़्यादा (WHO)` && hindi.includes(CAPTIONS[kind][1]) && hindi.includes(`उम्र ${age} महीने, ${bpm} साँसें`) && !/[a-z]{3}/i.test(hindi) && !hindi.includes("सामान्य"), `${limit}|${hindi}`);
+      await setLang("both");
+      if (age === 1 || age === 59) await shot(page, `14-age-${age}-${kind.toLowerCase()}-${Math.round(bpm)}`);
+    }
+  }
+  await start(1, 112, "FAST", "asha");
+  ok("chart: a count off the scale stays in the picture", await page.evaluate(() => Number(document.querySelector(".age-chart circle").getAttribute("cy")) >= 8)
+    && (await page.textContent(".dot-value")) === "112");
+  await shot(page, "14-age-off-scale");
+  await start(6, null, "INCONCLUSIVE");
+  ok("an unclear result has no age limit and no chart", !(await page.$(".age-limit")) && !(await page.$(".age-chart")));
+  await page.context().close();
 }
 
 /** GINO Helper: every path, with the 60 s count on a fast-forwarded clock. */
@@ -728,6 +789,7 @@ async function visitVillage(browser) {
   ok("old spellings: one village with all its checks, newest first", (await old.$$("[data-village]")).length === 1 && ages === "12 months|11 months|10 months", ages);
   await old.tap("[data-remove='Rampur']");
   await old.tap("#remove-yes");
+  await old.waitForSelector("dialog", { state: "detached" });
   ok("remove: every spelling and the default in Settings", await old.isVisible(".empty") && await old.evaluate(() => JSON.parse(localStorage.getItem("gino.settings")).village) === "");
   await old.context().close();
   await page.context().close();
@@ -818,6 +880,7 @@ async function main() {
     await familyAlert(browser, page);
     await otherResults(page);
     const corrected = await ashaCorrection(page);
+    await ageLimits(browser);
     await helperChat(browser);
     await getHelp(browser, corrected);
     await childNames(browser);

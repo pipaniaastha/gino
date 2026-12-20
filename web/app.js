@@ -7,7 +7,7 @@ import { RESULT_TEXT, checksCsv, csvName, download } from "./csv.js";
 import { mountHelper } from "./helper.js";
 import * as push from "./push.js";
 import {
-  $, STATUS, button, callButton, classify, dangerFirst, dangerSigns, esc, formatTime, getLang, icon, kindOf, link,
+  $, STATUS, ageChart, button, callButton, classify, dangerFirst, dangerSigns, esc, formatTime, getLang, icon, kindOf, link,
   measurement, notice, plain, resultCard, showProblem, steps, store, t,
 } from "./ui.js";
 
@@ -519,7 +519,7 @@ const result = (params) => withRecord(params, (check) => {
   const cards = dangerFirst(check) ? dangerSigns() + resultCard(check) + actions
     : kind === "NOT_FAST" ? resultCard(check) + dangerSigns() + actions
       : resultCard(check) + actions + dangerSigns();
-  main.innerHTML = `${backLink("#/", "go_home")}${steps(3)}${cards}
+  main.innerHTML = `${backLink("#/", "go_home")}${steps(3)}${cards}${ageChart(check)}
     <section class="card"><h2>${t("details")}</h2><dl>
       ${row("d_age", t("d_age_value", { n: check.age_months }))}
       ${check.clean_seconds ? row("d_clean", t("d_clean_value", { n: Math.round(check.clean_seconds) })) : ""}
@@ -818,7 +818,7 @@ function family(params) {
     const seenButtons = `<div class="actions">${callButton()}${button("secondary", "check", "seen", 'id="seen"')}</div>`;
     $("#latest").innerHTML = `<p class="label">${t(unseen ? "alert" : "latest")}<span>${esc(formatTime(check.createdAt))}</span></p>
       ${unseen ? resultCard(check, "h2") + seenButtons
-    : dangerFirst(check) ? dangerSigns() + resultCard(check, "h2") : resultCard(check, "h2") + dangerSigns()}${helpLinks(check, { from: "family" })}`;
+    : dangerFirst(check) ? dangerSigns() + resultCard(check, "h2") : resultCard(check, "h2") + dangerSigns()}${helpLinks(check, { from: "family" })}${unseen ? "" : ageChart(check)}`;
     if (!unseen) { ringing = null; alarm.stop(); return; }
     if (ringing !== unseen.checkId) { ringing = unseen.checkId; alarm.start(); }
     $("#seen").onclick = () => {

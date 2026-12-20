@@ -1,6 +1,6 @@
 # Hindi review list
 
-Every Hindi text a user can see, 278 in all, with its English. Copied from the code on 19 December 2026; no. 165 was then changed to Astha's wording, and the texts from no. 186 on were added on 20 December. Rows marked "(removed)" are no longer in the app. `{n}` and `{name}` are filled in by the app.
+Every Hindi text a user can see, 289 in all, with its English. Copied from the code on 19 December 2026; no. 165 was then changed to Astha's wording, and the texts from no. 186 on were added on 20 December. Rows marked "(removed)" are no longer in the app. `{n}`, `{name}`, `{age}`, `{zone}` and `{cutoff}` are filled in by the app.
 
 To change one, give its number and the new Hindi.
 
@@ -143,8 +143,8 @@ From `web/strings.js`.
 | 83 | नतीजा साफ़ नहीं — फिर से रिकॉर्ड करें | Inconclusive — retake | `inconclusive` |
 | 84 | नतीजा साफ़ नहीं | Inconclusive | `inconclusive_short` |
 | 85 | साँसें प्रति मिनट | breaths per minute | `bpm` |
-| 86 | इस उम्र में तेज़ | Fast at this age | `cutoff_label` |
-| 87 | {n} या ज़्यादा | {n} or more | `cutoff_value` |
+| 86 | इस उम्र में तेज़ | Fast at this age | `cutoff_label` (removed) |
+| 87 | {n} या ज़्यादा | {n} or more | `cutoff_value` (removed) |
 | 88 | अभी अपनी आशा या डॉक्टर को कॉल करें, या बच्चे को आज ही स्वास्थ्य केंद्र ले जाएँ। | Call your ASHA worker or doctor now, or take the child to a health facility today. | `do_fast_ghar` |
 | 89 | SAANS प्रोटोकॉल के अनुसार बच्चे की जाँच करें और रेफ़र करें। | Assess and refer the child as the SAANS protocol says. | `do_fast_asha` |
 | 90 | इसका मतलब यह नहीं कि बच्चा ठीक है। चिंता हो तो स्वास्थ्य कार्यकर्ता को दिखाएँ। | This does not mean the child is well. If you are worried, see a health worker. | `do_not_fast` |
@@ -410,3 +410,23 @@ From `web/strings.js`.
 | 280 | “{name}” सिर्फ़ इस फ़ोन के सुझावों से हटेगा। इस गाँव की कोई जाँच नहीं मिटेगी। | “{name}” is only removed from the suggestions on this phone. No checks are deleted. | `village_remove_text` |
 | 281 | हटाएँ | Remove | `remove` |
 | 282 | रहने दें | Cancel | `cancel` |
+
+## App: age limit and "Breathing rate for age" chart (added 20 December, new texts to check)
+
+From `web/strings.js`. Nos. 283–285 are shown under the number. No. 295 is read aloud by screen readers and is not visible.
+
+| # | Hindi | English | Key |
+| --- | --- | --- | --- |
+| 283 | 2 महीने से कम उम्र में तेज़: {n} या ज़्यादा (WHO) | Fast for age under 2 months: {n} or more (WHO) | `age_limit_0` |
+| 284 | 2–11 महीने की उम्र में तेज़: {n} या ज़्यादा (WHO) | Fast for age 2–11 months: {n} or more (WHO) | `age_limit_2` |
+| 285 | 1–5 साल की उम्र में तेज़: {n} या ज़्यादा (WHO) | Fast for age 1–5 years: {n} or more (WHO) | `age_limit_12` |
+| 286 | उम्र के हिसाब से साँस की गति | Breathing rate for age | `age_chart` |
+| 287 | उम्र, महीनों में | Age in months | `age_axis` |
+| 288 | इस उम्र में तेज़ | Fast for age | `zone_fast` |
+| 289 | सीमा के पास | Close to the limit | `zone_borderline` |
+| 290 | तेज़ नहीं | Not fast | `zone_not_fast` |
+| 291 | यह बच्चा | This child | `zone_child` |
+| 292 | इस उम्र की सीमा से ऊपर। कृपया बच्चे को आज ही स्वास्थ्य कार्यकर्ता को दिखाएँ। | Above the limit for this age. Please show the child to a health worker today. | `caption_fast` |
+| 293 | सीमा के पास। कृपया फिर से गिनें। | Close to the limit. Please count again. | `caption_borderline` |
+| 294 | इस उम्र की तेज़ साँस की सीमा से नीचे। | Below the fast-breathing limit for this age. | `caption_not_fast` |
+| 295 | चार्ट। बिंदु यह बच्चा है: उम्र {age} महीने, {n} साँसें प्रति मिनट। हिस्सा: {zone}। इस उम्र में {cutoff} या ज़्यादा तेज़ है। | Chart. The dot is this child: age {age} months, {n} breaths per minute. Zone: {zone}. At this age, {cutoff} or more is fast. | `age_chart_label` |

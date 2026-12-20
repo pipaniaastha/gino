@@ -137,8 +137,45 @@ export function measurement(bpm, age) {
   const cutoff = cutoffFor(age);
   return `<div class="measure"><div class="measure-main"><span class="number">${bpm ?? "–"}</span>` +
     `<span class="unit">${t("bpm")}</span></div>` +
-    `<div class="measure-cutoff"><span class="label">${t("cutoff_label")}</span>` +
-    `<strong>${t("cutoff_value", { n: cutoff })}</strong></div></div>${rateScale(bpm, cutoff)}`;
+    `<p class="age-limit">${t(`age_limit_${age < 2 ? 0 : age < 12 ? 2 : 12}`, { n: cutoff })}</p></div>${rateScale(bpm, cutoff)}`;
+}
+
+/** The count on a chart of age against breaths per minute, with the WHO cut-offs. Nothing is drawn without a count. */
+export function ageChart(check) {
+  const kind = kindOf(check);
+  const { bpm, age_months: age } = check;
+  if (kind === "INCONCLUSIVE" || typeof bpm !== "number") return "";
+  const zone = kind.toLowerCase();
+  const [left, right, top, bottom, low, high] = [30, 314, 8, 208, 10, 90];
+  const x = (months) => left + (months / 60) * (right - left);
+  const y = (rate) => bottom - ((Math.min(high, Math.max(low, rate)) - low) / (high - low)) * (bottom - top);
+  const steps = [[0, 2], [2, 12], [12, 60]];
+  const box = (look, from, to, above, below) =>
+    `<rect class="zone-${look}" x="${x(from)}" y="${above}" width="${x(to) - x(from)}" height="${below - above}"/>`;
+  const zones = steps.map(([from, to]) => {
+    const cutoff = cutoffFor(from);
+    const [over, under] = [y(cutoff + BORDERLINE_BPM), y(cutoff - BORDERLINE_BPM)];
+    return box("fast", from, to, top, over) + box("borderline", from, to, over, under) + box("not_fast", from, to, under, bottom);
+  }).join("");
+  const limit = `M${steps.map(([from, to]) => `${x(from)} ${y(cutoffFor(from))}H${x(to)}`).join("L")}`;
+  const dot = [x(age + 0.5), y(bpm)]; // age is in completed months: the middle of that month
+  const before = age > 45; // the number goes left of the dot near the right edge
+  // On the page rather than in an attribute, so that it follows the language buttons.
+  const label = STRINGS.age_chart_label.map((text, lang) =>
+    fill(text, { age, n: bpm, zone: STRINGS[`zone_${zone}`][lang], cutoff: cutoffFor(age) }));
+  return `<figure class="card age-chart"><h2>${t("age_chart")}</h2>
+    <p class="caption">${t(`caption_${zone}`)}</p>
+    <div><p class="unseen" id="age-chart-label">${t(label)}</p><p class="hint">${t("bpm")}</p>
+    <svg viewBox="0 0 320 230" role="img" aria-labelledby="age-chart-label">
+      ${zones}<path class="limit" d="${limit}"/>
+      ${[20, 40, 50, 60, 80].map((rate) => `<text x="${left - 6}" y="${y(rate) + 5}" text-anchor="end">${rate}</text>`).join("")}
+      ${[0, 12, 24, 36, 48, 59].map((months) => `<text x="${x(months)}" y="${bottom + 18}" text-anchor="middle">${months}</text>`).join("")}
+      <path class="lead-line" d="M${dot[0]} ${bottom}V${dot[1]}"/><circle cx="${dot[0]}" cy="${dot[1]}" r="8"/>
+      <text class="dot-value" x="${dot[0] + (before ? -14 : 14)}" y="${dot[1] + (dot[1] < 20 ? 8 : 6)}" text-anchor="${before ? "end" : "start"}">${bpm}</text>
+    </svg>
+    <p class="hint center">${t("age_axis")}</p></div>
+    <ul class="legend"><li><i class="key-child"></i>${t("zone_child")}</li>
+      ${["fast", "borderline", "not_fast"].map((name) => `<li><i class="key-${name}"></i>${t(`zone_${name}`)}</li>`).join("")}</ul></figure>`;
 }
 
 /** The title and the advice for a result, as text keys. */
