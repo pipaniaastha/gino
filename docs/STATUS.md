@@ -1,6 +1,6 @@
 # Status, 19 December 2026, evening
 
-Deadline: Sunday 20 December, 9 PM IST.
+Deadline: Sunday 20 December, midnight IST.
 
 **Live app: https://live.da74xyc9de2mi.amplifyapp.com**
 
@@ -35,7 +35,7 @@ The v2 results in `eval/summary_final.md` are unchanged.
 ## Left to do
 
 1. **Delete everything on AWS right after judging.** Steps below.
-2. **Add the live address** to the top of the README, `docs/WRITEUP.md` and `docs/DEMO_SCRIPT.md`.
+2. ~~Add the live address~~ Done in the README, `docs/WRITEUP.md` and `docs/DEMO_SCRIPT.md`.
 3. **Check the Hindi** in `docs/HINDI_REVIEW.md`, before filming.
 4. **Try it on a phone**, in Hindi and English, with a web push alert on a second phone.
 5. **Record the video** from `docs/DEMO_SCRIPT.md`.

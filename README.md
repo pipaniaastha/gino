@@ -1,5 +1,7 @@
 # GINO
 
+**Live app: <https://live.da74xyc9de2mi.amplifyapp.com>**
+
 **A phone web app that counts a child's breaths from a 60-second video and flags fast breathing, using WHO/SAANS cut-offs.**
 
 In Hindi and English, for parents at home (*Ghar*) and for ASHA workers. Built 17–20 December 2026.

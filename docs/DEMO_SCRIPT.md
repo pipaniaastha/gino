@@ -4,7 +4,7 @@ Target length **2:42**, limit 2:50. Speak at a normal pace.
 
 **No real babies.** Use only the drawn teddy clips from `data/demo/`, the slides in `docs/video/` and the app itself. Do not show the AIR-400 or Bangladesh videos, not even blurred.
 
-Live app: the address will be added here when it is deployed.
+Live app: <https://live.da74xyc9de2mi.amplifyapp.com>
 
 ## Shots
 

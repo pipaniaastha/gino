@@ -1,5 +1,7 @@
 # GINO: count every breath
 
+**Live app: <https://live.da74xyc9de2mi.amplifyapp.com>**
+
 **The problem.** Pneumonia kills about 740,000 children under five a year (WHO, 2019). In India it causes about one in six under-five deaths. One early sign needs no equipment: breathing too fast. But counting quick, tiny movements for a full minute is hard, and few parents know the limit.
 
 **The solution.** GINO is a phone web app in Hindi and English, for parents and ASHA workers. Enter the child's age, keep the chest inside the box and record for 60 seconds. GINO measures the chest's movement, counts each breath and compares the rate with WHO/SAANS cut-offs. It answers FAST, NOT FAST, BORDERLINE (count again) or INCONCLUSIVE. An ASHA worker can correct the count.
