@@ -39,6 +39,9 @@ export const STRINGS = {
   email: ["ईमेल", "Email"],
   email_hint: ["इस फ़ोन पर घर की जाँच में तेज़ साँस मिले, तो अलर्ट इस पते पर जाएगा।",
     "If a home check on this phone finds fast breathing, an alert goes to this address."],
+  ashaPhone: ["मेरी आशा का फ़ोन नंबर", "My ASHA's phone number"],
+  ashaPhone_hint: ["ज़रूरी नहीं। सिर्फ़ इसी फ़ोन पर रहता है।", "Optional. Stays on this phone only."],
+  bad_phone: ["सही फ़ोन नंबर लिखें, जैसे 98765 43210", "Enter a valid phone number, like 98765 43210"],
   village: ["गाँव", "Village"],
   village_hint: ["हर जाँच के साथ भेजा जाता है।", "Sent with each check."],
   save: ["सेव करें", "Save"],
@@ -144,6 +147,17 @@ export const STRINGS = {
   d_counted: ["गिनती", "Counted by"],
   d_auto: ["GINO (अपने आप)", "GINO (automatic)"],
   d_manual: ["आशा ने सुधारी (GINO: {n})", "Corrected by ASHA (GINO: {n})"],
+
+  // Get help
+  get_help: ["मदद लें", "Get help"],
+  get_help_sub: ["108, आपकी आशा, नज़दीकी स्वास्थ्य केंद्र", "108, your ASHA, nearest health centre"],
+  get_help_lead: ["ख़तरे का लक्षण दिखे तो रुकें नहीं। अभी 108 को कॉल करें।", "If you see a danger sign, do not wait. Call 108 now."],
+  call_asha: ["मेरी आशा को कॉल करें", "Call my ASHA"],
+  add_asha_phone: ["कॉल बटन के लिए सेटिंग में अपनी आशा का नंबर जोड़ें", "Add your ASHA's number in Settings to get a call button"],
+  find_centre: ["नज़दीकी स्वास्थ्य केंद्र खोजें", "Find nearest health centre"],
+  find_doctor: ["बच्चों का डॉक्टर खोजें", "Find a child doctor"],
+  maps_note: ["Google Maps खुलेगा और आपकी लोकेशन माँग सकता है। GINO आपकी लोकेशन न देखता है, न भेजता है।",
+    "This opens Google Maps, which may ask for your location. GINO does not see or send your location."],
 
   // GINO Helper
   need_help: ["मदद चाहिए?", "Need help?"],

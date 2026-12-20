@@ -80,13 +80,14 @@ export function mountHelper(slot, check, level = "h2") {
   const toCount = ["secondary", "wave", "h_opt_count", () => countTogether()];
   const toOther = ["secondary", "question", "h_opt_other", () => other()];
   const toMenu = ["secondary", "back", "h_opt_menu", () => menu()];
+  const toHelp = ["secondary", "pin", "get_help", `#/get-help?id=${check.checkId}`];
   const call = ["danger", "phone", "call_108", "tel:108"];
 
   const tipKey = `h_tip_${check.reason_code}` in STRINGS ? `h_tip_${check.reason_code}` : "h_tip_general";
 
-  function menu() { ask(["h_hello"], [toDanger, toCrying, toTips, toCount, toOther]); }
+  function menu() { ask(["h_hello"], [toDanger, toCrying, toTips, toCount, toHelp, toOther]); }
   function tips() { ask([tipKey], [retake, toCrying, toMenu]); }
-  function other() { ask(["h_other"], [toDanger, toMenu]); }
+  function other() { ask(["h_other"], [toHelp, toDanger, toMenu]); }
 
   function crying() {
     const calm = ["primary", "check", "h_calm_yes", () => ask(["h_ready", "h_tip_general"], [retake, toCount, toMenu])];
@@ -96,13 +97,13 @@ export function mountHelper(slot, check, level = "h2") {
 
   function danger(number = 0, unsure = false) {
     const signs = ["drink", "sleepy", "fits", "chest", ...(check.age_months < YOUNG_INFANT_MONTHS ? ["temperature"] : [])];
-    if (number === signs.length) return ask([unsure ? "h_other" : "h_none"], unsure ? [call, toMenu] : [toCount, toMenu]);
+    if (number === signs.length) return ask([unsure ? "h_other" : "h_none"], unsure ? [call, toHelp, toMenu] : [toHelp, toCount, toMenu]);
     return ask(["h_sign_ask", `danger_${signs[number]}`], [
       ["secondary", "alert", "yes", goNow], ["secondary", "next", "no", () => danger(number + 1, unsure)],
       ["secondary", "question", "not_sure", () => danger(number + 1, true)]]);
   }
   function goNow() {
-    ask([], [call, toMenu], `<section class="result result-fast"><h3 class="result-title">${icon("alert")}${t("h_go_title")}</h3>
+    ask([], [call, toHelp, toMenu], `<section class="result result-fast"><h3 class="result-title">${icon("alert")}${t("h_go_title")}</h3>
       <div class="result-body"><p class="advice">${t("h_go")}</p></div></section>`, [["h_go_title"], ["h_go"]]);
   }
 
@@ -153,7 +154,7 @@ export function mountHelper(slot, check, level = "h2") {
     const card = `<div class="counted"><p class="label">${t("counted_by_you")}</p>${resultCard(own, "h3")}</div>`;
     const notes = [...(kindOf(check) === "FAST" && kind !== "FAST" ? ["h_count_conflict"] : []), "h_count_unsaved"];
     const urgent = kind === "FAST" || kindOf(check) === "FAST";
-    return ask(notes, [...(urgent && check.mode !== "asha" ? [call] : []), toDanger, again, toMenu],
+    return ask(notes, [...(urgent && check.mode !== "asha" ? [call] : []), toHelp, toDanger, again, toMenu],
       dangerFirst(own) ? dangerSigns("h3") + card : card, [["counted_by_you"], ...resultKeys(own).map((key) => [key])]);
   }
 
@@ -168,7 +169,7 @@ export function mountHelper(slot, check, level = "h2") {
     draw();
     $("#voice", slot).onclick = () => { voiceOn = !voiceOn; draw(); speak(spoken); };
   }
-  if (kindOf(check) === "INCONCLUSIVE") ask(["h_hello_unclear", tipKey, "h_hello"], [toDanger, toCrying, toCount, toOther]);
+  if (kindOf(check) === "INCONCLUSIVE") ask(["h_hello_unclear", tipKey, "h_hello"], [toDanger, toCrying, toCount, toHelp, toOther]);
   else menu();
   return () => { stopCounting?.(); speech?.cancel(); };
 }

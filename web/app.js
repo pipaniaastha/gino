@@ -22,7 +22,7 @@ const VILLAGE_LOOKUPS = 6; // at the same time
 
 const main = $("#main");
 const state = { mode: "ghar", age: "", clip: null, record: null };
-const settings = () => ({ parentName: "", email: "", ashaName: "", village: "", ...store.get("settings", {}) });
+const settings = () => ({ parentName: "", email: "", ashaName: "", village: "", ashaPhone: "", ...store.get("settings", {}) });
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const errorText = (error, fallback) => t(error?.text ?? fallback);
 
@@ -40,9 +40,15 @@ function householdCode() {
 const backLink = (href, key = "back") => `<a class="back" href="${esc(href)}">${icon("back")}${t(key)}</a>`;
 const rowLink = (name, title, sub, href) => `<a class="row-link" href="${href}">${icon(name)}<span>
   <strong>${t(title)}</strong><span class="sub">${t(sub)}</span></span>${icon("next")}</a>`;
-/** The way to the helper, under every result. from: the screen to come back to, if not the result. */
-const helpLinks = (check, from = "") => `<div class="stack">
-  ${rowLink("chat", "need_help", "need_help_sub", `#/helper?id=${check.checkId}${from && `&from=${from}`}`)}</div>`;
+/** The ways to more help, under every result. from: the screen to come back to, if not the result. */
+function helpLinks(check, { from = "", helper = true } = {}) {
+  const query = `?id=${check.checkId}${from && `&from=${from}`}`;
+  return `<div class="stack">${helper ? rowLink("chat", "need_help", "need_help_sub", `#/helper${query}`) : ""}
+    ${rowLink("pin", "get_help", "get_help_sub", `#/get-help${query}`)}</div>`;
+}
+/** Back from a help screen to where the user came from. */
+const backToCheck = (params) => (params.get("from") === "family" ? backLink("#/family")
+  : params.get("id") ? backLink(`#/result?id=${params.get("id")}`, "back_result") : backLink("#/", "go_home"));
 const villageLink = () => rowLink("list", "village_title", "village_link_sub", "#/village");
 const pill = (kind) => `<span class="pill pill-${STATUS[kind].tone}">${icon(STATUS[kind].icon)}${t(RESULT_TEXT[kind])}</span>`;
 const heading = (key) => `<h1 tabindex="-1">${t(key)}</h1>`;
@@ -76,7 +82,8 @@ function settingsScreen() {
     <form class="stack" novalidate>
       <fieldset class="card"><legend>${t("parent_group")}</legend>
         ${field("parentName", "name", "", 'autocomplete="name"')}
-        ${field("email", "email", "email_hint", 'type="email" inputmode="email" autocomplete="email"')}</fieldset>
+        ${field("email", "email", "email_hint", 'type="email" inputmode="email" autocomplete="email"')}
+        ${field("ashaPhone", "ashaPhone", "ashaPhone_hint", 'type="tel" inputmode="tel" autocomplete="off"')}</fieldset>
       <fieldset class="card"><legend>${t("asha_group")}</legend>
         ${field("ashaName", "name", "", 'autocomplete="name"')}
         ${field("village", "village", "village_hint")}</fieldset>
@@ -87,13 +94,20 @@ function settingsScreen() {
   form.onsubmit = async (event) => {
     event.preventDefault();
     const next = {};
-    for (const id of ["parentName", "email", "ashaName", "village"]) {
+    for (const id of ["parentName", "email", "ashaName", "village", "ashaPhone"]) {
       next[id] = $(`#${id}`).value.trim().replace(/\s+/g, " ");
     }
-    const valid = !next.email || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(next.email);
-    $("#email").setAttribute("aria-invalid", String(!valid));
-    $("#email-error").innerHTML = valid ? "" : t("bad_email");
-    if (!valid) return showProblem(message, `<a href="#email" data-focus="email">${t("bad_email")}</a>`);
+    const digits = next.ashaPhone.replace(/\D/g, "").length;
+    const problems = {
+      email: next.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(next.email) ? "bad_email" : "",
+      ashaPhone: next.ashaPhone && !(/^\+?[\d\s()-]+$/.test(next.ashaPhone) && digits >= 7 && digits <= 15) ? "bad_phone" : "",
+    };
+    for (const [id, problem] of Object.entries(problems)) {
+      $(`#${id}`).setAttribute("aria-invalid", String(Boolean(problem)));
+      $(`#${id}-error`).innerHTML = problem ? t(problem) : "";
+    }
+    const wrong = Object.entries(problems).filter(([, problem]) => problem);
+    if (wrong.length) return showProblem(message, wrong.map(([id, problem]) => `<a href="#${id}" data-focus="${id}">${t(problem)}</a>`).join(""));
 
     let text = store.set("settings", next) ? notice("ok", t("saved")) : notice("warn", t("saved_session"));
     const subscription = `${next.email} ${householdCode()}`;
@@ -370,7 +384,8 @@ const result = (params) => withRecord(params, (check) => {
   if (kind === "INCONCLUSIVE" || kind === "BORDERLINE") buttons = link("primary", "redo", "retake", again) + breathsLink("secondary");
   else if (kind === "FAST" && check.mode === "ghar") buttons = callButton() + breathsLink("secondary") + checkAgain;
   // After an unclear result the helper is already open; otherwise it is one tap away.
-  const actions = `<div class="actions">${buttons}</div>${kind === "INCONCLUSIVE" ? '<div id="helper"></div>' : helpLinks(check)}`;
+  const actions = `<div class="actions">${buttons}</div>${
+    kind === "INCONCLUSIVE" ? `<div id="helper"></div>${helpLinks(check, { helper: false })}` : helpLinks(check)}`;
   const row = (key, value) => `<div><dt>${t(key)}</dt><dd>${value}</dd></div>`;
   const cards = dangerFirst(check) ? dangerSigns() + resultCard(check) + actions
     : kind === "NOT_FAST" ? resultCard(check) + dangerSigns() + actions
@@ -386,10 +401,24 @@ const result = (params) => withRecord(params, (check) => {
 
 // ---------- Helper ----------
 const helper = (params) => withRecord(params, (check) => {
-  const family = params.get("from") === "family";
-  main.innerHTML = `${family ? backLink("#/family") : backLink(`#/result?id=${check.checkId}`, "back_result")}<div id="helper"></div>`;
+  main.innerHTML = `${backToCheck(params)}<div id="helper"></div>`;
   return mountHelper($("#helper"), check, "h1");
 });
+
+// ---------- Get help ----------
+/** A Google Maps search. The words are fixed: no location, age or result is in the address. */
+const mapLink = (key, words) => `<a class="button button-secondary" target="_blank" rel="noopener noreferrer"
+  href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(words)}">${icon("pin")}${t(key)}</a>`;
+
+function getHelp(params) {
+  const { ashaPhone } = settings();
+  main.innerHTML = `${backToCheck(params)}${heading("get_help")}<p class="lead">${t("get_help_lead")}</p>
+    <div class="actions">${callButton()}
+      ${ashaPhone ? link("secondary", "phone", "call_asha", `tel:${ashaPhone.replace(/[^\d+]/g, "")}`) : ""}
+      ${mapLink("find_centre", "primary health centre near me")}${mapLink("find_doctor", "paediatrician near me")}</div>
+    <p class="quiet">${icon("lock")}${t("maps_note")}</p>
+    ${ashaPhone ? "" : notice("info", `<a href="#/settings">${t("add_asha_phone")}</a>`)}`;
+}
 
 // ---------- Every breath ----------
 const breaths = (params) => withRecord(params, (check) => {
@@ -611,7 +640,7 @@ function family(params) {
     const seenButtons = `<div class="actions">${callButton()}${button("secondary", "check", "seen", 'id="seen"')}</div>`;
     $("#latest").innerHTML = `<p class="label">${t(unseen ? "alert" : "latest")}<span>${esc(formatTime(check.createdAt))}</span></p>
       ${unseen ? resultCard(check, "h2") + seenButtons
-    : dangerFirst(check) ? dangerSigns() + resultCard(check, "h2") : resultCard(check, "h2") + dangerSigns()}${helpLinks(check, "family")}`;
+    : dangerFirst(check) ? dangerSigns() + resultCard(check, "h2") : resultCard(check, "h2") + dangerSigns()}${helpLinks(check, { from: "family" })}`;
     if (!unseen) { ringing = null; alarm.stop(); return; }
     if (ringing !== unseen.checkId) { ringing = unseen.checkId; alarm.start(); }
     $("#seen").onclick = () => {
@@ -642,7 +671,7 @@ const SCREENS = {
   "/": [home, "home_title"], "/settings": [settingsScreen, "settings"], "/record": [record, "step_record"],
   "/camera": [cameraScreen, "camera_title"], "/count": [count, "counting"], "/result": [result, "step_result"],
   "/breaths": [breaths, "breaths_title"], "/family": [family, "family_title"], "/village": [villageChecks, "village_title"],
-  "/helper": [helper, "helper_title"],
+  "/helper": [helper, "helper_title"], "/get-help": [getHelp, "get_help"],
 };
 let cleanup;
 

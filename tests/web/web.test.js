@@ -236,6 +236,7 @@ async function familyAlert(browser, page) {
   await relative.tap("#seen");
   ok("seen stops the alarm", !(await relative.$("body.alarm")));
   await shot(relative, "08-family-seen");
+  ok("the family screen links to the helper and to help", await relative.isVisible("#latest a[href^='#/helper']") && await relative.isVisible("#latest a[href^='#/get-help']"));
   ok("another family sees nothing", await stranger.isVisible(".empty"));
 
   const record = JSON.stringify(await getJson(page, `/result?id=${id}`));
@@ -429,6 +430,36 @@ async function helperChat(browser) {
   await voice.context().close();
 }
 
+/** Get help: calls and map searches, and no location or phone number to the server. */
+async function getHelp(browser, id) {
+  const page = await newPage(browser, { permissions: [] });
+  const asked = [];
+  page.on("request", (request) => asked.push(`${request.url()} ${request.postData() || ""}`));
+  await page.addInitScript(() => { window.located = 0; for (const name of ["getCurrentPosition", "watchPosition"]) navigator.geolocation[name] = () => { window.located += 1; }; });
+  await open(page, `#/result?id=${id}`, ".result");
+  await page.tap("a[href^='#/get-help']");
+  await page.waitForSelector("a[href^='https://www.google.com/maps']");
+  ok("get help: 108, and how to add the ASHA's number", await page.isVisible("main a[href='tel:108']") && await page.isVisible("main .notice a[href='#/settings']"));
+  const maps = await page.$$eval("a[href^='https://www.google.com/maps']", (links) => links.map((e) => [e.href, e.rel, e.target].join(" ")));
+  ok("get help: two fixed map searches", maps.join("|") === "https://www.google.com/maps/search/?api=1&query=primary%20health%20centre%20near%20me noopener noreferrer _blank|https://www.google.com/maps/search/?api=1&query=paediatrician%20near%20me noopener noreferrer _blank", maps.join("|"));
+  await open(page, "#/settings", "#ashaPhone");
+  for (const bad of ["123", "call Sunita", "javascript:1234567"]) {
+    await page.fill("#ashaPhone", bad);
+    await page.tap("form .button");
+    ok(`settings: phone "${bad}" is refused`, (await page.textContent("#ashaPhone-error")).includes("valid phone number"));
+  }
+  await shot(page, "14-settings-phone-error");
+  await page.fill("#ashaPhone", "+91 98765-43210");
+  await page.tap("form .button");
+  await page.waitForSelector(".notice-ok");
+  await open(page, `#/get-help?id=${id}`, "a[href='tel:+919876543210']");
+  await shot(page, "14-get-help");
+  ok("get help: the number and the location stay on the phone", !asked.some((text) => text.includes("98765")) && !(await page.evaluate(() => window.located)));
+  await page.tap("main .back");
+  ok("get help: back goes to the result", await page.evaluate(() => location.hash) === `#/result?id=${id}`);
+  await page.context().close();
+}
+
 /** The village list and its file for Excel. id is the corrected check, the newest of the village. */
 async function villageList(browser, page, id) {
   await open(page, "#/", "a[href='#/village']");
@@ -538,7 +569,7 @@ async function otherWidths(browser, id) {
   for (const [width, height] of [[360, 740], [414, 896], [1280, 800]]) {
     const page = await newPage(browser, { viewport: { width, height }, isMobile: width < 1000 });
     await page.addInitScript(() => localStorage.setItem("gino.settings", JSON.stringify({ village: "Rampur" })));
-    for (const hash of ["#/", "#/settings", "#/record?mode=asha", "#/family", "#/village", `#/helper?id=${id}`, `#/result?id=${id}`, `#/breaths?id=${id}`]) {
+    for (const hash of ["#/", "#/settings", "#/record?mode=asha", "#/family", "#/village", `#/helper?id=${id}`, `#/get-help?id=${id}`, `#/result?id=${id}`, `#/breaths?id=${id}`]) {
       await open(page, hash, "h1");
       await page.waitForTimeout(200);
       await audit(page, `${width} px ${hash.split("?")[0]}`);
@@ -572,6 +603,7 @@ async function main() {
     await otherResults(page);
     const corrected = await ashaCorrection(page);
     await helperChat(browser);
+    await getHelp(browser, corrected);
     await villageList(browser, page, corrected);
     await problems(browser, page);
     await iphoneAlerts(browser);
