@@ -62,6 +62,9 @@ const ICONS = {
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.700 10.700l6.600-4.200M8.700 13.300l6.600 4.200"/>',
   check: '<path d="M4 12l5 5L20 6"/>',
+  chat: '<path d="M4 5h16v11H11l-5 4v-4H4zM8 10.5h.1M12 10.5h.1M16 10.5h.1"/>',
+  voice: '<path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
+  mute: '<path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1"/>',
   download: '<path d="M12 4v12M7 11l5 5 5-5M4 16v4h16v-4"/>',
   redo: '<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',
@@ -76,6 +79,12 @@ export const icon = (name) =>
 
 export const notice = (kind, body) =>
   `<div class="notice notice-${kind}">${icon({ ok: "check", info: "info", warn: "alert" }[kind])}<div>${body}</div></div>`;
+
+export const button = (kind, name, key, attributes = "") =>
+  `<button type="button" class="button button-${kind}" ${attributes}>${icon(name)}${t(key)}</button>`;
+export const link = (kind, name, key, href) =>
+  `<a class="button button-${kind}" href="${esc(href)}">${icon(name)}${t(key)}</a>`;
+export const callButton = () => link("danger", "phone", "call_108", "tel:108");
 
 /** Error summary, shown at the top and focused, as GOV.UK and the NHS do. */
 export function showProblem(slot, body) {
@@ -129,6 +138,36 @@ export function measurement(bpm, age) {
     `<div class="measure-cutoff"><span class="label">${t("cutoff_label")}</span>` +
     `<strong>${t("cutoff_value", { n: cutoff })}</strong></div></div>${rateScale(bpm, cutoff)}`;
 }
+
+/** The title and the advice for a result, as text keys. */
+export function resultKeys(check) {
+  const asha = check.mode === "asha";
+  return {
+    FAST: asha ? ["fast_asha", "do_fast_asha"] : ["fast_ghar", "do_fast_ghar"],
+    NOT_FAST: ["not_fast", "do_not_fast"],
+    BORDERLINE: ["borderline", asha ? "do_borderline_asha" : "do_borderline"],
+    INCONCLUSIVE: ["inconclusive", "do_inconclusive"],
+  }[kindOf(check)];
+}
+
+export function resultCard(check, level = "h1") {
+  const kind = kindOf(check);
+  const look = STATUS[kind];
+  const [title, advice] = resultKeys(check);
+  const unclear = kind === "INCONCLUSIVE";
+  return `<section class="result result-${look.tone}">
+    <${level} class="result-title" tabindex="-1">${icon(look.icon)}${t(title)}</${level}>
+    <div class="result-body">${unclear ? "" : measurement(check.bpm, check.age_months)}
+      <p class="advice">${t(advice)}</p>
+      ${unclear ? `<p class="reason">${t([check.reason.hi, check.reason.en])}</p>` : ""}</div></section>`;
+}
+
+export const dangerSigns = (level = "h2") => `<section class="card danger"><${level}>${icon("alert")}${t("danger_title")}</${level}>
+  <p>${t("danger_lead")}</p>
+  <ul>${["drink", "sleepy", "fits", "chest"].map((sign) => `<li>${t(`danger_${sign}`)}</li>`).join("")}</ul></section>`;
+
+// GINO misses some children who breathe fast, so families see the danger signs before "not detected".
+export const dangerFirst = (check) => kindOf(check) === "NOT_FAST" && check.mode !== "asha";
 
 export function formatTime(iso) {
   const locale = getLang() === "en" ? "en-IN" : "hi-IN";

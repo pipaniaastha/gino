@@ -4,9 +4,11 @@ import { Alarm } from "./alarm.js";
 import { CLIP_SECONDS, Camera, cameraAvailable, keepAwake } from "./camera.js";
 import { BreathChart } from "./chart.js";
 import { RESULT_TEXT, csvName, download, villageCsv } from "./csv.js";
+import { mountHelper } from "./helper.js";
 import * as push from "./push.js";
 import {
-  $, STATUS, classify, esc, formatTime, getLang, icon, kindOf, measurement, notice, plain, showProblem, steps, store, t,
+  $, STATUS, button, callButton, classify, dangerFirst, dangerSigns, esc, formatTime, getLang, icon, kindOf, link,
+  measurement, notice, plain, resultCard, showProblem, steps, store, t,
 } from "./ui.js";
 
 const MAX_BYTES = 100 * 1024 * 1024;
@@ -35,14 +37,12 @@ function householdCode() {
   return code;
 }
 
-const button = (kind, name, key, attributes = "") =>
-  `<button type="button" class="button button-${kind}" ${attributes}>${icon(name)}${t(key)}</button>`;
-const link = (kind, name, key, href) =>
-  `<a class="button button-${kind}" href="${esc(href)}">${icon(name)}${t(key)}</a>`;
-const callButton = () => link("danger", "phone", "call_108", "tel:108");
 const backLink = (href, key = "back") => `<a class="back" href="${esc(href)}">${icon("back")}${t(key)}</a>`;
 const rowLink = (name, title, sub, href) => `<a class="row-link" href="${href}">${icon(name)}<span>
   <strong>${t(title)}</strong><span class="sub">${t(sub)}</span></span>${icon("next")}</a>`;
+/** The way to the helper, under every result. from: the screen to come back to, if not the result. */
+const helpLinks = (check, from = "") => `<div class="stack">
+  ${rowLink("chat", "need_help", "need_help_sub", `#/helper?id=${check.checkId}${from && `&from=${from}`}`)}</div>`;
 const villageLink = () => rowLink("list", "village_title", "village_link_sub", "#/village");
 const pill = (kind) => `<span class="pill pill-${STATUS[kind].tone}">${icon(STATUS[kind].icon)}${t(RESULT_TEXT[kind])}</span>`;
 const heading = (key) => `<h1 tabindex="-1">${t(key)}</h1>`;
@@ -358,31 +358,6 @@ function withRecord(params, draw) {
 }
 
 // ---------- Result ----------
-function resultCard(check, level = "h1") {
-  const kind = kindOf(check);
-  const look = STATUS[kind];
-  const asha = check.mode === "asha";
-  const [title, advice] = {
-    FAST: asha ? ["fast_asha", "do_fast_asha"] : ["fast_ghar", "do_fast_ghar"],
-    NOT_FAST: ["not_fast", "do_not_fast"],
-    BORDERLINE: ["borderline", asha ? "do_borderline_asha" : "do_borderline"],
-    INCONCLUSIVE: ["inconclusive", "do_inconclusive"],
-  }[kind];
-  const unclear = kind === "INCONCLUSIVE";
-  return `<section class="result result-${look.tone}">
-    <${level} class="result-title" tabindex="-1">${icon(look.icon)}${t(title)}</${level}>
-    <div class="result-body">${unclear ? "" : measurement(check.bpm, check.age_months)}
-      <p class="advice">${t(advice)}</p>
-      ${unclear ? `<p class="reason">${t([check.reason.hi, check.reason.en])}</p>` : ""}</div></section>`;
-}
-
-const dangerSigns = () => `<section class="card danger"><h2>${icon("alert")}${t("danger_title")}</h2>
-  <p>${t("danger_lead")}</p>
-  <ul>${["drink", "sleepy", "fits", "chest"].map((sign) => `<li>${t(`danger_${sign}`)}</li>`).join("")}</ul></section>`;
-
-// GINO misses some children who breathe fast, so families see the danger signs before "not detected".
-const dangerFirst = (check) => kindOf(check) === "NOT_FAST" && check.mode !== "asha";
-
 const hasWave = (check) => check.waveform?.values?.length > 0;
 
 const result = (params) => withRecord(params, (check) => {
@@ -394,7 +369,8 @@ const result = (params) => withRecord(params, (check) => {
   let buttons = breathsLink("primary") + checkAgain;
   if (kind === "INCONCLUSIVE" || kind === "BORDERLINE") buttons = link("primary", "redo", "retake", again) + breathsLink("secondary");
   else if (kind === "FAST" && check.mode === "ghar") buttons = callButton() + breathsLink("secondary") + checkAgain;
-  const actions = `<div class="actions">${buttons}</div>`;
+  // After an unclear result the helper is already open; otherwise it is one tap away.
+  const actions = `<div class="actions">${buttons}</div>${kind === "INCONCLUSIVE" ? '<div id="helper"></div>' : helpLinks(check)}`;
   const row = (key, value) => `<div><dt>${t(key)}</dt><dd>${value}</dd></div>`;
   const cards = dangerFirst(check) ? dangerSigns() + resultCard(check) + actions
     : kind === "NOT_FAST" ? resultCard(check) + dangerSigns() + actions
@@ -405,6 +381,14 @@ const result = (params) => withRecord(params, (check) => {
       ${check.clean_seconds ? row("d_clean", t("d_clean_value", { n: Math.round(check.clean_seconds) })) : ""}
       ${kind === "INCONCLUSIVE" ? "" : row("d_counted", check.corrected ? t("d_manual", { n: check.auto_bpm }) : t("d_auto"))}
       ${row("d_time", esc(formatTime(check.createdAt)))}</dl></section>`;
+  return kind === "INCONCLUSIVE" ? mountHelper($("#helper"), check) : undefined;
+});
+
+// ---------- Helper ----------
+const helper = (params) => withRecord(params, (check) => {
+  const family = params.get("from") === "family";
+  main.innerHTML = `${family ? backLink("#/family") : backLink(`#/result?id=${check.checkId}`, "back_result")}<div id="helper"></div>`;
+  return mountHelper($("#helper"), check, "h1");
 });
 
 // ---------- Every breath ----------
@@ -627,7 +611,7 @@ function family(params) {
     const seenButtons = `<div class="actions">${callButton()}${button("secondary", "check", "seen", 'id="seen"')}</div>`;
     $("#latest").innerHTML = `<p class="label">${t(unseen ? "alert" : "latest")}<span>${esc(formatTime(check.createdAt))}</span></p>
       ${unseen ? resultCard(check, "h2") + seenButtons
-    : dangerFirst(check) ? dangerSigns() + resultCard(check, "h2") : resultCard(check, "h2") + dangerSigns()}`;
+    : dangerFirst(check) ? dangerSigns() + resultCard(check, "h2") : resultCard(check, "h2") + dangerSigns()}${helpLinks(check, "family")}`;
     if (!unseen) { ringing = null; alarm.stop(); return; }
     if (ringing !== unseen.checkId) { ringing = unseen.checkId; alarm.start(); }
     $("#seen").onclick = () => {
@@ -658,6 +642,7 @@ const SCREENS = {
   "/": [home, "home_title"], "/settings": [settingsScreen, "settings"], "/record": [record, "step_record"],
   "/camera": [cameraScreen, "camera_title"], "/count": [count, "counting"], "/result": [result, "step_result"],
   "/breaths": [breaths, "breaths_title"], "/family": [family, "family_title"], "/village": [villageChecks, "village_title"],
+  "/helper": [helper, "helper_title"],
 };
 let cleanup;
 

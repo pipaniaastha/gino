@@ -320,6 +320,115 @@ async function ashaCorrection(page) {
   return id;
 }
 
+/** GINO Helper: every path, with the 60 s count on a fast-forwarded clock. */
+async function helperChat(browser) {
+  const page = await newPage(browser);
+  await page.clock.install();
+  let record;
+  await page.route("**/result?id=*", (route) => route.fulfill({ json: record }));
+  const start = async (age_months, classification, reason_code, mode = "ghar") => {
+    record = { checkId: "c1", status: "DONE", createdAt: "2026-12-19T10:00:00+00:00", age_months, mode, classification, reason_code,
+      bpm: classification === "FAST" ? 66 : 30, clean_seconds: 55, breath_times: [], reason: { hi: "कारण", en: "Reason" } };
+    await page.goto("about:blank");
+    await open(page, "#/result?id=c1", ".result");
+    if (classification !== "INCONCLUSIVE") await page.tap("a[href^='#/helper']");
+    await page.waitForSelector(".helper");
+  };
+  const tap = (text) => page.locator(".helper-choices .button", { hasText: text }).tap();
+  const last = () => page.locator(".helper-turn").last().innerText();
+  const countTo = async (n) => {
+    for (let i = 0; i < n; i += 1) await page.locator(".tap").evaluate((e) => e.click());
+    await page.clock.fastForward(61000);
+    await page.waitForSelector(".tapper", { state: "detached" });
+  };
+
+  for (const [reason, tip] of [["too_dark", "Move near a window"], ["too_shaky", "Do not hold the phone"], ["too_little_clean", "calm or asleep"],
+    ["weak_signal", "Fill the box"], ["methods_disagree", "other people out of it"], ["unreadable_video", "app's camera"], ["new_reason", "Rest the phone"]]) {
+    await start(6, "INCONCLUSIVE", reason);
+    ok(`helper opens on inconclusive: ${reason}`, (await last()).includes(tip), await last());
+  }
+  ok("helper: says that it does not diagnose", (await page.textContent(".helper-footer")).includes("It does not diagnose."));
+  await shot(page, "13-helper-inconclusive");
+
+  await tap("crying");
+  ok("helper: calm the child first", (await last()).includes("calm the child first"));
+  await tap("Not yet");
+  await tap("Yes, calm");
+  ok("helper: then record again", await page.locator(".helper-choices a[href='#/record?mode=ghar']").isVisible());
+  await tap("Other help");
+  await tap("Something else");
+  ok("helper: no advice on anything else", (await last()).includes("I can't advise on that. Ask your ASHA or doctor."));
+
+  const signs = async () => {
+    await tap("Check danger signs");
+    let asked = 0;
+    while (await page.locator("[data-choice]", { hasText: "Not sure" }).count()) { asked += 1; await page.locator("[data-choice='1']").tap(); }
+    return asked;
+  };
+  ok("helper: four danger signs at 6 months", await signs() === 4);
+  ok("helper: no sign is not reassurance", (await last()).includes("does not mean the child is well"), await last());
+  await start(1, "NOT_FAST", "ok");
+  ok("helper: hot or cold is asked under 2 months", await signs() === 5);
+  await tap("Other help");
+  for (let sign = 0; sign < 5; sign += 1) {
+    await tap("Check danger signs");
+    for (let i = 0; i < sign; i += 1) await page.locator("[data-choice='1']").tap();
+    await page.locator("[data-choice='0']").tap();
+    ok(`helper: sign ${sign + 1} says go now, with 108`, (await last()).includes("Go now") && await page.locator(".helper-choices a[href='tel:108']").isVisible());
+    if (sign === 4) await shot(page, "13-helper-go-now");
+    await tap("Other help");
+  }
+  await tap("Check danger signs");
+  await tap("Not sure");
+  for (let i = 0; i < 4; i += 1) await page.locator("[data-choice='1']").tap();
+  ok("helper: not sure means ask, with 108", (await last()).includes("Ask your ASHA") && await page.locator(".helper-choices a[href='tel:108']").isVisible());
+
+  for (const [age, taps, kind] of [[1, 63, "fast"], [1, 57, "notfast"], [6, 53, "fast"], [6, 50, "borderline"], [6, 47, "notfast"], [24, 43, "fast"], [24, 38, "borderline"], [24, 37, "notfast"]]) {
+    await start(age, "NOT_FAST", "ok");
+    await tap("Count together");
+    await tap("Start counting");
+    if (taps === 63) { await page.waitForTimeout(300); await shot(page, "13-helper-counting"); }
+    await countTo(taps);
+    const text = await last();
+    ok(`helper: ${taps} taps at ${age} months is ${kind}, counted by you`, await page.locator(`.counted .result-${kind}`).count() === 1
+      && text.includes("Counted by you") && text.includes(String(taps)), text);
+    if (kind === "notfast") ok("helper: danger signs come before 'not detected'", text.indexOf("Danger signs") < text.indexOf("not detected") && text.includes("does not mean the child is well"));
+  }
+  await shot(page, "13-helper-counted");
+  await start(6, "FAST", "ok");
+  await tap("Count together");
+  await tap("Start counting");
+  await countTo(30);
+  ok("helper: a low count does not cancel FAST", (await last()).includes("Do not rely on this count alone") && await page.locator(".helper-choices a[href='tel:108']").isVisible());
+  await tap("Count again");
+  await countTo(3);
+  ok("helper: 3 taps is no result", (await last()).includes("cannot be relied on") && !(await page.locator(".helper-turn").last().locator(".result").count()));
+  await tap("Count again");
+  await page.evaluate(() => { Object.defineProperty(document, "hidden", { value: true, configurable: true }); document.dispatchEvent(new Event("visibilitychange")); });
+  ok("helper: leaving the page stops the count", (await last()).includes("interrupted") && !(await page.locator(".tapper").count()));
+
+  // Voice: replace the speaker to see what would be said.
+  const voice = await newPage(browser);
+  await voice.addInitScript(() => {
+    window.said = [];
+    window.voices = [{ lang: "hi_IN", name: "test" }];
+    Object.defineProperty(window, "speechSynthesis", { value: { getVoices: () => window.voices, cancel() {}, speak: (u) => window.said.push([u.lang, u.text]) } });
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  });
+  await voice.route("**/result?id=*", (route) => route.fulfill({ json: { ...record, classification: "INCONCLUSIVE", reason_code: "too_dark" } }));
+  await open(voice, "#/result?id=c1", ".helper");
+  ok("voice: silent until asked", !(await voice.evaluate(() => window.said.length)));
+  await voice.tap("#voice");
+  const said = await voice.evaluate(() => window.said);
+  ok("voice: reads the messages in Hindi", said.length === 3 && said.every(([lang]) => lang === "hi-IN") && said[1][1].includes("खिड़की"), JSON.stringify(said));
+  await voice.tap("[data-set-lang=en]");
+  await voice.tap("#voice");
+  await voice.tap("#voice");
+  ok("voice: a missing voice is explained, not faked", (await voice.textContent("#voice-note")).includes("no voice for this language") && (await voice.evaluate(() => window.said.length)) === 3);
+  await page.context().close();
+  await voice.context().close();
+}
+
 /** The village list and its file for Excel. id is the corrected check, the newest of the village. */
 async function villageList(browser, page, id) {
   await open(page, "#/", "a[href='#/village']");
@@ -429,7 +538,7 @@ async function otherWidths(browser, id) {
   for (const [width, height] of [[360, 740], [414, 896], [1280, 800]]) {
     const page = await newPage(browser, { viewport: { width, height }, isMobile: width < 1000 });
     await page.addInitScript(() => localStorage.setItem("gino.settings", JSON.stringify({ village: "Rampur" })));
-    for (const hash of ["#/", "#/settings", "#/record?mode=asha", "#/family", "#/village", `#/result?id=${id}`, `#/breaths?id=${id}`]) {
+    for (const hash of ["#/", "#/settings", "#/record?mode=asha", "#/family", "#/village", `#/helper?id=${id}`, `#/result?id=${id}`, `#/breaths?id=${id}`]) {
       await open(page, hash, "h1");
       await page.waitForTimeout(200);
       await audit(page, `${width} px ${hash.split("?")[0]}`);
@@ -462,6 +571,7 @@ async function main() {
     await familyAlert(browser, page);
     await otherResults(page);
     const corrected = await ashaCorrection(page);
+    await helperChat(browser);
     await villageList(browser, page, corrected);
     await problems(browser, page);
     await iphoneAlerts(browser);
