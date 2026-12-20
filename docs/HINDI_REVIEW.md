@@ -1,6 +1,6 @@
 # Hindi review list
 
-Every Hindi text a user can see, 185 in all, with its English. Copied from the code on 19 December 2026; since then only no. 165 was changed, with Astha's wording. `{n}` and `{name}` are filled in by the app.
+Every Hindi text a user can see, 202 in all, with its English. Copied from the code on 19 December 2026; since then only no. 165 was changed, with Astha's wording. `{n}` and `{name}` are filled in by the app.
 
 To change one, give its number and the new Hindi.
 
@@ -292,3 +292,27 @@ From `infra/api/api_handler.py`. Mostly for rare errors. The app checks most of 
 | 183 | नहीं मिला। | Not found. | `not_found` |
 | 184 | कुछ गड़बड़ हुई। फिर से कोशिश करें। | Something went wrong. Try again. | `server` |
 | 185 | अलर्ट पाने के लिए AWS से आया ईमेल खोलें और पुष्टि करें। | Open the email from AWS and confirm to receive alerts. | `subscribe` |
+
+## App: My village checks (added 20 December, new texts to check)
+
+From `web/strings.js`. Also used in the CSV file.
+
+| # | Hindi | English | Key |
+| --- | --- | --- | --- |
+| 186 | मेरे गाँव की जाँचें | My village checks | `village_title` |
+| 187 | सूची देखें और Excel के लिए डाउनलोड करें | See the list and download it for Excel | `village_link_sub` |
+| 188 | नाम सेव नहीं किए जाते। गाँव का नाम जानने वाला कोई भी यह सूची देख सकता है; साइन-इन अगला कदम है। | No names are stored. Anyone who knows the village name can see this list; sign-in comes next. | `village_note` |
+| 189 | सूची देखने के लिए सेटिंग में अपना गाँव जोड़ें। | Add your village in Settings to see the list. | `village_missing` |
+| 190 | इस गाँव की कोई जाँच नहीं मिली | No checks found for this village | `village_empty` |
+| 191 | गाँव का नाम हर बार एक जैसा लिखा होना चाहिए। | The village name must be spelled the same way each time. | `village_empty_sub` |
+| 192 | {n} जाँचें, सबसे नई पहले | {n} checks, newest first | `village_count` |
+| 193 | सिर्फ़ सबसे नई {n} जाँचें दिखती हैं। | Only the newest {n} checks are shown. | `village_limit` |
+| 194 | देखा जा रहा है कि कौन सी गिनती सुधारी गई… | Looking up which counts were corrected… | `village_looking` |
+| 195 | कुछ जाँचों में पता नहीं चला कि गिनती सुधारी गई थी या नहीं। फ़ाइल में वहाँ “पता नहीं” लिखा होगा। | For some checks we could not find out whether the count was corrected. The file says “Unknown” there. | `village_unsure` |
+| 196 | आशा ने सुधारी | Corrected by ASHA | `corrected_by_asha` |
+| 197 | सूची डाउनलोड करें (CSV) | Download list (CSV) | `download_csv` |
+| 198 | सूची डाउनलोड हो रही है | The list is downloading | `downloaded` |
+| 199 | तारीख और समय | Date and time | `csv_time` |
+| 200 | हाँ | Yes | `yes` |
+| 201 | नहीं | No | `no` |
+| 202 | पता नहीं | Unknown | `unknown` |

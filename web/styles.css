@@ -296,6 +296,16 @@ html[data-lang="both"] .pill .en { font-size: var(--small); }
 .key-added { background: var(--added); transform: rotate(45deg); }
 .key-flagged { background: var(--flagged); border: 1px solid var(--field); }
 
+/* Village checks */
+.checks { display: flex; flex-direction: column; gap: var(--s1); }
+.checks .card { gap: var(--s1); }
+.check-top { display: flex; justify-content: space-between; gap: var(--s2); color: var(--muted); font-size: var(--small); }
+.check-top > :last-child { flex: none; text-align: right; }
+.check-rate { flex: none; max-width: 45%; text-align: right; font-size: var(--small); line-height: 1.35; }
+.check-rate strong { display: block; font-size: var(--title); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.check-corrected { display: flex; align-items: center; gap: var(--s1); font-size: var(--small); font-weight: 600; }
+#corrected:empty { display: none; }
+
 /* Family */
 .link-box {
   padding: 12px; background: var(--page); border: 1px solid var(--line); border-radius: 8px;

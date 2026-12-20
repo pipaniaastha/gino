@@ -35,6 +35,7 @@ async function call(path, body) {
 export const createUpload = (age_months, mode, owner) => call("/upload-url", { age_months, mode, ...owner });
 export const getResult = (id) => call(`/result?id=${encodeURIComponent(id)}`);
 export const getFamilyCases = (family) => call(`/cases?family=${encodeURIComponent(family)}`);
+export const getVillageCases = (village) => call(`/cases?village=${encodeURIComponent(village)}`);
 export const subscribe = (email, family) => call("/subscribe", { email, family });
 export const getPushKey = () => call("/push-key");
 export const savePush = (subscription, family) => call("/push-subscribe", { subscription, family });

@@ -62,6 +62,8 @@ const ICONS = {
   bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/>',
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.700 10.700l6.600-4.200M8.700 13.300l6.600 4.200"/>',
   check: '<path d="M4 12l5 5L20 6"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1"/>',
+  download: '<path d="M12 4v12M7 11l5 5 5-5M4 16v4h16v-4"/>',
   redo: '<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',
   undo: '<path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',

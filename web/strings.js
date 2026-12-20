@@ -172,6 +172,27 @@ export const STRINGS = {
   chart_keys: ["तीर वाले बटन से हिलें, Enter से निशान जोड़ें या हटाएँ",
     "Arrow keys move, Enter adds or removes a mark"],
 
+  // Village checks (ASHA)
+  village_title: ["मेरे गाँव की जाँचें", "My village checks"],
+  village_link_sub: ["सूची देखें और Excel के लिए डाउनलोड करें", "See the list and download it for Excel"],
+  village_note: ["नाम सेव नहीं किए जाते। गाँव का नाम जानने वाला कोई भी यह सूची देख सकता है; साइन-इन अगला कदम है।",
+    "No names are stored. Anyone who knows the village name can see this list; sign-in comes next."],
+  village_missing: ["सूची देखने के लिए सेटिंग में अपना गाँव जोड़ें।", "Add your village in Settings to see the list."],
+  village_empty: ["इस गाँव की कोई जाँच नहीं मिली", "No checks found for this village"],
+  village_empty_sub: ["गाँव का नाम हर बार एक जैसा लिखा होना चाहिए।", "The village name must be spelled the same way each time."],
+  village_count: ["{n} जाँचें, सबसे नई पहले", "{n} checks, newest first"],
+  village_limit: ["सिर्फ़ सबसे नई {n} जाँचें दिखती हैं।", "Only the newest {n} checks are shown."],
+  village_looking: ["देखा जा रहा है कि कौन सी गिनती सुधारी गई…", "Looking up which counts were corrected…"],
+  village_unsure: ["कुछ जाँचों में पता नहीं चला कि गिनती सुधारी गई थी या नहीं। फ़ाइल में वहाँ “पता नहीं” लिखा होगा।",
+    "For some checks we could not find out whether the count was corrected. The file says “Unknown” there."],
+  corrected_by_asha: ["आशा ने सुधारी", "Corrected by ASHA"],
+  download_csv: ["सूची डाउनलोड करें (CSV)", "Download list (CSV)"],
+  downloaded: ["सूची डाउनलोड हो रही है", "The list is downloading"],
+  csv_time: ["तारीख और समय", "Date and time"],
+  yes: ["हाँ", "Yes"],
+  no: ["नहीं", "No"],
+  unknown: ["पता नहीं", "Unknown"],
+
   // Family
   family_title: ["परिवार स्क्रीन", "Family screen"],
   family_lead: ["घर पर हुई जाँच का नतीजा यहाँ अपने आप आता है।", "Results of checks at home appear here by themselves."],

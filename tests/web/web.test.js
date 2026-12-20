@@ -320,6 +320,63 @@ async function ashaCorrection(page) {
   return id;
 }
 
+/** The village list and its file for Excel. id is the corrected check, the newest of the village. */
+async function villageList(browser, page, id) {
+  await open(page, "#/", "a[href='#/village']");
+  await open(page, "#/record?mode=ghar", "#age");
+  ok("families get no link to the village list", !(await page.$("a[href='#/village']")));
+  await open(page, "#/record?mode=asha", "#age");
+  await page.tap("a[href='#/village']");
+  await page.waitForSelector("#download:not([disabled])");
+  const { cases } = await getJson(page, "/cases?village=Rampur");
+  const rows = await page.$$eval(".checks li", (items) => items.map((e) => e.textContent));
+  ok("village: every check, newest first", rows.length === cases.length && cases.length >= 2 && cases[0].checkId === id
+    && cases.every((c, i) => c.classification === "INCONCLUSIVE" || rows[i].includes(String(c.bpm))), rows.join("|"));
+  ok("village: only the corrected check says so", rows.every((text, i) => text.includes("Corrected by ASHA") === (cases[i].checkId === id)), rows.join("|"));
+  ok("village: the note about access is shown", (await page.textContent("main")).includes("Anyone who knows the village name"));
+  await shot(page, "12-village");
+  const [file] = await Promise.all([page.waitForEvent("download"), page.tap("#download")]);
+  ok("CSV: file name", /^gino-checks-Rampur-\d{4}-\d{2}-\d{2}\.csv$/.test(file.suggestedFilename()), file.suggestedFilename());
+  const bytes = fs.readFileSync(await file.path());
+  const lines = bytes.toString("utf8").slice(1).trimEnd().split("\r\n");
+  ok("CSV: starts with the UTF-8 mark and has Hindi", bytes.subarray(0, 3).toString("hex") === "efbbbf" && lines[0].includes("तारीख और समय"), lines[0]);
+  ok("CSV: one line per check, the corrected one marked", lines.length === cases.length + 1
+    && /^"\d{4}-\d{2}-\d{2} \d{2}:\d{2}","Rampur","6",/.test(lines[1]) && lines[1].includes("Yes") && !lines[2].includes("Yes"), lines.join("|"));
+  ok("village: no family code on the page or in the file", !/Home-[A-Z0-9]{10}/.test(lines.join() + await page.innerHTML("main")));
+
+  // Cases that the local server cannot make: an attack in a village name, a failed look-up, a full list.
+  const other = await newPage(browser);
+  const village = "=राम/पुर <b>";
+  await other.addInitScript((name) => localStorage.setItem("gino.settings", JSON.stringify({ village: name })), village);
+  const check = (n, kind) => ({ checkId: `id-${n}`, createdAt: "2026-12-19T10:00:00+00:00", age_months: 6, bpm: 48, classification: kind });
+  let many = [];
+  await other.route("**/cases?village=*", (route) => route.fulfill({ json: { village, cases: many } }));
+  await other.route("**/result?id=*", (route) => (route.request().url().endsWith("id-1") ? route.abort() : route.fulfill({ json: { corrected: false } })));
+  await open(other, "#/village", ".empty");
+  await shot(other, "12-village-empty");
+  many = ["BORDERLINE", "INCONCLUSIVE", "FAST", "NOT_FAST", "new-kind", ...Array(95).fill("NOT_FAST")].map((kind, n) => check(n, kind));
+  await other.reload();
+  await other.waitForSelector("#download:not([disabled])");
+  ok("village: a failed look-up is explained", (await other.textContent("#corrected")).includes("could not find out"));
+  ok("village: a full list says it is cut", (await other.textContent("#list")).includes("Only the newest 100"));
+  ok("village: unclear checks have no number", (await other.$$(".checks .pill-unclear")).length === 2 && (await other.$$(".check-rate")).length === 98);
+  await shot(other, "12-village-full");
+  const [second] = await Promise.all([other.waitForEvent("download"), other.tap("#download")]);
+  const text = fs.readFileSync(await second.path(), "utf8");
+  ok("CSV: Hindi village, safe name, no formula", second.suggestedFilename().startsWith("gino-checks-=राम-पुर-b-") && text.includes(`"'${village}"`)
+    && text.includes("Unknown"), second.suggestedFilename());
+  await other.unroute("**/cases?village=*");
+  await other.route("**/cases?village=*", (route) => route.abort());
+  await other.reload();
+  await other.waitForSelector(".problem");
+  ok("village: a failed load can be tried again", await other.isVisible("#again"));
+
+  const fresh = await newPage(browser);
+  await open(fresh, "#/village", "main .notice-info");
+  ok("village: without a village, Settings is offered", await fresh.isVisible("main a[href='#/settings']"));
+  await shot(fresh, "12-village-missing");
+}
+
 async function problems(browser, page) {
   await open(page, "#/result?id=00000000-0000-4000-8000-000000000000", ".problem");
   await shot(page, "11-not-found");
@@ -371,7 +428,8 @@ async function iphoneAlerts(browser) {
 async function otherWidths(browser, id) {
   for (const [width, height] of [[360, 740], [414, 896], [1280, 800]]) {
     const page = await newPage(browser, { viewport: { width, height }, isMobile: width < 1000 });
-    for (const hash of ["#/", "#/settings", "#/record?mode=asha", "#/family", `#/result?id=${id}`, `#/breaths?id=${id}`]) {
+    await page.addInitScript(() => localStorage.setItem("gino.settings", JSON.stringify({ village: "Rampur" })));
+    for (const hash of ["#/", "#/settings", "#/record?mode=asha", "#/family", "#/village", `#/result?id=${id}`, `#/breaths?id=${id}`]) {
       await open(page, hash, "h1");
       await page.waitForTimeout(200);
       await audit(page, `${width} px ${hash.split("?")[0]}`);
@@ -404,6 +462,7 @@ async function main() {
     await familyAlert(browser, page);
     await otherResults(page);
     const corrected = await ashaCorrection(page);
+    await villageList(browser, page, corrected);
     await problems(browser, page);
     await iphoneAlerts(browser);
     await otherWidths(browser, corrected);

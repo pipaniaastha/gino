@@ -3,6 +3,7 @@ import * as api from "./api.js";
 import { Alarm } from "./alarm.js";
 import { CLIP_SECONDS, Camera, cameraAvailable, keepAwake } from "./camera.js";
 import { BreathChart } from "./chart.js";
+import { RESULT_TEXT, csvName, download, villageCsv } from "./csv.js";
 import * as push from "./push.js";
 import {
   $, STATUS, classify, esc, formatTime, getLang, icon, kindOf, measurement, notice, plain, showProblem, steps, store, t,
@@ -14,6 +15,8 @@ const SLOW_AFTER_MS = 45000;
 const RESULT_TIMEOUT_MS = 180000;
 const FAMILY_POLL_MS = 5000;
 const FAMILY_ALERT_MS = 24 * 3600 * 1000;
+const VILLAGE_MAX = 100; // the server sends at most this many checks
+const VILLAGE_LOOKUPS = 6; // at the same time
 
 const main = $("#main");
 const state = { mode: "ghar", age: "", clip: null, record: null };
@@ -38,11 +41,15 @@ const link = (kind, name, key, href) =>
   `<a class="button button-${kind}" href="${esc(href)}">${icon(name)}${t(key)}</a>`;
 const callButton = () => link("danger", "phone", "call_108", "tel:108");
 const backLink = (href, key = "back") => `<a class="back" href="${esc(href)}">${icon("back")}${t(key)}</a>`;
+const rowLink = (name, title, sub, href) => `<a class="row-link" href="${href}">${icon(name)}<span>
+  <strong>${t(title)}</strong><span class="sub">${t(sub)}</span></span>${icon("next")}</a>`;
+const villageLink = () => rowLink("list", "village_title", "village_link_sub", "#/village");
+const pill = (kind) => `<span class="pill pill-${STATUS[kind].tone}">${icon(STATUS[kind].icon)}${t(RESULT_TEXT[kind])}</span>`;
 const heading = (key) => `<h1 tabindex="-1">${t(key)}</h1>`;
 
 // ---------- Home ----------
 function home() {
-  const { parentName, ashaName } = settings();
+  const { parentName, ashaName, village } = settings();
   const choice = (mode, name, person) => `
     <a class="choice" href="#/record?mode=${mode}"><span class="choice-icon">${icon(name)}</span>
       <span class="choice-text"><strong>${t(mode)}</strong>
@@ -51,8 +58,8 @@ function home() {
     <div class="intro">${heading("home_title")}<p class="lead">${t("home_lead")}</p></div>
     <section class="stack" aria-labelledby="who"><h2 id="who">${t("who")}</h2>
       ${choice("ghar", "home", parentName)}${choice("asha", "worker", ashaName)}</section>
-    <a class="row-link" href="#/family">${icon("family")}<span><strong>${t("family_link")}</strong>
-      <span class="sub">${t("family_link_sub")}</span></span>${icon("next")}</a>
+    <div class="stack">${village ? villageLink() : ""}
+      ${rowLink("family", "family_link", "family_link_sub", "#/family")}</div>
     <p class="quiet">${icon("lock")}${t("privacy")}</p>`;
 }
 
@@ -126,6 +133,7 @@ function record(params) {
     ${live ? "" : notice("info", t("phone_camera_hint"))}
     <div class="actions">${button("primary", "camera", live ? "open_camera" : "phone_camera", 'id="open"')}
       ${button("secondary", "upload", "upload_file", 'id="upload"')}</div>
+    ${state.mode === "asha" ? villageLink() : ""}
     <input type="file" id="file" accept="video/*" hidden>
     <input type="file" id="native" accept="video/*" capture="environment" hidden>`;
 
@@ -433,9 +441,8 @@ const breaths = (params) => withRecord(params, (check) => {
     const edited = changed();
     const bpm = edited ? Math.round(rate * 10) / 10 : check.bpm;
     const status = unclear || !edited ? kindOf(check) : classify(rate, check.age_months);
-    const name = { FAST: "fast", NOT_FAST: "not_fast", BORDERLINE: "borderline_short", INCONCLUSIVE: "inconclusive_short" }[status];
     $("#summary").innerHTML = `<div class="pill-row">
-        <span class="pill pill-${STATUS[status].tone}">${icon(STATUS[status].icon)}${t(name)}</span>
+        ${pill(status)}
         <span class="sub">${t("mark_count", { n: marks.length })}</span></div>
       ${edited ? `<p class="label">${t("your_count")}</p>` : ""}${measurement(bpm, check.age_months)}`;
     canvas.setAttribute("aria-label",
@@ -477,6 +484,71 @@ const breaths = (params) => withRecord(params, (check) => {
   }
   return () => chart.destroy();
 });
+
+// ---------- Village checks (ASHA) ----------
+function villageChecks() {
+  const { village } = settings();
+  const top = `${backLink("#/record?mode=asha")}${heading("village_title")}`;
+  if (!village) {
+    main.innerHTML = `${top}${notice("info", t("village_missing"))}${link("primary", "settings", "settings", "#/settings")}`;
+    return undefined;
+  }
+  let alive = true;
+  main.innerHTML = `${top}<p class="lead">${esc(village)}</p>${notice("info", t("village_note"))}
+    <div id="message"></div><div class="stack" id="list"><p class="lead center" role="status">${t("loading")}</p></div>`;
+  const list = $("#list");
+
+  const item = (check) => {
+    const kind = kindOf(check);
+    return `<li class="card"><p class="check-top"><span>${esc(formatTime(check.createdAt))}</span>
+        <span>${t("d_age_value", { n: check.age_months })}</span></p>
+      <div class="pill-row">${pill(kind)}${kind === "INCONCLUSIVE" ? "" : `<p class="check-rate"><strong>${esc(check.bpm)}</strong>${t("bpm")}</p>`}</div>
+      ${check.corrected ? `<p class="check-corrected">${icon("check")}${t("corrected_by_asha")}</p>` : ""}</li>`;
+  };
+  /** The list does not say which counts were corrected, so ask for each check. */
+  const findCorrected = async (checks) => {
+    const waiting = [...checks];
+    const worker = async () => {
+      while (alive && waiting.length) {
+        const check = waiting.shift();
+        try { check.corrected = (await api.getResult(check.checkId)).corrected === true; } catch { check.corrected = null; }
+      }
+    };
+    await Promise.all(Array.from({ length: VILLAGE_LOOKUPS }, worker));
+  };
+  const load = async () => {
+    let checks;
+    try {
+      checks = (await api.getVillageCases(village)).cases;
+    } catch (error) {
+      if (!alive) return;
+      list.innerHTML = button("primary", "redo", "try_again", 'id="again"');
+      $("#again").onclick = () => { $("#message").innerHTML = ""; load(); };
+      showProblem($("#message"), errorText(error, "load_failed"));
+      return;
+    }
+    if (!alive) return;
+    if (!checks.length) {
+      list.innerHTML = `<div class="empty">${icon("list")}<h2>${t("village_empty")}</h2><p>${t("village_empty_sub")}</p></div>`;
+      return;
+    }
+    list.innerHTML = `${button("primary", "download", "download_csv", 'id="download" disabled')}
+      <div id="corrected" role="status"><p class="hint">${t("village_looking")}</p></div>
+      <p class="label">${t("village_count", { n: checks.length })}</p><ul class="checks">${checks.map(item).join("")}</ul>
+      ${checks.length >= VILLAGE_MAX ? notice("info", t("village_limit", { n: checks.length })) : ""}`;
+    await findCorrected(checks);
+    if (!alive) return;
+    $(".checks", list).innerHTML = checks.map(item).join("");
+    $("#corrected").innerHTML = checks.some((check) => check.corrected === null) ? notice("warn", t("village_unsure")) : "";
+    $("#download").disabled = false;
+    $("#download").onclick = () => {
+      download(csvName(village), villageCsv(village, checks));
+      $("#message").innerHTML = notice("ok", t("downloaded"));
+    };
+  };
+  load();
+  return () => { alive = false; };
+}
 
 // ---------- Family ----------
 const alarm = new Alarm();
@@ -585,7 +657,7 @@ function family(params) {
 const SCREENS = {
   "/": [home, "home_title"], "/settings": [settingsScreen, "settings"], "/record": [record, "step_record"],
   "/camera": [cameraScreen, "camera_title"], "/count": [count, "counting"], "/result": [result, "step_result"],
-  "/breaths": [breaths, "breaths_title"], "/family": [family, "family_title"],
+  "/breaths": [breaths, "breaths_title"], "/family": [family, "family_title"], "/village": [villageChecks, "village_title"],
 };
 let cleanup;
 

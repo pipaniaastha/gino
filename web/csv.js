@@ -1,0 +1,43 @@
+// The village list as a file for Excel. No names and no family codes: only the columns below.
+import { kindOf, plain } from "./ui.js";
+
+export const RESULT_TEXT = {
+  FAST: "fast", NOT_FAST: "not_fast", BORDERLINE: "borderline_short", INCONCLUSIVE: "inconclusive_short",
+};
+
+const two = (number) => String(number).padStart(2, "0");
+const dateText = (date) => `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+
+/** Quoted, and never read by Excel as a formula: anyone can send a village name. */
+function cell(value) {
+  const text = String(value ?? "");
+  return `"${(/^[\s]*[=+\-@]/.test(text) ? `'${text}` : text).replaceAll('"', '""')}"`;
+}
+
+/** corrected of a check: true, false, or null when it could not be looked up. */
+export function villageCsv(village, checks) {
+  const rows = checks.map((check) => {
+    const kind = kindOf(check);
+    const time = new Date(check.createdAt);
+    return [`${dateText(time)} ${two(time.getHours())}:${two(time.getMinutes())}`, village, check.age_months,
+      plain(RESULT_TEXT[kind]), kind === "INCONCLUSIVE" ? "" : check.bpm,
+      plain(check.corrected === null ? "unknown" : check.corrected ? "yes" : "no")];
+  });
+  const titles = ["csv_time", "village", "age_label", "step_result", "bpm", "corrected_by_asha"].map((key) => plain(key));
+  // The byte order mark tells Excel that this is UTF-8; without it Hindi is unreadable.
+  return "\uFEFF" + [titles, ...rows].map((row) => row.map(cell).join(",") + "\r\n").join("");
+}
+
+export function csvName(village) {
+  const safe = village.replace(/[\\/:*?"<>|\s\u0000-\u001f]+/g, "-");
+  return `gino-checks-${safe}-${dateText(new Date())}.csv`;
+}
+
+export function download(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000); // some phones read the file late
+}
