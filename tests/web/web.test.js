@@ -483,10 +483,21 @@ async function childNames(browser) {
   await page.locator("main > .actions a[href^='#/record']").tap();
   await page.waitForSelector("#child-name");
   ok("names: a retake keeps the name", (await page.inputValue("#child-name")) === name);
+  ok("age: a retake keeps the age", (await page.inputValue("#age")) === "6");
+  if (await page.locator("#open").innerText().then((text) => text.includes("Open camera"))) {
+    await page.tap("#open");
+    await page.waitForSelector("#start");
+    await page.tap("main .back");
+    await page.waitForSelector("#child-name");
+    ok("age and name: kept on the way back from the camera", (await page.inputValue("#age")) === "6" && (await page.inputValue("#child-name")) === name);
+  }
   await open(page, "#/", "h1");
   await page.tap("a[href='#/record?mode=asha']");
   await page.waitForSelector("#child-name");
   ok("names: the next child starts empty", (await page.inputValue("#child-name")) === "");
+  ok("age: the next child starts empty", (await page.inputValue("#age")) === "");
+  await page.tap("#open");
+  ok("age: a new visit cannot start without one", await page.isVisible(".problem"));
   await page.fill("#age", "6"); // a check without a name
   await page.setInputFiles("#file", clip("dark.mp4"));
   await page.waitForSelector(".result", { timeout: 120000 });

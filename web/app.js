@@ -152,8 +152,10 @@ function settingsScreen() {
 function record(params) {
   if (params.get("mode")) { // a new visit, not the way back from the camera
     state.mode = params.get("mode") === "asha" ? "asha" : "ghar";
-    // Only a retake keeps the name: the next child must not get it.
-    state.childName = childNames.get(params.get("again"));
+    // Only a retake keeps the name and age: the next child must not get them. A wrong age is a wrong limit.
+    const again = params.get("again");
+    state.childName = childNames.get(again);
+    if (state.mode === "asha") state.age = again && state.record?.checkId === again ? state.record.age_months : "";
   }
   showMode(state.mode);
   const live = cameraAvailable();
