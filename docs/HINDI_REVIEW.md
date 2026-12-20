@@ -1,6 +1,6 @@
 # Hindi review list
 
-Every Hindi text a user can see, 290 in all, with its English. Copied from the code on 19 December 2026; no. 165 was then changed to Astha's wording, and the texts from no. 186 on were added on 20 December. Rows marked "(removed)" are no longer in the app. `{n}`, `{name}`, `{age}`, `{zone}` and `{cutoff}` are filled in by the app.
+Every Hindi text a user can see, 301 in all, with its English. Copied from the code on 19 December 2026; no. 165 was then changed to Astha's wording, and the texts from no. 186 on were added on 20 December. Rows marked "(removed)" are no longer in the app. `{n}`, `{name}`, `{age}`, `{from}`, `{to}`, `{time}`, `{zone}` and `{cutoff}` are filled in by the app.
 
 To change one, give its number and the new Hindi.
 
@@ -431,3 +431,21 @@ From `web/strings.js`. Nos. 283–285 are shown under the number. No. 295 is rea
 | 294 | इस उम्र की तेज़ साँस की सीमा से नीचे। | Below the fast-breathing limit for this age. | `caption_not_fast` |
 | 295 | चार्ट। बिंदु यह बच्चा है: उम्र {age} महीने, {n} साँसें प्रति मिनट। हिस्सा: {zone}। इस उम्र में {cutoff} या ज़्यादा तेज़ है। | Chart. The dot is this child: age {age} months, {n} breaths per minute. Zone: {zone}. At this age, {cutoff} or more is fast. | `age_chart_label` |
 | 296 | इस उम्र की सीमा से ऊपर। SAANS प्रोटोकॉल अपनाएँ और बच्चे को रेफ़र करें। | Above the limit for this age. Follow the SAANS protocol and refer the child. | `caption_fast_asha` |
+
+## App: village report, PDF (added 20 December, new texts to check)
+
+From `web/strings.js`.
+
+| # | Hindi | English | Key |
+| --- | --- | --- | --- |
+| 297 | इस गाँव की रिपोर्ट डाउनलोड करें (PDF) | Download report (PDF): this village | `report_village` |
+| 298 | सभी गाँवों की रिपोर्ट डाउनलोड करें (PDF) | Download report (PDF): all villages | `report_all` |
+| 299 | GINO — आशा विज़िट | GINO — ASHA visits | `report_title` |
+| 300 | आशा: {name} | ASHA: {name} | `report_asha` |
+| 301 | जाँचें: {from} से {to} तक | Checks from {from} to {to} | `report_dates` |
+| 302 | रिपोर्ट बनी: {time} | Report made: {time} | `report_made` |
+| 303 | प्रिंट करें या PDF सेव करें | Print or save as PDF | `report_print` |
+| 304 | अगली स्क्रीन पर “PDF के रूप में सेव करें” चुनें। | On the next screen, choose “Save as PDF”. | `report_hint` |
+| 305 | GINO साँसें गिनता है; यह बीमारी की पहचान नहीं करता। नाम सिर्फ़ इसी फ़ोन पर सेव रहते हैं। | GINO counts breaths; it does not diagnose. Names are stored only on this phone. | `report_footer` |
+| 306 | पता नहीं कि गिनती सुधारी गई थी या नहीं | Not known if the count was corrected | `report_unsure` |
+| 307 | महीने | months | `report_months` |

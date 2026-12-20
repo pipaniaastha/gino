@@ -393,6 +393,76 @@ async function ageLimits(browser) {
   await page.context().close();
 }
 
+/** The report to print: made-up checks of two villages. */
+async function villageReport(browser) {
+  const page = await newPage(browser, { viewport: { width: 360, height: 740 }, permissions: [] });
+  await page.addInitScript(() => {
+    window.prints = [];
+    window.print = () => { window.prints.push(document.title); window.dispatchEvent(new Event("afterprint")); };
+    localStorage.setItem("gino.settings", JSON.stringify({ ashaName: "Sunita <b>" }));
+    localStorage.setItem("gino.villages", JSON.stringify(["Rampur", "चंदनपुर"]));
+    localStorage.setItem("gino.names", JSON.stringify({ r1: "Meena <img src=x>" }));
+  });
+  const make = (checkId, day, classification, bpm, corrected = false) =>
+    ({ checkId, createdAt: `2026-12-${day}T06:00:00+00:00`, age_months: 24, classification, bpm, corrected });
+  const lists = {
+    Rampur: [make("r1", 20, "FAST", 52.3), make("r2", 19, "BORDERLINE", 41), make("r3", 19, "NOT_FAST", 30.1, true), make("r4", 18, "INCONCLUSIVE", null), make("r5", 17, "FAST", 47)],
+    "चंदनपुर": [make("c1", 15, "NOT_FAST", 28)],
+  };
+  const sent = [];
+  page.on("request", (request) => sent.push(decodeURIComponent(request.url()) + (request.postData() ?? "")));
+  await page.route("**/cases?village=*", (route) => {
+    const village = new URL(route.request().url()).searchParams.get("village");
+    route.fulfill({ json: { village, cases: lists[village] } });
+  });
+  const report = async (button) => {
+    await open(page, "#/village", `${button}:not([disabled])`);
+    await page.tap(button);
+    await page.waitForSelector("body.report");
+    await page.waitForFunction(() => window.prints.length > 0);
+    const [title] = await page.evaluate(() => window.prints.splice(0));
+    return [title, await page.textContent("main")];
+  };
+  const [title, text] = await report("#report");
+  ok("report: the print window opens, and the PDF is named after the village", /^gino-report-Rampur-\d{4}-\d{2}-\d{2}$/.test(title), title);
+  ok("report: title, ASHA name, dates and footer", ["GINO — ASHA visits", "ASHA: Sunita <b>", "Checks from 17-12-2026 to 20-12-2026", "Report made: ",
+    "GINO counts breaths; it does not diagnose. Names are stored only on this phone.", "GINO — आशा विज़िट"].every((part) => text.includes(part)) && !text.includes("चंदनपुर"), text);
+  const rows = await page.$$eval(".r-village tbody tr", (all) => all.map((row) => row.textContent.replace(/\s+/g, " ")));
+  ok("report: every check, newest first, with the name this phone knows", rows.length === 5 && /^20-12-2026 \d\d:\d\d ?Meena <img src=x> ?24 .*52\.3/.test(rows[0].trim())
+    && !/Meena/.test(rows.slice(1).join()) && rows[2].includes("Corrected by ASHA") && !rows[1].includes("Corrected"), rows.join("|"));
+  ok("report: an unclear check has no number", (await page.textContent("tbody tr:nth-child(4) .r-rate")).trim() === "–");
+  const counts = () => page.$$eval(".r-summary", (all) => all.map((list) => [...list.children].map((e) => `${e.dataset.kind} ${e.querySelector("strong").textContent}`).join()).join("|"));
+  ok("report: summary of the village", await counts() === "FAST 2,BORDERLINE 1,NOT_FAST 1,INCONCLUSIVE 1", await counts());
+  await shot(page, "17-report-phone");
+  for (const lang of ["hi", "en"]) {
+    await page.evaluate((l) => { document.documentElement.dataset.lang = l; }, lang);
+    await audit(page, `report in ${lang}`);
+  }
+  await page.evaluate(() => { document.documentElement.dataset.lang = "both"; });
+
+  const [allTitle] = await report("#report-all");
+  ok("report: all villages, each with its own heading and summary", allTitle.startsWith("gino-report-all-villages-")
+    && await page.$$eval(".r-village h2", (all) => all.map((e) => e.textContent).join("|")) === "Rampur|चंदनपुर"
+    && (await counts()).endsWith("|FAST 0,BORDERLINE 0,NOT_FAST 1,INCONCLUSIVE 0"), allTitle + await counts());
+  await page.emulateMedia({ media: "print" });
+  ok("report: on paper only the report, in colour", await page.evaluate(() => {
+    const pill = getComputedStyle(document.querySelector(".pill-fast"));
+    return pill.printColorAdjust === "exact" && pill.backgroundColor === "rgb(179, 38, 30)"
+      && [".no-print", ".header", "body > .footer", "#mode-band"].every((hidden) => !document.querySelector(hidden).getClientRects().length);
+  }));
+  fs.writeFileSync(path.join(SHOTS, "17-report.pdf"), await page.pdf({ preferCSSPageSize: true, printBackground: false }));
+  await page.emulateMedia({ media: null });
+  ok("report: no name is sent", !sent.some((request) => /Meena|Sunita/.test(request)));
+  await page.tap(".no-print .back");
+  await page.waitForSelector("#download");
+  ok("report: back to the lists, with the usual header", !(await page.$("body.report")) && await page.isVisible(".header"));
+  await page.evaluate(() => history.replaceState(null, "", "#/village-report"));
+  await page.reload();
+  await page.waitForSelector("#download");
+  ok("report: a reload goes back to the lists", !(await page.$("body.report")));
+  await page.context().close();
+}
+
 /** GINO Helper: every path, with the 60 s count on a fast-forwarded clock. */
 async function helperChat(browser) {
   const page = await newPage(browser);
@@ -887,6 +957,7 @@ async function main() {
     await otherResults(page);
     const corrected = await ashaCorrection(page);
     await ageLimits(browser);
+    await villageReport(browser);
     await helperChat(browser);
     await getHelp(browser, corrected);
     await childNames(browser);

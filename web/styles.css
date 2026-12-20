@@ -408,6 +408,53 @@ html[data-lang] body.alarm h1 .en { color: #fff; }
 body.alarm .result, body.alarm .button-danger { border-color: #fff; }
 body.alarm main :focus-visible { outline-color: #fff; }
 
+/* Village report: cards on a phone, a table on a wide screen and on paper */
+body.report { background: #fff; }
+body.report > .header, body.report > .footer { display: none; }
+body.report main { max-width: 800px; }
+body.report, body.report * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.r-head { padding-bottom: var(--s2); border-bottom: 2px solid var(--ink); }
+.r-head p { margin-top: 4px; }
+.r-village { display: flex; flex-direction: column; gap: var(--s2); }
+.r-village h2 { overflow-wrap: anywhere; }
+.r-summary { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); }
+.r-summary li { display: flex; align-items: center; gap: var(--s1); }
+.r-summary strong { font-size: var(--large); }
+.report .pill { padding: 4px 12px 4px 8px; font-size: var(--small); }
+html[data-lang="both"] .report .pill .en { font-size: 0.75rem; }
+.report .pill .icon { width: 18px; height: 18px; }
+.report table { width: 100%; border-collapse: collapse; font-size: var(--small); line-height: 1.35; }
+.report th { text-align: left; vertical-align: bottom; color: var(--muted); border-bottom: 2px solid var(--field); }
+.report th, .report td { padding: 8px 8px 8px 0; }
+.report td { vertical-align: middle; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.r-time { white-space: nowrap; }
+.r-name, .r-rate strong { font-weight: 700; font-size: var(--body); }
+.r-unit { display: none; }
+.r-result p { margin-top: 4px; font-weight: 600; }
+.r-foot { padding-top: var(--s2); border-top: 1px solid var(--field); font-size: var(--small); color: var(--muted); }
+@media screen and (max-width: 639px) {
+  .report thead { display: none; }
+  .report table, .report tbody { display: block; }
+  .report tr { display: grid; grid-template-columns: 1fr auto; gap: 4px var(--s2); padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .report td { padding: 0; border: 0; }
+  .report td:empty { display: none; }
+  .r-name, .r-result { grid-column: 1 / -1; }
+  .r-name { order: -1; }
+  .r-age { text-align: right; }
+  .r-rate { grid-column: 1 / -1; }
+  .r-unit { display: inline-block; }
+  html[data-lang="both"] .r-unit .t > * { display: inline; }
+  html[data-lang="both"] .r-unit .en::before { content: " / "; }
+}
+@page { size: A4 portrait; margin: 14mm; }
+@media print {
+  .no-print { display: none !important; }
+  body.report main { max-width: none; padding: 0; display: block; }
+  body.report main > * + * { margin-top: 20px; }
+  .report tr, .r-summary, .r-foot { break-inside: avoid; }
+  .r-village h2, .r-summary { break-after: avoid; }
+}
+
 /* Only for a real pointer: on touch screens hover colours stay stuck after a tap. */
 @media (hover: hover) {
   .button-primary:hover { background: var(--primary-dark); }

@@ -3,7 +3,7 @@ import * as api from "./api.js";
 import { Alarm } from "./alarm.js";
 import { CLIP_SECONDS, Camera, cameraAvailable, keepAwake } from "./camera.js";
 import { BreathChart } from "./chart.js";
-import { RESULT_TEXT, checksCsv, csvName, download } from "./csv.js";
+import { RESULT_TEXT, checksCsv, csvName, download, two } from "./csv.js";
 import { mountHelper } from "./helper.js";
 import * as push from "./push.js";
 import {
@@ -654,6 +654,51 @@ function villageItem(check) {
     ${check.corrected ? `<p class="check-corrected">${icon("check")}${t("corrected_by_asha")}</p>` : ""}</li>`;
 }
 
+const reportTime = (date) => `${two(date.getDate())}-${two(date.getMonth() + 1)}-${date.getFullYear()} ${two(date.getHours())}:${two(date.getMinutes())}`;
+
+function reportVillage({ village, checks }) {
+  const kinds = ["FAST", "BORDERLINE", "NOT_FAST", "INCONCLUSIVE"];
+  const row = (check) => {
+    const kind = kindOf(check);
+    return `<tr><td class="r-time">${reportTime(new Date(check.createdAt))}</td><td class="r-name">${esc(check.name)}</td>
+      <td class="r-age">${check.age_months} <span class="r-unit">${t("report_months")}</span></td>
+      <td class="r-rate">${kind === "INCONCLUSIVE" ? "–" : `<strong>${esc(check.bpm)}</strong> <span class="r-unit">${t("bpm")}</span>`}</td>
+      <td class="r-result">${pill(kind)}${check.corrected ? `<p>${t("corrected_by_asha")}</p>`
+    : check.corrected === null ? `<p>${t("report_unsure")}</p>` : ""}</td></tr>`;
+  };
+  return `<section class="r-village"><h2>${esc(village)}</h2>${checks.length ? `
+    <ul class="r-summary">${kinds.map((kind) => `<li data-kind="${kind}">${pill(kind)}<strong>${checks.filter((check) => kindOf(check) === kind).length}</strong></li>`).join("")}</ul>
+    <table><thead><tr>${["csv_time", "child_name", "age_label", "bpm", "step_result"].map((key) => `<th scope="col">${t(key)}</th>`).join("")}</tr></thead>
+      <tbody>${checks.map(row).join("")}</tbody></table>
+    ${checks.length >= VILLAGE_MAX ? `<p class="hint">${t("village_limit", { n: VILLAGE_MAX })}</p>` : ""}` : `<p>${t("village_empty")}</p>`}</section>`;
+}
+
+/** A page to print or save as PDF. Made on this phone: nothing is sent. */
+function villageReport() {
+  if (!state.report) return go("#/village", true); // the page was reloaded
+  const { groups, time } = state.report;
+  const days = groups.flatMap((group) => group.checks).map((check) => new Date(check.createdAt)).sort((a, b) => a - b);
+  const day = (date) => reportTime(date).split(" ")[0];
+  const { ashaName } = settings();
+  document.body.classList.add("report");
+  main.innerHTML = `<div class="no-print stack">${backLink("#/village")}${button("primary", "print", "report_print", 'id="print"')}
+      <p class="hint">${t("report_hint")}</p></div>
+    <header class="r-head">${heading("report_title")}${ashaName ? `<p><strong>${t("report_asha", { name: ashaName })}</strong></p>` : ""}
+      <p>${t("report_dates", { from: day(days[0]), to: day(days.at(-1)) })}</p><p>${t("report_made", { time: reportTime(time) })}</p></header>
+    ${groups.map(reportVillage).join("")}
+    <footer class="r-foot">${t("report_footer")}</footer>`;
+  const print = () => {
+    const title = document.title;
+    const subject = groups.length > 1 ? "all-villages" : groups[0].village;
+    document.title = csvName(subject).replace("checks", "report").replace(/\.csv$/, ""); // the name of the PDF
+    window.addEventListener("afterprint", () => { if (document.body.classList.contains("report")) document.title = title; }, { once: true });
+    window.print();
+  };
+  $("#print").onclick = print;
+  const soon = setTimeout(print, 400); // after the page is drawn
+  return () => { clearTimeout(soon); document.body.classList.remove("report"); };
+}
+
 /** first: the village to open on, when it is still there. */
 function villageLists(params, first) {
   showMode("asha");
@@ -670,22 +715,26 @@ function villageLists(params, first) {
       <div class="chips">${villageChips(names, "")}</div></section>
     <div id="message" aria-live="polite"></div>
     <div class="actions">${button("primary", "download", "download_village", 'id="download" disabled')}
-      ${names.length > 1 ? button("secondary", "download", "download_all", 'id="download-all"') : ""}</div>
+      ${names.length > 1 ? button("secondary", "download", "download_all", 'id="download-all"') : ""}
+      ${button("secondary", "print", "report_village", 'id="report" disabled')}
+      ${names.length > 1 ? button("secondary", "print", "report_all", 'id="report-all"') : ""}</div>
     <div class="stack" id="list"></div>
     ${notice("info", `<p>${t("names_local")}</p><p>${t("village_note")}</p>`)}`;
-  const [list, message, one, all] = ["#list", "#message", "#download", "#download-all"].map((id) => $(id));
+  const [list, message, one, all, report, reportAll] = ["#list", "#message", "#download", "#download-all", "#report", "#report-all"].map((id) => $(id));
   const limited = (checks) => (checks.length >= VILLAGE_MAX ? notice("info", t("village_limit", { n: VILLAGE_MAX })) : "");
   const unsure = (checks) => (checks.some((check) => check.corrected === null) ? notice("warn", t("village_unsure")) : "");
   const save = (name, checks) => {
     download(csvName(name), checksCsv(checks));
     message.innerHTML = notice("ok", t("downloaded"));
   };
+  /** villageChecks() of one or more villages, each with its name. */
+  const openReport = (groups) => { state.report = { groups, time: new Date() }; go("#/village-report"); };
 
   const show = async (village) => {
     chosen = village;
     document.querySelectorAll("[data-village]").forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.village === village)));
     message.innerHTML = "";
-    one.disabled = true;
+    one.disabled = report.disabled = true;
     list.innerHTML = `<p class="lead center" role="status">${t("loading")}</p>`;
     let checks;
     try {
@@ -703,8 +752,9 @@ function villageLists(params, first) {
         ${checks.some((check) => check.name) ? `<p class="hint">${t("csv_names")}</p>` : ""}${unsure(checks)}
         <ul class="checks">${checks.map(villageItem).join("")}</ul>${limited(checks)}`
       : `<div class="empty">${icon("list")}<h3>${t("village_empty")}</h3><p>${t("village_empty_sub")}</p></div>`}`;
-    one.disabled = !checks.length;
+    one.disabled = report.disabled = !checks.length;
     one.onclick = () => save(village, checks);
+    report.onclick = () => openReport([{ village, checks }]);
   };
   $(".chips", main).onclick = async (event) => {
     const { village, remove } = event.target.closest("button")?.dataset ?? {};
@@ -716,8 +766,8 @@ function villageLists(params, first) {
     }
   };
 
-  if (all) all.onclick = async () => {
-    all.disabled = true;
+  const getAll = async (use) => {
+    all.disabled = reportAll.disabled = true;
     message.innerHTML = notice("info", t("village_getting_all"));
     try {
       const lists = [];
@@ -727,15 +777,21 @@ function villageLists(params, first) {
       }
       const checks = lists.flat();
       if (checks.length) {
-        save("all-villages", checks);
-        message.innerHTML += unsure(checks) + (lists.map(limited).find(Boolean) ?? "");
+        use(checks, lists);
       } else message.innerHTML = notice("info", t("village_empty_all"));
     } catch { // a file with a village missing would look complete
       if (!alive) return;
       message.innerHTML = notice("warn", t("village_all_failed"));
     }
-    all.disabled = false;
+    all.disabled = reportAll.disabled = false;
   };
+  if (all) {
+    all.onclick = () => getAll((checks, lists) => {
+      save("all-villages", checks);
+      message.innerHTML += unsure(checks) + (lists.map(limited).find(Boolean) ?? "");
+    });
+    reportAll.onclick = () => getAll((checks, lists) => openReport(names.map((village, i) => ({ village, checks: lists[i] }))));
+  }
   show(names.includes(first) ? first : names[0]);
   return () => { alive = false; };
 }
@@ -847,7 +903,7 @@ function family(params) {
 // ---------- Shell ----------
 const SCREENS = {
   "/": [home, "home_title"], "/settings": [settingsScreen, "settings"], "/record": [record, "step_record"],
-  "/camera": [cameraScreen, "camera_title"], "/count": [count, "counting"], "/result": [result, "step_result"],
+  "/camera": [cameraScreen, "camera_title"], "/count": [count, "counting"], "/result": [result, "step_result"], "/village-report": [villageReport, "report_title"],
   "/breaths": [breaths, "breaths_title"], "/family": [family, "family_title"], "/village": [villageLists, "village_title"],
   "/helper": [helper, "helper_title"], "/get-help": [getHelp, "get_help"],
 };

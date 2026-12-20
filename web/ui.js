@@ -68,6 +68,7 @@ const ICONS = {
   mute: '<path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1"/>',
+  print: '<path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/>',
   download: '<path d="M12 4v12M7 11l5 5 5-5M4 16v4h16v-4"/>',
   redo: '<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',
   undo: '<path d="M4 11a8 8 0 1 1 2 6M4 4v7h7"/>',

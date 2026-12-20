@@ -5,7 +5,7 @@ export const RESULT_TEXT = {
   FAST: "fast", NOT_FAST: "not_fast", BORDERLINE: "borderline_short", INCONCLUSIVE: "inconclusive_short",
 };
 
-const two = (number) => String(number).padStart(2, "0");
+export const two = (number) => String(number).padStart(2, "0");
 const dateText = (date) => `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 
 /** Quoted, and never read by Excel as a formula, whatever the name of a child or village. */
