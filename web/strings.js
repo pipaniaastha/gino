@@ -140,6 +140,8 @@ export const STRINGS = {
   zone_child: ["यह बच्चा", "This child"],
   caption_fast: ["इस उम्र की सीमा से ऊपर। कृपया बच्चे को आज ही स्वास्थ्य कार्यकर्ता को दिखाएँ।",
     "Above the limit for this age. Please show the child to a health worker today."],
+  caption_fast_asha: ["इस उम्र की सीमा से ऊपर। SAANS प्रोटोकॉल अपनाएँ और बच्चे को रेफ़र करें।",
+    "Above the limit for this age. Follow the SAANS protocol and refer the child."],
   caption_borderline: ["सीमा के पास। कृपया फिर से गिनें।", "Close to the limit. Please count again."],
   caption_not_fast: ["इस उम्र की तेज़ साँस की सीमा से नीचे।", "Below the fast-breathing limit for this age."],
   age_chart_label: ["चार्ट। बिंदु यह बच्चा है: उम्र {age} महीने, {n} साँसें प्रति मिनट। हिस्सा: {zone}। इस उम्र में {cutoff} या ज़्यादा तेज़ है।",

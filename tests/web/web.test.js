@@ -381,7 +381,13 @@ async function ageLimits(browser) {
   await start(1, 112, "FAST", "asha");
   ok("chart: a count off the scale stays in the picture", await page.evaluate(() => Number(document.querySelector(".age-chart circle").getAttribute("cy")) >= 8)
     && (await page.textContent(".dot-value")) === "112");
+  const caption = await page.textContent(".age-chart .caption");
+  ok("chart: an ASHA visit says to follow SAANS and refer", caption === "इस उम्र की सीमा से ऊपर। SAANS प्रोटोकॉल अपनाएँ और बच्चे को रेफ़र करें।Above the limit for this age. Follow the SAANS protocol and refer the child.", caption);
   await shot(page, "14-age-off-scale");
+  for (const [bpm, kind] of [[60, "BORDERLINE"], [50, "NOT_FAST"]]) {
+    await start(1, bpm, kind, "asha");
+    ok(`chart: the ${kind} caption is the same in an ASHA visit`, (await page.textContent(".age-chart .caption")).includes(CAPTIONS[kind][0]));
+  }
   await start(6, null, "INCONCLUSIVE");
   ok("an unclear result has no age limit and no chart", !(await page.$(".age-limit")) && !(await page.$(".age-chart")));
   await page.context().close();

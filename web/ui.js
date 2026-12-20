@@ -164,7 +164,7 @@ export function ageChart(check) {
   const label = STRINGS.age_chart_label.map((text, lang) =>
     fill(text, { age, n: bpm, zone: STRINGS[`zone_${zone}`][lang], cutoff: cutoffFor(age) }));
   return `<figure class="card age-chart"><h2>${t("age_chart")}</h2>
-    <p class="caption">${t(`caption_${zone}`)}</p>
+    <p class="caption">${t(kind === "FAST" && check.mode === "asha" ? "caption_fast_asha" : `caption_${zone}`)}</p>
     <div><p class="unseen" id="age-chart-label">${t(label)}</p><p class="hint">${t("bpm")}</p>
     <svg viewBox="0 0 320 230" role="img" aria-labelledby="age-chart-label">
       ${zones}<path class="limit" d="${limit}"/>
