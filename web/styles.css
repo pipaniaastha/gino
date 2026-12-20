@@ -349,6 +349,21 @@ html[data-lang="both"] .bubble:not(.bubble-you) .en { color: var(--muted); }
 }
 .chip:focus-visible { border-radius: 24px; }
 .chip[aria-pressed="true"] { background: var(--primary); color: #fff; }
+.chip-group { display: inline-flex; max-width: 100%; overflow: hidden; border: 2px solid var(--primary); border-radius: 26px; }
+.chip-group .chip { border: 0; border-radius: 0; padding-right: 8px; }
+.chip-remove {
+  display: grid; place-items: center; flex: none; width: 48px; min-height: 48px; padding: 0; border: 0;
+  background: var(--card); color: var(--muted); cursor: pointer;
+}
+.chip-remove .icon { width: 18px; height: 18px; }
+.chip[aria-pressed="true"] + .chip-remove { background: var(--primary); color: #fff; }
+.chip-group :focus-visible { outline-offset: -5px; }
+.chip-group [aria-pressed="true"]:focus-visible, .chip[aria-pressed="true"] + .chip-remove:focus-visible { outline-color: #fff; }
+dialog {
+  width: calc(100% - 32px); max-width: 448px; padding: var(--s3); color: var(--ink); background: var(--card);
+  border: 0; border-radius: var(--radius);
+}
+dialog::backdrop { background: rgb(16 22 28 / .6); }
 .chip-new { border-style: dashed; font-size: var(--small); }
 h3 { margin: 0; font-size: var(--large); line-height: 1.4; }
 .checks { display: flex; flex-direction: column; gap: var(--s1); }

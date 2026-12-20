@@ -21,6 +21,7 @@ const VILLAGE_MAX = 100; // the server sends at most this many checks
 const VILLAGE_LOOKUPS = 6; // at the same time
 const MAX_NAMES = 2000;
 const MAX_VILLAGES = 30;
+const MAX_CHIPS = 8; // suggestions in the visit form
 
 const main = $("#main");
 const state = { mode: "ghar", age: "", childName: "", village: "", clip: null, record: null };
@@ -38,23 +39,47 @@ const childNames = {
   },
 };
 const tidy = (text) => text.trim().replace(/\s+/g, " ");
+/** One spelling for each village, because the server keeps "rampur" and "Rampur" apart. Hindi stays as typed. */
+const villageName = (text) => tidy(text).replace(/\p{Script=Latin}[\p{Script=Latin}\p{M}'’]*/gu,
+  (word) => word[0].toUpperCase() + word.slice(1).toLowerCase());
 /** Villages used on this phone, the last one first, and then the default from Settings. */
 const villages = {
-  all() {
-    const seen = new Set();
-    return [...store.get("villages", []), settings().village].filter((name) => {
-      const key = name.toLowerCase();
-      return name && !seen.has(key) && seen.add(key);
-    });
-  },
-  /** The server keeps "rampur" and "Rampur" apart, so use the spelling that this phone knows. */
-  known: (name) => villages.all().find((known) => known.toLowerCase() === name.toLowerCase()) ?? name,
+  saved: () => [...store.get("villages", []), settings().village].filter(Boolean),
+  all: () => [...new Set(villages.saved().map(villageName))],
+  /** Checks from before the tidy spelling are still on the server under the old one. */
+  spellings: (name) => [...new Set([name, ...villages.saved().filter((saved) => villageName(saved) === name)])],
   used(name) {
     store.set("villages", [name, ...store.get("villages", []).filter((other) => other !== name)].slice(0, MAX_VILLAGES));
   },
+  /** Only the suggestion on this phone. The checks stay on the server. */
+  remove(name) {
+    store.set("villages", store.get("villages", []).filter((saved) => villageName(saved) !== name));
+    const now = settings();
+    if (villageName(now.village) === name) store.set("settings", { ...now, village: "" });
+  },
 };
-const villageChips = (names, chosen) => names.map((name) =>
-  `<button type="button" class="chip" data-village="${esc(name)}" aria-pressed="${name === chosen}">${esc(name)}</button>`).join("");
+const villageChips = (names, chosen) => names.map((name) => `<span class="chip-group">
+  <button type="button" class="chip" data-village="${esc(name)}" aria-pressed="${name === chosen}">${esc(name)}</button>
+  <button type="button" class="chip-remove" data-remove="${esc(name)}" aria-label="${esc(`${name}: ${plain("village_remove")}`)}">${icon("close")}</button></span>`).join("");
+/** Ask before a village is taken off this phone. Resolves to true when it was removed. */
+function askRemove(name) {
+  const box = document.createElement("dialog");
+  box.setAttribute("aria-labelledby", "remove-title");
+  box.innerHTML = `<form method="dialog" class="stack"><h2 id="remove-title">${t("village_remove_ask")}</h2>
+    <p>${t("village_remove_text", { name })}</p>
+    <button value="remove" class="button button-primary" id="remove-yes">${icon("close")}${t("remove")}</button>
+    <button value="" class="button button-secondary" id="remove-no" autofocus>${icon("back")}${t("cancel")}</button></form>`;
+  main.append(box); // gone with the screen, if the user leaves
+  box.showModal();
+  return new Promise((resolve) => {
+    box.onclose = () => {
+      const yes = box.returnValue === "remove";
+      if (yes) villages.remove(name);
+      box.remove();
+      resolve(yes);
+    };
+  });
+}
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const errorText = (error, fallback) => t(error?.text ?? fallback);
 
@@ -136,6 +161,11 @@ function settingsScreen() {
     for (const id of ["parentName", "email", "ashaName", "village", "ashaPhone"]) {
       next[id] = tidy($(`#${id}`).value);
     }
+    next.village = villageName(next.village);
+    // The old spelling is needed to find older checks of the same village.
+    if (now.village !== next.village && villageName(now.village) === next.village) {
+      store.set("villages", [...store.get("villages", []), now.village]);
+    }
     const digits = next.ashaPhone.replace(/\D/g, "").length;
     const problems = {
       email: next.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(next.email) ? "bad_email" : "",
@@ -176,12 +206,11 @@ function record(params) {
     state.childName = childNames.get(again);
     const before = again && state.record?.checkId === again ? state.record : null;
     if (state.mode === "asha") state.age = before ? before.age_months : "";
-    state.village = before?.village || (villages.all()[0] ?? "");
+    state.village = before?.village ? villageName(before.village) : villages.all()[0] ?? "";
   }
   showMode(state.mode);
   const live = cameraAvailable();
   const asha = state.mode === "asha";
-  const used = villages.all().slice(0, 8);
   main.innerHTML = `${backLink("#/")}${steps(1)}${heading("age_title")}<div id="message"></div>
     <div class="card"><div><label for="age">${t("age_label")}</label>
       <p class="hint" id="age-hint">${t("age_hint")}</p><p class="error" id="age-error"></p></div>
@@ -197,8 +226,7 @@ function record(params) {
         <p class="hint" id="visit-village-hint">${t("visit_village_hint")}</p><p class="error" id="visit-village-error"></p>
         <input id="visit-village" maxlength="100" autocomplete="off" value="${esc(state.village)}"
           aria-describedby="visit-village-hint visit-village-error"></div>
-        ${used.length ? `<div class="chips" role="group" aria-label="${esc(plain("villages_used"))}">${villageChips(used, state.village)}
-          <button type="button" class="chip chip-new" id="new-village">${icon("plus")}${t("new_village")}</button></div>` : ""}</div>` : ""}
+        <div class="chips" id="suggestions" role="group" aria-label="${esc(plain("villages_used"))}"></div></div>` : ""}
     <section class="card"><h2>${t("before")}</h2><ul class="tips">
       <li>${icon("stand")}${t("tip_stand")}</li><li>${icon("chest")}${t("tip_chest")}</li>
       <li>${icon("light")}${t("tip_light")}</li></ul></section>
@@ -215,7 +243,7 @@ function record(params) {
   const villageInput = $("#visit-village");
   const checkForm = () => {
     const age = readAge();
-    const village = asha ? villages.known(tidy(villageInput.value)) : "";
+    const village = asha ? villageName(villageInput.value) : "";
     const wrong = [];
     const mark = (field, bad, key) => {
       field.setAttribute("aria-invalid", String(bad));
@@ -224,7 +252,7 @@ function record(params) {
     };
     mark(input, age === null, "bad_age");
     // The server refuses a family code as a village, because villages are shown and codes never.
-    if (asha) mark(villageInput, !village || /^Home-[A-Z0-9]{10}$/.test(village), "bad_village");
+    if (asha) mark(villageInput, !village || /^Home-[A-Z0-9]{10}$/i.test(village), "bad_village");
     if (wrong.length) showProblem(message, wrong.join(""));
     else { message.innerHTML = ""; Object.assign(state, { age, village }); }
     return !wrong.length;
@@ -237,15 +265,30 @@ function record(params) {
   input.oninput = () => { state.age = input.value; };
   if (asha) {
     $("#child-name").oninput = (event) => { state.childName = event.target.value; };
-    const chips = document.querySelectorAll("[data-village]");
-    const setVillage = (name) => {
-      state.village = name;
-      chips.forEach((chip) => chip.setAttribute("aria-pressed", String(chip.dataset.village === villages.known(tidy(name)))));
+    const suggestions = $("#suggestions");
+    /** The last villages, or while typing only those that match, whatever the capitals. */
+    const suggest = (typed = "") => {
+      const names = villages.all();
+      const matching = typed ? names.filter((name) => name.toLowerCase().includes(typed.toLowerCase())) : [];
+      suggestions.hidden = !names.length;
+      suggestions.innerHTML = villageChips((matching.length ? matching : names).slice(0, MAX_CHIPS), villageName(villageInput.value))
+        + `<button type="button" class="chip chip-new" id="new-village">${icon("plus")}${t("new_village")}</button>`;
     };
-    const pick = (name) => { villageInput.value = name; setVillage(name); };
-    villageInput.oninput = () => setVillage(villageInput.value);
-    chips.forEach((chip) => { chip.onclick = () => pick(chip.dataset.village); });
-    if ($("#new-village")) $("#new-village").onclick = () => { pick(""); villageInput.focus(); };
+    const pick = (name) => { villageInput.value = state.village = name; suggest(); };
+    villageInput.oninput = () => { state.village = villageInput.value; suggest(tidy(villageInput.value)); };
+    villageInput.onchange = () => { villageInput.value = state.village = villageName(villageInput.value); };
+    suggestions.onclick = async (event) => {
+      const chip = event.target.closest("button");
+      if (!chip) return;
+      const { village, remove } = chip.dataset;
+      if (remove) {
+        if (!(await askRemove(remove))) return;
+        pick(villageName(villageInput.value) === remove ? "" : villageInput.value);
+        villageInput.focus();
+      } else if (village) pick(village);
+      else { pick(""); villageInput.focus(); }
+    };
+    suggest();
   }
   $("#less").onclick = () => nudge(-1);
   $("#more").onclick = () => nudge(1);
@@ -588,7 +631,8 @@ const breaths = (params) => withRecord(params, (check) => {
 // ---------- Village lists (ASHA) ----------
 /** The newest checks of one village, with the names that this phone knows. */
 async function villageChecks(village) {
-  const { cases } = await api.getVillageCases(village);
+  const lists = await Promise.all(villages.spellings(village).map((name) => api.getVillageCases(name)));
+  const cases = lists.flatMap((list) => list.cases).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const checks = cases.map((check) => ({ ...check, village, name: childNames.get(check.checkId) })); // "": made on another phone
   // The server leaves "corrected" out when it could not look it up: then ask for that check.
   const waiting = checks.filter((check) => typeof check.corrected !== "boolean");
@@ -610,7 +654,8 @@ function villageItem(check) {
     ${check.corrected ? `<p class="check-corrected">${icon("check")}${t("corrected_by_asha")}</p>` : ""}</li>`;
 }
 
-function villageLists() {
+/** first: the village to open on, when it is still there. */
+function villageLists(params, first) {
   showMode("asha");
   const names = villages.all();
   const top = `${backLink("#/record?mode=asha")}${heading("village_title")}`;
@@ -661,7 +706,15 @@ function villageLists() {
     one.disabled = !checks.length;
     one.onclick = () => save(village, checks);
   };
-  document.querySelectorAll("[data-village]").forEach((chip) => { chip.onclick = () => show(chip.dataset.village); });
+  $(".chips", main).onclick = async (event) => {
+    const { village, remove } = event.target.closest("button")?.dataset ?? {};
+    if (village) show(village);
+    if (remove && await askRemove(remove)) {
+      cleanup?.();
+      cleanup = villageLists(null, chosen);
+      $("h1", main).focus();
+    }
+  };
 
   if (all) all.onclick = async () => {
     all.disabled = true;
@@ -683,7 +736,7 @@ function villageLists() {
     }
     all.disabled = false;
   };
-  show(names[0]);
+  show(names.includes(first) ? first : names[0]);
   return () => { alive = false; };
 }
 

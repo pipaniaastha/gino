@@ -1,6 +1,6 @@
 # Hindi review list
 
-Every Hindi text a user can see, 273 in all, with its English. Copied from the code on 19 December 2026; no. 165 was then changed to Astha's wording, and the texts from no. 186 on were added on 20 December. Rows marked "(removed)" are no longer in the app. `{n}` and `{name}` are filled in by the app.
+Every Hindi text a user can see, 278 in all, with its English. Copied from the code on 19 December 2026; no. 165 was then changed to Astha's wording, and the texts from no. 186 on were added on 20 December. Rows marked "(removed)" are no longer in the app. `{n}` and `{name}` are filled in by the app.
 
 To change one, give its number and the new Hindi.
 
@@ -405,3 +405,8 @@ From `web/strings.js`.
 | 275 | किसी गाँव की कोई जाँच नहीं मिली | No checks found for any village | `village_empty_all` |
 | 276 | इस गाँव की सूची डाउनलोड करें (CSV) | Download this village (CSV) | `download_village` |
 | 277 | सभी गाँवों की सूची डाउनलोड करें (CSV) | Download all villages (CSV) | `download_all` |
+| 278 | इस फ़ोन से हटाएँ | Remove from this phone | `village_remove` |
+| 279 | इस फ़ोन से हटाएँ? | Remove from this phone? | `village_remove_ask` |
+| 280 | “{name}” सिर्फ़ इस फ़ोन के सुझावों से हटेगा। इस गाँव की कोई जाँच नहीं मिटेगी। | “{name}” is only removed from the suggestions on this phone. No checks are deleted. | `village_remove_text` |
+| 281 | हटाएँ | Remove | `remove` |
+| 282 | रहने दें | Cancel | `cancel` |

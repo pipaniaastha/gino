@@ -151,6 +151,11 @@ async function homeAndSettings(browser, page) {
   await shot(page, "02-settings");
   await page.reload();
   await page.waitForSelector("#village");
+  await page.fill("#village", " rampur ");
+  await page.tap("form .button");
+  ok("settings: the village is tidied", await page.evaluate(() => JSON.parse(localStorage.getItem("gino.settings")).village) === "Rampur");
+  await page.reload();
+  await page.waitForSelector("#village");
   ok("settings are remembered", await page.inputValue("#village") === "Rampur");
 
   const other = await newPage(browser);
@@ -566,7 +571,7 @@ async function villageList(browser, page, id) {
 
   // Cases that the local server cannot make: an attack in a village name, a failed look-up, a full list.
   const other = await newPage(browser);
-  const village = "=राम/पुर <b>";
+  const village = "=राम/पुर <B>";
   await other.addInitScript((name) => localStorage.setItem("gino.settings", JSON.stringify({ village: name })), village);
   const check = (n, kind) => ({ checkId: `id-${n}`, createdAt: "2026-12-19T10:00:00+00:00", age_months: 6, bpm: 48, classification: kind });
   let many = [];
@@ -583,7 +588,7 @@ async function villageList(browser, page, id) {
   await shot(other, "12-village-full");
   const [second] = await Promise.all([other.waitForEvent("download"), other.tap("#download")]);
   const text = fs.readFileSync(await second.path(), "utf8");
-  ok("CSV: Hindi village, safe name, no formula", second.suggestedFilename().startsWith("gino-checks-=राम-पुर-b-") && text.includes(`"'${village}"`)
+  ok("CSV: Hindi village, safe name, no formula", second.suggestedFilename().startsWith("gino-checks-=राम-पुर-B-") && text.includes(`"'${village}"`)
     && text.includes("Unknown"), second.suggestedFilename());
   await other.unroute("**/cases?village=*");
   await other.route("**/cases?village=*", (route) => route.abort());
@@ -627,7 +632,9 @@ async function visitVillage(browser) {
   await page.fill("#visit-village", "");
   await page.setInputFiles("#file", clip("dark.mp4"));
   ok("visit: nothing is sent without a village", !sent.length && await page.isVisible(".problem"));
-  await page.fill("#visit-village", "  Bela   Gaon ");
+  await page.fill("#visit-village", "  beLA   GAON ");
+  await page.locator("#child-name").focus();
+  ok("visit: English is tidied when the field is left", await value() === "Bela Gaon", await value());
   await send();
   await visit("Ravi");
   ok("visit: the last village is filled in", await value() === "Bela Gaon" && await chips() === "Bela Gaon*", `${await value()} ${await chips()}`);
@@ -642,6 +649,12 @@ async function visitVillage(browser) {
   await page.tap("[data-village='Bela Gaon']");
   ok("visit: one tap to pick a village used before", await value() === "Bela Gaon" && await chips() === "चंदनपुर|Bela Gaon*", await chips());
   await shot(page, "16-visit-village");
+  await page.locator("#visit-village").fill("bela");
+  ok("visit: typing suggests the known village, whatever the capitals", await chips() === "Bela Gaon", await chips());
+  await page.fill("#visit-village", "bela gaon ");
+  ok("visit: the known village is recognised", await chips() === "Bela Gaon*", await chips());
+  await page.fill("#visit-village", "xyz");
+  ok("visit: all villages are back when none matches", await chips() === "चंदनपुर|Bela Gaon", await chips());
   await page.fill("#visit-village", "bela gaon");
   await send();
   ok("visit: the village is sent with each check, always in the same spelling", sent.join("|") === "Bela Gaon|चंदनपुर|Bela Gaon", sent.join("|"));
@@ -668,6 +681,55 @@ async function visitVillage(browser) {
   await page.tap("#download-all");
   await page.waitForSelector("#message .notice-warn");
   ok("CSV: no file when a village is missing from it", files === 0 && (await page.textContent("#message")).includes("no file was made") && await page.isEnabled("#download-all"));
+  await page.unroute("**/cases?village=Bela*");
+
+  // Taking a village off this phone.
+  const asked = [];
+  page.on("request", (request) => asked.push(request.method() + new URL(request.url()).pathname));
+  await page.tap("[data-remove='Bela Gaon']");
+  await page.waitForSelector("dialog[open]");
+  const text = await page.textContent("dialog");
+  ok("remove: the question says what happens", text.includes("Remove from this phone?") && text.includes("“Bela Gaon” is only removed from the suggestions on this phone. No checks are deleted."), text);
+  await page.waitForTimeout(150);
+  await page.screenshot({ path: path.join(SHOTS, "16-remove-village.png") });
+  await audit(page, "16-remove-village");
+  await page.tap("#remove-no");
+  await page.waitForSelector("dialog", { state: "detached" });
+  ok("remove: cancel keeps it", await chips() === "Bela Gaon|चंदनपुर*" && !(await page.$("dialog")), await chips());
+  await page.tap("[data-remove='Bela Gaon']");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector("dialog", { state: "detached" });
+  ok("remove: Escape keeps it", (await chips()).includes("Bela Gaon"));
+  asked.length = 0;
+  await page.tap("[data-remove='Bela Gaon']");
+  await page.tap("#remove-yes");
+  await page.waitForSelector("dialog", { state: "detached" });
+  await page.waitForSelector("#download:not([disabled])");
+  ok("remove: gone from the lists, the open list stays", await chips() === "चंदनपुर*" && await names() === "Ravi", await chips());
+  ok("remove: the server is not asked to change anything", asked.every((request) => request.startsWith("GET")), asked.join());
+  ok("remove: the checks are still on the server", (await getJson(page, "/cases?village=Bela%20Gaon")).cases.length === 2);
+  await visit();
+  await page.tap("[data-remove='चंदनपुर']");
+  await page.tap("#remove-yes");
+  await page.waitForSelector("dialog", { state: "detached" });
+  ok("remove: in the visit form the field is cleared too", await value() === "" && await chips() === "" && !(await page.isVisible("#suggestions")));
+
+  // A phone from before the tidy spelling: one chip, and the checks under both spellings.
+  const old = await newPage(browser);
+  await open(old, "#/", "h1");
+  await old.evaluate(() => { localStorage.setItem("gino.settings", '{"village":"rampur"}'); localStorage.setItem("gino.villages", '["RAMPUR","Rampur"]'); });
+  const lists = { rampur: [["a", "10"]], RAMPUR: [["b", "12"]], Rampur: [["c", "11"]] };
+  await old.route("**/cases?village=*", (route) => {
+    const village = new URL(route.request().url()).searchParams.get("village");
+    route.fulfill({ json: { village, cases: lists[village].map(([checkId, hour]) => ({ checkId, createdAt: `2026-12-20T${hour}:00:00+00:00`, age_months: Number(hour), bpm: 30, classification: "NOT_FAST", corrected: false })) } });
+  });
+  await open(old, "#/village", "#download:not([disabled])");
+  const ages = await old.$$eval(".check-top > :last-child .en", (all) => all.map((e) => e.textContent).join("|"));
+  ok("old spellings: one village with all its checks, newest first", (await old.$$("[data-village]")).length === 1 && ages === "12 months|11 months|10 months", ages);
+  await old.tap("[data-remove='Rampur']");
+  await old.tap("#remove-yes");
+  ok("remove: every spelling and the default in Settings", await old.isVisible(".empty") && await old.evaluate(() => JSON.parse(localStorage.getItem("gino.settings")).village) === "");
+  await old.context().close();
   await page.context().close();
 }
 

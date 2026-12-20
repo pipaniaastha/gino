@@ -66,6 +66,7 @@ const ICONS = {
   chat: '<path d="M4 5h16v11H11l-5 4v-4H4zM8 10.5h.1M12 10.5h.1M16 10.5h.1"/>',
   voice: '<path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
   mute: '<path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/>',
+  close: '<path d="M6 6l12 12M18 6L6 18"/>',
   list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.1M4 12h.1M4 18h.1"/>',
   download: '<path d="M12 4v12M7 11l5 5 5-5M4 16v4h16v-4"/>',
   redo: '<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',
