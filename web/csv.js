@@ -1,4 +1,4 @@
-// The village list as a file for Excel. No names and no family codes: only the columns below.
+// The village list as a file for Excel. The names come from this phone; there are never family codes.
 import { kindOf, plain } from "./ui.js";
 
 export const RESULT_TEXT = {
@@ -8,22 +8,22 @@ export const RESULT_TEXT = {
 const two = (number) => String(number).padStart(2, "0");
 const dateText = (date) => `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
 
-/** Quoted, and never read by Excel as a formula: anyone can send a village name. */
+/** Quoted, and never read by Excel as a formula, whatever the name of a child or village. */
 function cell(value) {
   const text = String(value ?? "");
   return `"${(/^[\s]*[=+\-@]/.test(text) ? `'${text}` : text).replaceAll('"', '""')}"`;
 }
 
-/** corrected of a check: true, false, or null when it could not be looked up. */
+/** name of a check: "" when it was made on another phone. corrected: true, false, or null when it could not be looked up. */
 export function villageCsv(village, checks) {
   const rows = checks.map((check) => {
     const kind = kindOf(check);
     const time = new Date(check.createdAt);
-    return [`${dateText(time)} ${two(time.getHours())}:${two(time.getMinutes())}`, village, check.age_months,
+    return [`${dateText(time)} ${two(time.getHours())}:${two(time.getMinutes())}`, village, check.name, check.age_months,
       plain(RESULT_TEXT[kind]), kind === "INCONCLUSIVE" ? "" : check.bpm,
       plain(check.corrected === null ? "unknown" : check.corrected ? "yes" : "no")];
   });
-  const titles = ["csv_time", "village", "age_label", "step_result", "bpm", "corrected_by_asha"].map((key) => plain(key));
+  const titles = ["csv_time", "village", "child_name", "age_label", "step_result", "bpm", "corrected_by_asha"].map((key) => plain(key));
   // The byte order mark tells Excel that this is UTF-8; without it Hindi is unreadable.
   return "\uFEFF" + [titles, ...rows].map((row) => row.map(cell).join(",") + "\r\n").join("");
 }

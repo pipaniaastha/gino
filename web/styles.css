@@ -132,6 +132,7 @@ html[data-lang="both"] .choice strong .en { font-size: var(--body); }
 
 /* Messages */
 .notice, .problem { display: flex; gap: 12px; padding: var(--s2); border-radius: var(--radius); }
+.notice p + p { margin-top: var(--s1); }
 .notice + .notice { margin-top: var(--s1); }
 .notice-info { background: var(--primary-soft); color: var(--primary-dark); }
 .notice-ok { background: var(--green-soft); color: var(--green); }
@@ -332,6 +333,7 @@ html[data-lang="both"] .bubble:not(.bubble-you) .en { color: var(--muted); }
 /* Village checks */
 .checks { display: flex; flex-direction: column; gap: var(--s1); }
 .checks .card { gap: var(--s1); }
+.check-name { overflow-wrap: anywhere; }
 .check-top { display: flex; justify-content: space-between; gap: var(--s2); color: var(--muted); font-size: var(--small); }
 .check-top > :last-child { flex: none; text-align: right; }
 .check-rate { flex: none; max-width: 45%; text-align: right; font-size: var(--small); line-height: 1.35; }

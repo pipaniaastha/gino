@@ -73,7 +73,7 @@ export function mountHelper(slot, check, level = "h2") {
     speak(spoken);
   }
 
-  const retake = ["primary", "camera", "retake", `#/record?mode=${check.mode}`];
+  const retake = ["primary", "camera", "retake", `#/record?mode=${check.mode}&again=${check.checkId}`];
   const toDanger = ["secondary", "alert", "h_opt_danger", () => danger()];
   const toCrying = ["secondary", "chest", "h_opt_crying", () => crying()];
   const toTips = ["secondary", "light", "h_opt_tips", () => tips()];

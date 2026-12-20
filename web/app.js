@@ -19,10 +19,23 @@ const FAMILY_POLL_MS = 5000;
 const FAMILY_ALERT_MS = 24 * 3600 * 1000;
 const VILLAGE_MAX = 100; // the server sends at most this many checks
 const VILLAGE_LOOKUPS = 6; // at the same time
+const MAX_NAMES = 2000;
 
 const main = $("#main");
-const state = { mode: "ghar", age: "", clip: null, record: null };
+const state = { mode: "ghar", age: "", childName: "", clip: null, record: null };
 const settings = () => ({ parentName: "", email: "", ashaName: "", village: "", ashaPhone: "", ...store.get("settings", {}) });
+/** Names of children, written by an ASHA worker. They are kept on this phone and never sent. */
+const childNames = {
+  get(checkId) {
+    const names = store.get("names", {});
+    return Object.hasOwn(names, checkId) ? names[checkId] : "";
+  },
+  set(checkId, name) {
+    if (!name) return;
+    const names = Object.entries({ ...store.get("names", {}), [checkId]: name });
+    store.set("names", Object.fromEntries(names.slice(-MAX_NAMES)));
+  },
+};
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const errorText = (error, fallback) => t(error?.text ?? fallback);
 
@@ -130,7 +143,11 @@ function settingsScreen() {
 
 // ---------- Record: age, then camera ----------
 function record(params) {
-  if (params.get("mode")) state.mode = params.get("mode") === "asha" ? "asha" : "ghar";
+  if (params.get("mode")) { // a new visit, not the way back from the camera
+    state.mode = params.get("mode") === "asha" ? "asha" : "ghar";
+    // Only a retake keeps the name: the next child must not get it.
+    state.childName = childNames.get(params.get("again"));
+  }
   const live = cameraAvailable();
   main.innerHTML = `${backLink("#/")}${steps(1)}${heading("age_title")}<div id="message"></div>
     <div class="card"><div><label for="age">${t("age_label")}</label>
@@ -140,6 +157,9 @@ function record(params) {
           aria-describedby="age-hint age-error">
         <button type="button" class="square" id="more" aria-label="${esc(plain("older"))}">${icon("plus")}</button>
         <span class="stepper-unit">${t("months")}</span></div></div>
+    ${state.mode === "asha" ? `<div class="card"><div><label for="child-name">${t("child_name")}</label>
+      <p class="hint" id="child-name-hint">${t("child_name_hint")}</p>
+      <input id="child-name" maxlength="60" autocomplete="off" value="${esc(state.childName)}" aria-describedby="child-name-hint"></div></div>` : ""}
     <section class="card"><h2>${t("before")}</h2><ul class="tips">
       <li>${icon("stand")}${t("tip_stand")}</li><li>${icon("chest")}${t("tip_chest")}</li>
       <li>${icon("light")}${t("tip_light")}</li></ul></section>
@@ -168,6 +188,7 @@ function record(params) {
     state.age = input.value;
   };
   input.oninput = () => { state.age = input.value; };
+  if ($("#child-name")) $("#child-name").oninput = (event) => { state.childName = event.target.value; };
   $("#less").onclick = () => nudge(-1);
   $("#more").onclick = () => nudge(1);
   $("#upload").onclick = () => checkAge() && $("#file").click();
@@ -184,7 +205,8 @@ function record(params) {
 }
 
 function sendClip(blob) {
-  state.clip = { blob, age: Number(state.age), mode: state.mode };
+  state.clip = { blob, age: Number(state.age), mode: state.mode,
+    childName: state.mode === "asha" ? state.childName.trim().replace(/\s+/g, " ") : "" };
   go("#/count");
 }
 
@@ -300,6 +322,7 @@ function count(params) {
       await upload.done;
       if (!alive) return;
       id = target.checkId;
+      childNames.set(id, state.clip.childName);
       state.clip = null;
       history.replaceState(null, "", `#/count?id=${id}`); // a reload now waits instead of sending again
       poll();
@@ -376,7 +399,7 @@ const hasWave = (check) => check.waveform?.values?.length > 0;
 
 const result = (params) => withRecord(params, (check) => {
   const kind = kindOf(check);
-  const again = `#/record?mode=${check.mode}`;
+  const again = `#/record?mode=${check.mode}&again=${check.checkId}`;
   const breathsLink = (look) =>
     (hasWave(check) ? link(look, "wave", "show_breaths", `#/breaths?id=${check.checkId}`) : "");
   const checkAgain = link("secondary", "redo", "check_again", again);
@@ -507,13 +530,13 @@ function villageChecks() {
     return undefined;
   }
   let alive = true;
-  main.innerHTML = `${top}<p class="lead">${esc(village)}</p>${notice("info", t("village_note"))}
+  main.innerHTML = `${top}<p class="lead">${esc(village)}</p>${notice("info", `<p>${t("names_local")}</p><p>${t("village_note")}</p>`)}
     <div id="message"></div><div class="stack" id="list"><p class="lead center" role="status">${t("loading")}</p></div>`;
   const list = $("#list");
 
   const item = (check) => {
     const kind = kindOf(check);
-    return `<li class="card"><p class="check-top"><span>${esc(formatTime(check.createdAt))}</span>
+    return `<li class="card">${check.name ? `<h2 class="check-name">${esc(check.name)}</h2>` : ""}<p class="check-top"><span>${esc(formatTime(check.createdAt))}</span>
         <span>${t("d_age_value", { n: check.age_months })}</span></p>
       <div class="pill-row">${pill(kind)}${kind === "INCONCLUSIVE" ? "" : `<p class="check-rate"><strong>${esc(check.bpm)}</strong>${t("bpm")}</p>`}</div>
       ${check.corrected ? `<p class="check-corrected">${icon("check")}${t("corrected_by_asha")}</p>` : ""}</li>`;
@@ -541,11 +564,13 @@ function villageChecks() {
       return;
     }
     if (!alive) return;
+    for (const check of checks) check.name = childNames.get(check.checkId); // "" for a check from another phone
     if (!checks.length) {
       list.innerHTML = `<div class="empty">${icon("list")}<h2>${t("village_empty")}</h2><p>${t("village_empty_sub")}</p></div>`;
       return;
     }
     list.innerHTML = `${button("primary", "download", "download_csv", 'id="download" disabled')}
+      ${checks.some((check) => check.name) ? `<p class="hint">${t("csv_names")}</p>` : ""}
       <div id="corrected" role="status"><p class="hint">${t("village_looking")}</p></div>
       <p class="label">${t("village_count", { n: checks.length })}</p><ul class="checks">${checks.map(item).join("")}</ul>
       ${checks.length >= VILLAGE_MAX ? notice("info", t("village_limit", { n: checks.length })) : ""}`;

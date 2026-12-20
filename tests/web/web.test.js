@@ -355,7 +355,7 @@ async function helperChat(browser) {
   ok("helper: calm the child first", (await last()).includes("calm the child first"));
   await tap("Not yet");
   await tap("Yes, calm");
-  ok("helper: then record again", await page.locator(".helper-choices a[href='#/record?mode=ghar']").isVisible());
+  ok("helper: then record again", await page.locator(".helper-choices a[href='#/record?mode=ghar&again=c1']").isVisible());
   await tap("Other help");
   await tap("Something else");
   ok("helper: no advice on anything else", (await last()).includes("I can't advise on that. Ask your ASHA or doctor."));
@@ -460,6 +460,54 @@ async function getHelp(browser, id) {
   await page.context().close();
 }
 
+/** Names of children: ASHA mode only, on this phone only, and never on the next child. */
+async function childNames(browser) {
+  const name = "=मीना <b>";
+  const page = await newPage(browser, { permissions: [] });
+  const sent = [];
+  page.on("request", (request) => sent.push(decodeURIComponent(`${request.url()} ${JSON.stringify(request.headers())} ${(request.headers()["content-type"] || "").includes("json") ? request.postData() : ""}`)));
+  const storage = () => page.evaluate(() => JSON.parse(localStorage.getItem("gino.names") || "{}"));
+  const other = await newPage(browser);
+  for (const phone of [page, other]) await phone.addInitScript(() => localStorage.setItem("gino.settings", JSON.stringify({ village: "Namepur" })));
+  await open(page, "#/record?mode=ghar", "#age");
+  ok("names: no field at home", !(await page.$("#child-name")));
+  await open(page, "#/record?mode=asha", "#child-name");
+  ok("names: the field says that names stay here", (await page.textContent("main")).includes("Names stay on this phone only."));
+  await page.fill("#age", "6");
+  await page.fill("#child-name", `  ${name} `);
+  await shot(page, "15-record-asha");
+  await page.setInputFiles("#file", clip("dark.mp4"));
+  await page.waitForSelector(".result", { timeout: 120000 });
+  const id = await idOf(page);
+  ok("names: kept on the phone under the check", (await storage())[id] === name, JSON.stringify(await storage()));
+  await page.locator("main > .actions a[href^='#/record']").tap();
+  await page.waitForSelector("#child-name");
+  ok("names: a retake keeps the name", (await page.inputValue("#child-name")) === name);
+  await open(page, "#/", "h1");
+  await page.tap("a[href='#/record?mode=asha']");
+  await page.waitForSelector("#child-name");
+  ok("names: the next child starts empty", (await page.inputValue("#child-name")) === "");
+  await page.fill("#age", "6"); // a check without a name
+  await page.setInputFiles("#file", clip("dark.mp4"));
+  await page.waitForSelector(".result", { timeout: 120000 });
+
+  for (const phone of [page, other]) {
+    await open(phone, "#/village", "#download:not([disabled])");
+    const names = await phone.$$eval(".checks li", (items) => items.map((e) => e.querySelector(".check-name")?.textContent ?? ""));
+    const [file] = await Promise.all([phone.waitForEvent("download"), phone.tap("#download")]);
+    const lines = fs.readFileSync(await file.path(), "utf8").trimEnd().split("\r\n");
+    const mine = phone === page;
+    ok(`names: ${mine ? "shown on the phone that has them" : "blank on another phone"}`, names.join("|") === (mine ? `|${name}` : "|"), names.join("|"));
+    ok(`CSV: ${mine ? "has the name, not as a formula" : "has no name on another phone"}`, lines.length === 3 && lines[0].includes("Child's name")
+      && lines[1].includes('"Namepur","","6"') && lines[2].includes(mine ? `"Namepur","'${name}","6"` : '"Namepur","","6"'), lines.join("|"));
+    ok("village: names stay on this phone is said", (await phone.textContent("main")).includes("Names stay on this phone only."));
+  }
+  await shot(page, "15-village-names");
+  ok("names: never sent anywhere", sent.length > 20 && !sent.some((text) => text.includes("मीना")));
+  await page.context().close();
+  await other.context().close();
+}
+
 /** The village list and its file for Excel. id is the corrected check, the newest of the village. */
 async function villageList(browser, page, id) {
   await open(page, "#/", "a[href='#/village']");
@@ -481,7 +529,7 @@ async function villageList(browser, page, id) {
   const lines = bytes.toString("utf8").slice(1).trimEnd().split("\r\n");
   ok("CSV: starts with the UTF-8 mark and has Hindi", bytes.subarray(0, 3).toString("hex") === "efbbbf" && lines[0].includes("तारीख और समय"), lines[0]);
   ok("CSV: one line per check, the corrected one marked", lines.length === cases.length + 1
-    && /^"\d{4}-\d{2}-\d{2} \d{2}:\d{2}","Rampur","6",/.test(lines[1]) && lines[1].includes("Yes") && !lines[2].includes("Yes"), lines.join("|"));
+    && /^"\d{4}-\d{2}-\d{2} \d{2}:\d{2}","Rampur","","6",/.test(lines[1]) && lines[1].includes("Yes") && !lines[2].includes("Yes"), lines.join("|"));
   ok("village: no family code on the page or in the file", !/Home-[A-Z0-9]{10}/.test(lines.join() + await page.innerHTML("main")));
 
   // Cases that the local server cannot make: an attack in a village name, a failed look-up, a full list.
@@ -604,6 +652,7 @@ async function main() {
     const corrected = await ashaCorrection(page);
     await helperChat(browser);
     await getHelp(browser, corrected);
+    await childNames(browser);
     await villageList(browser, page, corrected);
     await problems(browser, page);
     await iphoneAlerts(browser);
