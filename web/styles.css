@@ -8,6 +8,7 @@
   --page: #f4f7fa; --card: #ffffff; --line: #d5dde5; --field: #65727f;
   --ink: #17212b; --muted: #4a5663;
   --primary: #14588f; --primary-dark: #0e4370; --primary-soft: #e6f0f8;
+  --asha: #6a2c6f; --asha-soft: #f5eaf6;
   --red: #b3261e; --red-dark: #8c1d18;
   --amber: #ffc94d; --amber-ink: #3a2900; --amber-soft: #fff6df;
   --orange: #a34400;
@@ -79,6 +80,12 @@ html[data-lang="both"] .button .en { font-size: var(--body); font-weight: 500; }
 .langs button:focus-visible { outline-offset: -4px; }
 .langs button[aria-pressed="true"]:focus-visible { outline-color: #fff; }
 .icon-button { display: grid; place-items: center; width: 48px; height: 48px; margin-right: -12px; color: var(--ink); }
+/* Whose check this is. ASHA is plum: not a result colour. */
+.mode-band { background: var(--primary); color: #fff; font-weight: 700; }
+[data-mode="asha"] .mode-band { background: var(--asha); }
+.mode-band .wrap { display: flex; align-items: center; gap: var(--s1); min-height: 40px; }
+html[data-lang="both"] .mode-band .t { display: flex; gap: 4px; }
+html[data-lang="both"] .mode-band .en::before { content: "/ "; }
 .footer {
   background: var(--card); border-top: 1px solid var(--line); font-size: var(--small); color: var(--muted);
   padding: var(--s3) 0 max(var(--s3), env(safe-area-inset-bottom));
@@ -121,6 +128,9 @@ html[data-lang="both"] .choice strong .en { font-size: var(--body); }
 }
 .choice-icon .icon { width: 32px; height: 32px; }
 .choice > .icon, .row-link > .icon { color: var(--primary); }
+.choice-asha { border-color: var(--asha); }
+.choice-asha .choice-icon { background: var(--asha-soft); }
+.choice-asha .choice-icon, .choice-asha > .icon { color: var(--asha); }
 .tips { display: flex; flex-direction: column; gap: var(--s2); }
 .tips li { display: flex; align-items: center; gap: var(--s2); }
 .tips .icon { width: 32px; height: 32px; color: var(--primary); stroke-width: 1.5; }
@@ -360,6 +370,7 @@ body.alarm main :focus-visible { outline-color: #fff; }
   .button-danger:hover { background: var(--red-dark); }
   .button-secondary:hover { background: var(--primary-soft); }
   .choice:hover, .row-link:hover { background: var(--primary-soft); }
+  .choice-asha:hover { background: var(--asha-soft); }
 }
 @media (prefers-reduced-motion: reduce) {
   .breath-wave { animation: none; stroke-dasharray: none; }

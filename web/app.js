@@ -59,6 +59,13 @@ function helpLinks(check, { from = "", helper = true } = {}) {
   return `<div class="stack">${helper ? rowLink("chat", "need_help", "need_help_sub", `#/helper${query}`) : ""}
     ${rowLink("pin", "get_help", "get_help_sub", `#/get-help${query}`)}</div>`;
 }
+/** The coloured band under the header: whose check this is. No band on screens that belong to neither. */
+function showMode(mode) {
+  const band = $("#mode-band");
+  band.hidden = !mode;
+  document.body.dataset.mode = mode ?? "";
+  if (mode) band.innerHTML = `<span class="wrap">${icon(mode === "asha" ? "worker" : "home")}${t(`band_${mode}`)}</span>`;
+}
 /** Back from a help screen to where the user came from. */
 const backToCheck = (params) => (params.get("from") === "family" ? backLink("#/family")
   : params.get("id") ? backLink(`#/result?id=${params.get("id")}`, "back_result") : backLink("#/", "go_home"));
@@ -70,7 +77,7 @@ const heading = (key) => `<h1 tabindex="-1">${t(key)}</h1>`;
 function home() {
   const { parentName, ashaName, village } = settings();
   const choice = (mode, name, person) => `
-    <a class="choice" href="#/record?mode=${mode}"><span class="choice-icon">${icon(name)}</span>
+    <a class="choice choice-${mode}" href="#/record?mode=${mode}"><span class="choice-icon">${icon(name)}</span>
       <span class="choice-text"><strong>${t(mode)}</strong>
       <span class="sub">${person ? t("hello", { name: person }) : t(`${mode}_sub`)}</span></span>${icon("next")}</a>`;
   main.innerHTML = `
@@ -148,6 +155,7 @@ function record(params) {
     // Only a retake keeps the name: the next child must not get it.
     state.childName = childNames.get(params.get("again"));
   }
+  showMode(state.mode);
   const live = cameraAvailable();
   main.innerHTML = `${backLink("#/")}${steps(1)}${heading("age_title")}<div id="message"></div>
     <div class="card"><div><label for="age">${t("age_label")}</label>
@@ -212,6 +220,7 @@ function sendClip(blob) {
 
 function cameraScreen() {
   if (state.age === "" || !cameraAvailable()) return go("#/record", true);
+  showMode(state.mode);
   main.innerHTML = `${backLink("#/record")}${steps(1)}${heading("camera_title")}<div id="message"></div>
     <div class="viewfinder" id="viewfinder"><video playsinline muted></video>
       <div class="guide"><span>${t("box")}</span></div>
@@ -282,6 +291,8 @@ function cameraScreen() {
 function count(params) {
   let id = params.get("id");
   if (!id && !state.clip) return go("#/", true);
+  const mode = state.clip?.mode ?? params.get("mode");
+  if (mode === "asha" || mode === "ghar") showMode(mode);
   let alive = true;
   let upload = null;
   const release = keepAwake();
@@ -312,7 +323,7 @@ function count(params) {
   };
 
   const send = async () => {
-    const { blob, age, mode } = state.clip;
+    const { blob, age } = state.clip;
     show("uploading", null, 0);
     try {
       const target = await api.createUpload(age, mode,
@@ -324,7 +335,7 @@ function count(params) {
       id = target.checkId;
       childNames.set(id, state.clip.childName);
       state.clip = null;
-      history.replaceState(null, "", `#/count?id=${id}`); // a reload now waits instead of sending again
+      history.replaceState(null, "", `#/count?id=${id}&mode=${mode}`); // a reload now waits instead of sending again
       poll();
     } catch (error) {
       if (alive) fail(errorText(error, "upload_failed"), send);
@@ -362,7 +373,8 @@ function count(params) {
 }
 
 /** Get a finished check from memory or the server, then draw it. */
-function withRecord(params, draw) {
+function withRecord(params, drawCheck) {
+  const draw = (check) => { showMode(check.mode === "asha" ? "asha" : "ghar"); return drawCheck(check); };
   const id = params.get("id");
   if (!id) return go("#/", true);
   if (state.record?.checkId === id) return draw(state.record);
@@ -434,6 +446,7 @@ const mapLink = (key, words) => `<a class="button button-secondary" target="_bla
   href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(words)}">${icon("pin")}${t(key)}</a>`;
 
 function getHelp(params) {
+  if (state.record && state.record.checkId === params.get("id")) showMode(state.record.mode === "asha" ? "asha" : "ghar");
   const { ashaPhone } = settings();
   main.innerHTML = `${backToCheck(params)}${heading("get_help")}<p class="lead">${t("get_help_lead")}</p>
     <div class="actions">${callButton()}
@@ -523,6 +536,7 @@ const breaths = (params) => withRecord(params, (check) => {
 
 // ---------- Village checks (ASHA) ----------
 function villageChecks() {
+  showMode("asha");
   const { village } = settings();
   const top = `${backLink("#/record?mode=asha")}${heading("village_title")}`;
   if (!village) {
@@ -592,6 +606,7 @@ function villageChecks() {
 const alarm = new Alarm();
 
 function family(params) {
+  showMode("ghar");
   const shared = params.get("home");
   if (shared) store.set("familyCode", shared);
   // A Home Screen app on iPhone starts with empty storage: without the link it would make up a
@@ -707,6 +722,7 @@ function render() {
   const [screen, title] = SCREENS[path] ?? SCREENS["/"];
   document.title = `${plain(title)} – GINO`;
   window.scrollTo(0, 0);
+  showMode(null);
   cleanup = screen(new URLSearchParams(query));
 }
 

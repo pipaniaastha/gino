@@ -1,6 +1,6 @@
 # Hindi review list
 
-Every Hindi text a user can see, 202 in all, with its English. Copied from the code on 19 December 2026; since then only no. 165 was changed, with Astha's wording. `{n}` and `{name}` are filled in by the app.
+Every Hindi text a user can see, 264 in all, with its English. Copied from the code on 19 December 2026; no. 165 was then changed to Astha's wording, and the texts from no. 186 on were added on 20 December. `{n}` and `{name}` are filled in by the app.
 
 To change one, give its number and the new Hindi.
 
@@ -244,8 +244,8 @@ From `core/analyze.py`. The app shows the reason when a result is INCONCLUSIVE. 
 | # | Hindi | English | Key |
 | --- | --- | --- | --- |
 | 158 | साँस का संकेत साफ़ है। | Breathing signal is clear. | `ok` |
-| 159 | तेज़ साँस नहीं मिली। इसका मतलब यह नहीं कि बच्चा ठीक है। चिंता हो तो स्वास्थ्य कार्यकर्ता को दिखाएँ। | Fast breathing was not detected. This does not mean the child is well. If you are worried, see a health worker. | `not_fast` |
-| 160 | तेज़ साँस की सीमा के पास — फिर से गिनें | Close to the fast-breathing limit — count again | `borderline` |
+| 159 | तेज़ साँस नहीं मिली | Fast breathing was not detected | `not_fast` |
+| 160 | सीमा के पास — फिर से गिनें | Close to the limit — count again | `borderline` |
 | 161 | वीडियो बहुत अंधेरा है। बेहतर रोशनी में फिर से रिकॉर्ड करें। | The video is too dark. Record again in better light. | `too_dark` |
 | 162 | कैमरा बहुत हिला। फ़ोन को स्थिर रखकर फिर से रिकॉर्ड करें। | The camera moved too much. Keep the phone still and record again. | `too_shaky` |
 | 163 | स्थिर वीडियो काफ़ी नहीं है। बच्चा शांत हो तब फिर से रिकॉर्ड करें। | Not enough still video. Record again when the child is calm. | `too_little_clean` |
@@ -270,7 +270,7 @@ From `infra/analyze/analyze_handler.py`. `{…}` is filled in by the app. The su
 | --- | --- | --- | --- |
 | 169 | GINO: तेज़ साँस | GINO: FAST breathing | `heading` |
 | 170 | {age} महीने के बच्चे की साँस की गिनती {bpm} प्रति मिनट आई, जो इस उम्र के लिए तेज़ है। | A child aged {age} months was counted at {bpm} breaths per minute, which is fast for this age. | `count` |
-| 171 | गाँव: {village} | Village: {village} | `village` |
+| 171 | गाँव | Village | `village` |
 | 172 | यह बीमारी की पहचान नहीं है। कृपया आज ही स्वास्थ्य कार्यकर्ता से बच्चे की जाँच करवाएँ। | This is not a diagnosis. Please have a health worker check the child today. | `advice` |
 
 ## Messages from the server
@@ -280,11 +280,11 @@ From `infra/api/api_handler.py`. Mostly for rare errors. The app checks most of 
 | # | Hindi | English | Key |
 | --- | --- | --- | --- |
 | 173 | अनुरोध सही JSON नहीं है। | The request is not valid JSON. | `bad_json` |
-| 174 | उम्र 0 से 59 महीने के बीच पूरी संख्या होनी चाहिए। | Age must be a whole number from 0 to 59 months. | `bad_age` |
+| 174 | 0 से 59 के बीच पूरी संख्या लिखें | Enter a whole number from 0 to 59 | `bad_age` |
 | 175 | मोड ghar या asha होना चाहिए। | Mode must be ghar or asha. | `bad_mode` |
 | 176 | गाँव का नाम लिखें, अधिकतम 100 अक्षर। | Enter a village name of up to 100 letters. | `bad_village` |
 | 177 | यह जाँच ID सही नहीं है। | This check ID is not valid. | `bad_id` |
-| 178 | सही ईमेल पता लिखें। | Enter a valid email address. | `bad_email` |
+| 178 | सही ईमेल पता लिखें, जैसे naam@example.com | Enter a valid email address, like name@example.com | `bad_email` |
 | 179 | परिवार कोड नहीं है या सही नहीं है। | The family code is missing or not valid. | `bad_family` |
 | 180 | इस ईमेल पर पहले से किसी दूसरे परिवार के अलर्ट जाते हैं। दूसरा ईमेल लिखें, या पहले GINO अलर्ट ईमेल में दिए लिंक से उसे बंद करें। | This email already gets alerts for another family. Use another email, or first unsubscribe with the link in a GINO alert email. | `email_in_use` |
 | 181 | इस फ़ोन का अलर्ट पंजीकरण सही नहीं है। | This phone's alert subscription is not valid. | `bad_push` |
@@ -301,7 +301,7 @@ From `web/strings.js`. Also used in the CSV file.
 | --- | --- | --- | --- |
 | 186 | मेरे गाँव की जाँचें | My village checks | `village_title` |
 | 187 | सूची देखें और Excel के लिए डाउनलोड करें | See the list and download it for Excel | `village_link_sub` |
-| 188 | नाम सेव नहीं किए जाते। गाँव का नाम जानने वाला कोई भी यह सूची देख सकता है; साइन-इन अगला कदम है। | No names are stored. Anyone who knows the village name can see this list; sign-in comes next. | `village_note` |
+| 188 | नाम ऑनलाइन सेव नहीं किए जाते। गाँव का नाम जानने वाला कोई भी यह सूची देख सकता है; साइन-इन अगला कदम है। | No names are stored online. Anyone who knows the village name can see this list; sign-in comes next. | `village_note` |
 | 189 | सूची देखने के लिए सेटिंग में अपना गाँव जोड़ें। | Add your village in Settings to see the list. | `village_missing` |
 | 190 | इस गाँव की कोई जाँच नहीं मिली | No checks found for this village | `village_empty` |
 | 191 | गाँव का नाम हर बार एक जैसा लिखा होना चाहिए। | The village name must be spelled the same way each time. | `village_empty_sub` |
@@ -316,3 +316,72 @@ From `web/strings.js`. Also used in the CSV file.
 | 200 | हाँ | Yes | `yes` |
 | 201 | नहीं | No | `no` |
 | 202 | पता नहीं | Unknown | `unknown` |
+
+## App: helper, get help, names and header (added 20 December, new texts to check)
+
+From `web/strings.js`. **Check the safety texts first:** `h_go`, `h_none`, `h_other`, `h_count_odd`, `h_count_conflict` and `danger_temperature`.
+
+| # | Hindi | English | Key |
+| --- | --- | --- | --- |
+| 203 | घर की जाँच | Home check | `band_ghar` |
+| 204 | आशा विज़िट | ASHA visit | `band_asha` |
+| 205 | मेरी आशा का फ़ोन नंबर | My ASHA's phone number | `ashaPhone` |
+| 206 | ज़रूरी नहीं। सिर्फ़ इसी फ़ोन पर रहता है। | Optional. Stays on this phone only. | `ashaPhone_hint` |
+| 207 | सही फ़ोन नंबर लिखें, जैसे 98765 43210 | Enter a valid phone number, like 98765 43210 | `bad_phone` |
+| 208 | बच्चे का नाम या उपनाम | Child's name or nickname | `child_name` |
+| 209 | ज़रूरी नहीं। नाम सिर्फ़ इसी फ़ोन पर रहते हैं। | Optional. Names stay on this phone only. | `child_name_hint` |
+| 210 | मदद लें | Get help | `get_help` |
+| 211 | 108, आपकी आशा, नज़दीकी स्वास्थ्य केंद्र | 108, your ASHA, nearest health centre | `get_help_sub` |
+| 212 | ख़तरे का लक्षण दिखे तो रुकें नहीं। अभी 108 को कॉल करें। | If you see a danger sign, do not wait. Call 108 now. | `get_help_lead` |
+| 213 | मेरी आशा को कॉल करें | Call my ASHA | `call_asha` |
+| 214 | कॉल बटन के लिए सेटिंग में अपनी आशा का नंबर जोड़ें | Add your ASHA's number in Settings to get a call button | `add_asha_phone` |
+| 215 | नज़दीकी स्वास्थ्य केंद्र खोजें | Find nearest health centre | `find_centre` |
+| 216 | बच्चों का डॉक्टर खोजें | Find a child doctor | `find_doctor` |
+| 217 | Google Maps खुलेगा और आपकी लोकेशन माँग सकता है। GINO आपकी लोकेशन न देखता है, न भेजता है। | This opens Google Maps, which may ask for your location. GINO does not see or send your location. | `maps_note` |
+| 218 | मदद चाहिए? | Need help? | `need_help` |
+| 219 | सुझाव, साथ में गिनती, ख़तरे के लक्षण | Tips, counting together, danger signs | `need_help_sub` |
+| 220 | GINO सहायक | GINO Helper | `helper_title` |
+| 221 | GINO सहायक सिर्फ़ तय सुरक्षा सलाह देता है। यह बीमारी की पहचान नहीं करता। | GINO Helper gives fixed safety guidance. It does not diagnose. | `helper_footer` |
+| 222 | पढ़कर सुनाएँ | Read aloud | `voice_on` |
+| 223 | आवाज़ बंद करें | Stop reading | `voice_off` |
+| 224 | इस फ़ोन में इस भाषा की आवाज़ नहीं है। | This phone has no voice for this language. | `voice_missing` |
+| 225 | किस चीज़ में मदद चाहिए? | What do you need help with? | `h_hello` |
+| 226 | इस बार गिनती साफ़ नहीं हुई। अगली बार के लिए: | The count was not clear this time. For the next one: | `h_hello_unclear` |
+| 227 | ख़तरे के लक्षण जाँचें | Check danger signs | `h_opt_danger` |
+| 228 | बच्चा रो रहा है या हिल रहा है | The child is crying or moving | `h_opt_crying` |
+| 229 | रिकॉर्ड करने के सुझाव | Tips for recording | `h_opt_tips` |
+| 230 | साथ में गिनें | Count together | `h_opt_count` |
+| 231 | कुछ और | Something else | `h_opt_other` |
+| 232 | दूसरी मदद | Other help | `h_opt_menu` |
+| 233 | इस पर यहाँ सलाह नहीं मिल सकती। अपनी आशा या डॉक्टर से पूछें। | I can't advise on that. Ask your ASHA or doctor. | `h_other` |
+| 234 | रोने से साँस तेज़ हो जाती है, इसलिए पहले बच्चे को शांत करें। उसे गोद में लें या दूध पिलाएँ। | Crying makes breathing faster, so calm the child first. Hold the child close or breastfeed. | `h_calm` |
+| 235 | क्या बच्चा अब शांत है? | Is the child calm now? | `h_calm_ask` |
+| 236 | हाँ, शांत है | Yes, calm | `h_calm_yes` |
+| 237 | अभी नहीं | Not yet | `h_calm_no` |
+| 238 | कुछ मिनट रुकें, फिर देखें। बच्चा शांत न हो या आपको चिंता हो, तो स्वास्थ्य कार्यकर्ता को दिखाएँ। | Wait a few minutes, then look again. If the child does not settle, or you are worried, see a health worker. | `h_calm_wait` |
+| 239 | अब फिर से रिकॉर्ड करें। | Now record again. | `h_ready` |
+| 240 | फ़ोन को किसी चीज़ से टिकाएँ। छाती और पेट बॉक्स में रखें। रोशनी अच्छी हो और बच्चा शांत हो। | Rest the phone on something. Keep the chest and belly in the box. Use good light, and wait until the child is calm. | `h_tip_general` |
+| 241 | खिड़की के पास जाएँ या बत्ती जलाएँ। रोशनी बच्चे की छाती और पेट पर पड़े। | Move near a window or turn on a light. The light should fall on the child's chest and belly. | `h_tip_too_dark` |
+| 242 | फ़ोन हाथ में न पकड़ें। उसे स्टैंड पर रखें या किताबों से टिकाएँ, और 60 सेकंड तक न छुएँ। | Do not hold the phone. Put it on a stand or lean it on some books, and do not touch it for 60 seconds. | `h_tip_too_shaky` |
+| 243 | तब रिकॉर्ड करें जब बच्चा शांत हो या सो रहा हो। पूरे 60 सेकंड रिकॉर्ड करें। | Record when the child is calm or asleep. Record for the full 60 seconds. | `h_tip_too_little_clean` |
+| 244 | बॉक्स को छाती और पेट से भर दें। मोटे कपड़े या कंबल हटाएँ, पर बच्चे को ठंड न लगने दें। | Fill the box with the chest and belly. Move thick clothes or blankets aside, but do not let the child get cold. | `h_tip_weak_signal` |
+| 245 | बॉक्स में सिर्फ़ बच्चे की छाती और पेट हों। हाथ और दूसरे लोग बॉक्स से बाहर रहें। फ़ोन को किसी चीज़ से टिकाएँ। | Only the child's chest and belly should be in the box. Keep hands and other people out of it. Rest the phone on something. | `h_tip_methods_disagree` |
+| 246 | फ़ाइल चुनने के बजाय ऐप के कैमरे से नया वीडियो बनाएँ। | Make a new video with the app's camera instead of choosing a file. | `h_tip_unreadable_video` |
+| 247 | क्या बच्चे में यह लक्षण है? | Does the child have this sign? | `h_sign_ask` |
+| 248 | 2 महीने से छोटा है, और छूने पर गर्म या ठंडा लगता है | Under 2 months, and feels hot or cold | `danger_temperature` |
+| 249 | पक्का नहीं पता | Not sure | `not_sure` |
+| 250 | अभी जाएँ | Go now | `h_go_title` |
+| 251 | यह ख़तरे का लक्षण है। गिनती कुछ भी हो, तुरंत स्वास्थ्य केंद्र जाएँ। | This is a danger sign. Go to a health facility now, whatever the count. | `h_go` |
+| 252 | आपने कोई लक्षण नहीं चुना। इसका मतलब यह नहीं कि बच्चा ठीक है। चिंता हो तो अपनी आशा या डॉक्टर को दिखाएँ। | You did not mark any sign. This does not mean the child is well. If you are worried, see your ASHA or doctor. | `h_none` |
+| 253 | बच्चा शांत हो। छाती या पेट को देखें और हर बार ऊपर उठने पर बड़ा बटन दबाएँ। पूरे 60 सेकंड गिनें। | The child should be calm. Watch the chest or belly and tap the big button each time it rises. Count for the full 60 seconds. | `h_count_how` |
+| 254 | गिनती शुरू करें | Start counting | `h_count_start` |
+| 255 | हर साँस पर दबाएँ | Tap for each breath | `h_tap` |
+| 256 | रोकें | Stop | `h_count_stop` |
+| 257 | फिर से गिनें | Count again | `h_count_again` |
+| 258 | गिनती बीच में रुक गई, इसलिए कोई नतीजा नहीं है। फिर से गिनें। | The count was interrupted, so there is no result. Count again. | `h_count_broken` |
+| 259 | {n} की गिनती पर भरोसा नहीं किया जा सकता। फिर से गिनें। अगर बच्चा बहुत धीरे या रुक-रुककर साँस ले रहा है, तो अभी 108 को कॉल करें। | A count of {n} cannot be relied on. Count again. If the child is breathing very slowly or with pauses, call 108 now. | `h_count_odd` |
+| 260 | GINO ने तेज़ साँस गिनी थी। सिर्फ़ इस गिनती पर भरोसा न करें। बच्चे को आज ही स्वास्थ्य कार्यकर्ता को दिखाएँ। | GINO counted fast breathing. Do not rely on this count alone. Have a health worker see the child today. | `h_count_conflict` |
+| 261 | यह गिनती सेव नहीं होती। | This count is not saved. | `h_count_unsaved` |
+| 262 | आपने गिना | Counted by you | `counted_by_you` |
+| 263 | नाम सिर्फ़ इसी फ़ोन पर रहते हैं। | Names stay on this phone only. | `names_local` |
+| 264 | फ़ाइल में ये नाम होंगे। उसे सोच-समझकर ही भेजें। | The file includes these names. Share it with care. | `csv_names` |

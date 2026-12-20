@@ -17,6 +17,10 @@ export const STRINGS = {
   step_result: ["नतीजा", "Result"],
   step_status: ["चरण {n} / 3", "Step {n} of 3"],
 
+  // Band under the header
+  band_ghar: ["घर की जाँच", "Home check"],
+  band_asha: ["आशा विज़िट", "ASHA visit"],
+
   // Home
   home_title: ["बच्चे की साँसें गिनें", "Count a child's breaths"],
   home_lead: ["60 सेकंड का वीडियो। 5 साल से छोटे बच्चों के लिए।", "A 60-second video. For children under 5."],

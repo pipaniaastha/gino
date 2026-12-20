@@ -508,6 +508,26 @@ async function childNames(browser) {
   await other.context().close();
 }
 
+/** The band under the header says whose check this is, on every screen of it. */
+async function modeBand(browser, page, id) {
+  const band = () => page.evaluate(() => {
+    const e = document.querySelector("#mode-band");
+    return e.hidden ? "" : `${e.querySelector(".en").textContent} ${getComputedStyle(e).backgroundColor}`;
+  });
+  const home = "Home check rgb(20, 88, 143)";
+  const asha = "ASHA visit rgb(106, 44, 111)";
+  for (const [hash, selector, expected] of [["#/", "h1", ""], ["#/settings", "h1", ""], ["#/record?mode=ghar", "#age", home], ["#/family", "h1", home],
+    ["#/record?mode=asha", "#age", asha], ["#/village", "h1", asha], [`#/result?id=${id}`, ".result", asha], [`#/breaths?id=${id}`, "canvas", asha],
+    [`#/helper?id=${id}`, ".helper", asha], [`#/get-help?id=${id}`, "main .actions", asha]]) {
+    await open(page, hash, selector);
+    ok(`band on ${hash.split("?id")[0]}: ${expected || "none"}`, await band() === expected, await band());
+  }
+  await open(page, `#/count?id=00000000-0000-4000-8000-000000000000&mode=asha`, ".busy");
+  await page.reload();
+  await page.waitForSelector(".busy");
+  ok("band: still ASHA after a reload while counting", await band() === asha, await band());
+}
+
 /** The village list and its file for Excel. id is the corrected check, the newest of the village. */
 async function villageList(browser, page, id) {
   await open(page, "#/", "a[href='#/village']");
@@ -653,6 +673,7 @@ async function main() {
     await helperChat(browser);
     await getHelp(browser, corrected);
     await childNames(browser);
+    await modeBand(browser, page, corrected);
     await villageList(browser, page, corrected);
     await problems(browser, page);
     await iphoneAlerts(browser);
