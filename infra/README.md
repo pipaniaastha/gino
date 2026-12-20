@@ -24,7 +24,7 @@ The base address is the stack output `ApiUrl`. Errors are `{"error_code", "error
 | --- | --- |
 | `POST /upload-url` `{"age_months": 6, "mode": "asha", "village": "Rampur"}` or `{"age_months": 6, "mode": "ghar", "family": "Home-XXXXXXXXXX"}` | `{checkId, uploadUrl, headers, expiresIn}` |
 | `GET /result?id=<checkId>` | The record, or `{checkId, "status": "PENDING"}` until it is ready |
-| `GET /cases?village=Rampur` | `{village, cases}`, newest first, up to 100 |
+| `GET /cases?village=Rampur` | `{village, cases}`, newest first, up to 100. Each case has `corrected`: true or false |
 | `GET /cases?family=Home-XXXXXXXXXX` | `{cases}` for one family, same shape |
 | `POST /correction` `{"checkId": "...", "breath_times": [1.2, 3.4]}` | The updated record, with `corrected`, `corrected_bpm` and `auto_bpm`. ASHA checks only |
 | `POST /subscribe` `{"email": "...", "family": "Home-XXXXXXXXXX"}` | AWS sends an email that must be confirmed |

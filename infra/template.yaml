@@ -182,7 +182,7 @@ Resources:
               Action: s3:PutObject
               Resource: !Sub ${ClipsBucket.Arn}/uploads/*
             - Effect: Allow
-              Action: [dynamodb:GetItem, dynamodb:UpdateItem]
+              Action: [dynamodb:GetItem, dynamodb:BatchGetItem, dynamodb:UpdateItem]
               Resource: !GetAtt ChecksTable.Arn
             - Effect: Allow
               Action: dynamodb:Query

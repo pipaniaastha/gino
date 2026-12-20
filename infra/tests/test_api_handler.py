@@ -17,6 +17,8 @@ CHECK_ID = "12345678-1234-4234-8234-123456789012"
 @pytest.fixture
 def table(monkeypatch):
     fake = MagicMock()
+    fake.name = "checks"
+    fake.meta.client.batch_get_item.return_value = {"Responses": {"checks": []}}
     monkeypatch.setattr(api, "table", fake)
     return fake
 
@@ -78,12 +80,49 @@ def test_result_is_pending_until_saved(monkeypatch):
     assert call("GET", "/result", query={"id": "nope"})[0] == 400
 
 
-def test_cases_needs_a_village(monkeypatch):
-    table = MagicMock()
+def test_cases_needs_a_village(table):
     table.query.return_value = {"Items": [{"checkId": "a"}]}
-    monkeypatch.setattr(api, "table", table)
     assert call("GET", "/cases")[0] == 400
     assert call("GET", "/cases", query={"village": "Rampur"})[1]["cases"] == [{"checkId": "a"}]
+
+
+@pytest.mark.parametrize("query", [{"village": "Rampur"}, {"family": FAMILY}])
+def test_cases_say_whether_they_were_corrected(table, query):
+    table.query.return_value = {"Items": [{"checkId": i, "family": FAMILY} for i in "abc"]}
+    lookup = table.meta.client.batch_get_item
+    rest = {"checks": {"Keys": [{"checkId": "b"}]}}
+    lookup.side_effect = [  # in any order, and "b" only when asked again
+        {"Responses": {"checks": [{"checkId": "c"}, {"checkId": "a", "corrected": True}]},
+         "UnprocessedKeys": rest},
+        {"Responses": {"checks": [{"checkId": "b"}]}, "UnprocessedKeys": {}}]
+    status, data = call("GET", "/cases", query=query)
+    assert status == 200 and FAMILY not in json.dumps(data)
+    assert data["cases"] == [{"checkId": "a", "corrected": True}, {"checkId": "b", "corrected": False},
+                             {"checkId": "c", "corrected": False}]
+    assert "family" not in lookup.call_args_list[0].kwargs["RequestItems"]["checks"]["ProjectionExpression"]
+    assert lookup.call_args_list[1].kwargs["RequestItems"] == rest
+
+
+def test_cases_still_listed_when_the_lookup_fails(table):
+    table.query.return_value = {"Items": [{"checkId": "a", "bpm": 55}]}
+    table.meta.client.batch_get_item.side_effect = ClientError(
+        {"Error": {"Code": "ThrottlingException", "Message": ""}}, "BatchGetItem")
+    assert call("GET", "/cases", query={"village": "Rampur"}) == (
+        200, {"village": "Rampur", "cases": [{"checkId": "a", "bpm": 55}]})  # unknown, so not False
+
+
+def test_no_lookup_for_an_empty_village(table):
+    table.query.return_value = {"Items": []}
+    assert call("GET", "/cases", query={"village": "Rampur"})[1]["cases"] == []
+    table.meta.client.batch_get_item.assert_not_called()
+
+
+def test_dev_server_lists_corrected_too(monkeypatch):
+    checks = {i: asha_check(checkId=i, village="Rampur", createdAt=i, **extra)
+              for i, extra in [("a", {}), ("b", {"corrected": True})]}
+    monkeypatch.setattr(dev_server, "checks", checks)
+    cases = dev_server.list_cases({"village": "Rampur"})["cases"]
+    assert {case["checkId"]: case["corrected"] for case in cases} == {"a": False, "b": True}
 
 
 def test_family_is_signed_for_home_checks_only():

@@ -193,7 +193,8 @@ def find_cases(field, value):
     with lock:
         found = [r for r in reversed(checks.values()) if r.get(field) == value]
     found.sort(key=lambda r: r["createdAt"], reverse=True)
-    return [{k: r[k] for k in CASE_FIELDS if k in r} for r in found[:MAX_CASES]]
+    return [{**{k: r[k] for k in CASE_FIELDS if k in r}, "corrected": r.get("corrected", False)}
+            for r in found[:MAX_CASES]]
 
 
 def list_cases(query):

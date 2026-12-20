@@ -160,11 +160,35 @@ def get_result(query):
     return without_family(item) if item else {"checkId": check_id, "status": "PENDING"}
 
 
+def find_corrected(check_ids):
+    """{checkId: True or False}. The indexes do not hold "corrected", so ask the table itself.
+
+    A check that could not be looked up is left out: False would be a guess.
+    """
+    found, asked = {}, {table.name: {"Keys": [{"checkId": i} for i in check_ids],
+                                     "ProjectionExpression": "checkId, corrected"}}
+    for _ in range(3):  # DynamoDB may answer only a part at a time
+        if not check_ids or not asked:
+            break
+        try:
+            answer = table.meta.client.batch_get_item(RequestItems=asked)
+        except ClientError as error:  # the family screen needs the list even without this field
+            print(f"corrected lookup failed: {error.response['Error']['Code']}")
+            break
+        for item in answer["Responses"].get(table.name, []):
+            found[item["checkId"]] = item.get("corrected", False)
+        asked = answer.get("UnprocessedKeys")
+    return found
+
+
 def find_cases(field, value):
     """Newest first. Only the listed fields leave the server, so never the family code."""
     page = table.query(IndexName=f"{field}-createdAt", ScanIndexForward=False, Limit=MAX_CASES,
                        KeyConditionExpression=Key(field).eq(value))
-    return [{name: item[name] for name in CASE_FIELDS if name in item} for item in page["Items"]]
+    cases = [{name: item[name] for name in CASE_FIELDS if name in item} for item in page["Items"]]
+    corrected = find_corrected([case["checkId"] for case in cases])
+    return [{**case, "corrected": corrected[case["checkId"]]} if case["checkId"] in corrected else case
+            for case in cases]
 
 
 def list_cases(query):
