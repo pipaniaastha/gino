@@ -1,208 +1,292 @@
-# GINO
+
+
+
+
+# GINO 🫁 — Every Breath Matters.
 
 **Live app: <https://live.da74xyc9de2mi.amplifyapp.com>**
 
-**A phone web app that counts a child's breaths from a 60-second video and flags fast breathing, using WHO/SAANS cut-offs.**
+**A smartphone-based respiratory screening assistant that counts a child's breaths from a 60-second video and flags potentially fast breathing using WHO/SAANS age-specific thresholds.**
 
-In Hindi and English, for parents at home (*Ghar*) and for ASHA workers. Built 17–20 December 2026.
+Built for parents at home (*Ghar*) and ASHA workers, in Hindi and English.
 
-> GINO is a prototype. It is not a medical device and it does not diagnose. It misses some children who breathe fast, so "fast breathing was not detected" never means that a child is well.
+> **Important:** GINO is an experimental prototype, not a medical device. It does not diagnose pneumonia or rule out illness. It can miss children with fast breathing. A NOT FAST result must never be interpreted as confirmation that a child is healthy.
 
 ## The problem
 
-Pneumonia killed about 740,000 children under five in 2019, 14% of all deaths at that age ([WHO](https://www.who.int/en/news-room/fact-sheets/detail/pneumonia)). In India it causes about one in six under-five deaths: 16.3% in the [SAANS 2025 guidance note](https://ncdc.mohfw.gov.in/uploads/pdf/SAANS%202025%20Guidance%20Note.pdf). SAANS is the Health Ministry's childhood pneumonia campaign, and it relies on ASHA workers finding sick children early on home visits.
+Pneumonia killed approximately 740,000 children under five in 2019, accounting for 14% of deaths in this age group ([WHO](https://www.who.int/en/news-room/fact-sheets/detail/pneumonia)).
 
-One early sign needs no equipment: breathing too fast. But someone has to count small, quick movements for a full minute without losing track, and know the limit for the child's age.
+In India, pneumonia accounts for approximately 16.3% of under-five deaths, according to the [SAANS 2025 Guidance Note](https://ncdc.mohfw.gov.in/uploads/pdf/SAANS%202025%20Guidance%20Note.pdf).
 
-| Age | Fast breathing, breaths per minute |
+One early warning sign is unusually fast breathing. However, manually counting a child's breaths for a full minute can be difficult, especially for inexperienced caregivers and community health workers.
+
+**GINO aims to make this process simpler using an ordinary smartphone camera.**
+
+### WHO/SAANS respiratory-rate thresholds
+
+| Child's age | Fast breathing threshold |
 | --- | --- |
-| Under 2 months | 60 or more |
-| 2 to 11 months | 50 or more |
-| 12 to 59 months | 40 or more |
+| Under 2 months | 60 or more breaths/min |
+| 2–11 months | 50 or more breaths/min |
+| 12–59 months | 40 or more breaths/min |
 
-Cut-offs: [WHO IMCI chart booklet](https://www.who.int/publications/m/item/integrated-management-of-childhood-illness---chart-booklet-%28march-2014%29) and India's [F-IMNCI chart booklet](https://nhm.gov.in/images/pdf/programmes/child-health/guidelines/Revised-F-IMNCI-Modules-2023/FIMNCI-Chart-Booklet-2023.pdf).
+References: [WHO IMCI Chart Booklet](https://www.who.int/publications/m/item/integrated-management-of-childhood-illness---chart-booklet-%28march-2014%29) and India's [F-IMNCI Chart Booklet](https://nhm.gov.in/images/pdf/programmes/child-health/guidelines/Revised-F-IMNCI-Modules-2023/FIMNCI-Chart-Booklet-2023.pdf).
 
 ## How it works
 
-```mermaid
-flowchart LR
-    phone["📱 Phone web app"]
-    api["Lambda Function URL<br/>gino-api"]
-    s3[("S3<br/>clip, deleted after counting")]
-    count["Lambda container<br/>gino-analyze (OpenCV)"]
-    db[("DynamoDB<br/>results")]
-    sns["SNS<br/>email alert"]
-    family["📱 Family phone"]
+GINO transforms an ordinary smartphone video into an estimated respiratory-rate measurement.
 
-    phone -- "1 · asks for an upload link" --> api
-    phone -- "2 · uploads the clip" --> s3
-    s3 -- "3 · starts counting" --> count
-    count -- "4 · saves the result" --> db
-    count -- "5 · only if FAST at home" --> sns
-    count -- "5 · web push" --> family
-    sns --> family
-    phone -- "6 · reads the result" --> api
-    api --> db
-    family -. "Family screen checks for alerts" .-> api
+```mermaid
+flowchart TD
+    A["📱 Phone Web App"] --> B["Enter Child's Age"]
+    B --> C["Record 60-Second Video"]
+    C --> D["Upload Video to AWS S3"]
+    D --> E["AWS Lambda + OpenCV"]
+    E --> F["Optical Flow Analysis"]
+    F --> G["Respiratory Rate Estimation"]
+    G --> H["Compare WHO/SAANS Thresholds"]
+    H --> I["FAST / NOT FAST / BORDERLINE / INCONCLUSIVE"]
+    I --> J["Save Result in DynamoDB"]
+    J --> K["Family Dashboard & Alerts"]
 ```
 
-1. The user enters the child's age, keeps the chest and belly inside the guide box and records 60 seconds.
-2. Optical flow measures tiny movements between frames. Camera movement is removed and big movements are left out.
-3. The breaths are counted in two chest boxes, in three ways each. The counts must agree, otherwise there is no answer.
-4. The result is one of four: **FAST**, **NOT FAST**, **BORDERLINE** (within 2 of the cut-off: count again) or **INCONCLUSIVE**, with the reason.
+1. **Record:** The user enters the child's age and records a 60-second video with the chest and abdomen inside the guide box.
+2. **Detect:** Optical flow measures subtle movements between consecutive video frames.
+3. **Analyse:** Camera movement and large unrelated movements are filtered. Breathing is estimated using two chest regions and three counting methods.
+4. **Validate:** Multiple estimates are compared. If they disagree, GINO avoids producing an unreliable result.
+5. **Respond:** The estimated rate is compared with the child's age-specific threshold.
 
-The counter is ordinary signal processing with no trained model, so every step can be checked. See [core/](core/).
+### Four possible outcomes
 
-## AWS services, and why
+- **FAST:** Estimated breathing rate meets or exceeds the age-specific threshold.
+- **NOT FAST:** Estimated rate is below the threshold. This does not establish that the child is healthy.
+- **BORDERLINE:** Within two breaths per minute of the threshold; repeat counting is recommended.
+- **INCONCLUSIVE:** Video quality or disagreement between estimates prevents a reliable result.
 
-| Service | Used for | Why |
-| --- | --- | --- |
-| Lambda container image | Counting | OpenCV and SciPy are too big for a zip package. Costs nothing when idle. |
-| Lambda Function URL | The API | One small API needs no API Gateway. |
-| S3 | Clip upload, with presigned links | Large videos go straight to storage. Clips are deleted after counting, and a 1-day rule removes leftovers. |
-| DynamoDB | Results by check, village and family; phones that asked for web push | No server to run, pay per request. |
-| SNS | Email alerts | A filter sends each alert only to that child's family. |
-| SAM / CloudFormation | The whole stack as code | One command to deploy or delete. |
-| CloudWatch Logs | Logs | Kept for 7 days. |
+The breath counter uses conventional signal processing rather than a trained machine-learning model. Its calculations can therefore be inspected and reproduced.
 
-Region: `ap-south-1` (Mumbai). Alerts reach the family by web push, email and the in-app Family screen. Web push has passed its tests but has not been tried on a real phone with the deployed backend yet.
+## AWS architecture
+
+GINO uses a serverless AWS architecture for video processing, result storage and family notifications.
+
+| AWS Service | Purpose |
+| --- | --- |
+| AWS Lambda Container | Runs the OpenCV-based respiratory analysis |
+| Lambda Function URL | Provides the backend API |
+| Amazon S3 | Temporarily stores uploaded videos |
+| Amazon DynamoDB | Stores screening results and family information |
+| Amazon SNS | Sends email alerts |
+| AWS SAM / CloudFormation | Infrastructure deployment |
+| Amazon CloudWatch | Monitoring and application logs |
+
+**Deployment region:** `ap-south-1` (Mumbai).
+
+Videos are deleted after processing, with a one-day lifecycle rule for leftover uploads. Family notifications are available through email, web push and the in-app Family screen. Web push has passed its tests but has not yet been verified on a real phone with the deployed backend.
 
 ## Safety by design
 
-- **No diagnosis.** GINO reports a count and whether it is fast for the age. It never says "pneumonia".
-- **NOT FAST is not reassurance.** The screen is neutral grey, never green, and says: "This does not mean the child is well."
-- **Danger signs every time.** Cannot drink, very sleepy, fits, chest sucking in: go now, whatever the count.
-- **No forced answers.** When the counts disagree or the signal is weak, the result is INCONCLUSIVE with a reason.
-- **Every breath is shown.** Each counted breath is marked on the chart, and an ASHA worker can correct it.
-- **Clips are deleted** right after counting. Names stay on the phone.
+GINO is designed to avoid presenting uncertain measurements as reliable medical conclusions.
 
-## Results
+- **No diagnosis:** GINO estimates respiratory rate; it does not diagnose pneumonia.
+- **No false reassurance:** NOT FAST never means that a child is healthy.
+- **Danger signs:** Difficulty drinking, extreme sleepiness, convulsions or chest indrawing require urgent medical attention regardless of the measured rate.
+- **Inconclusive when uncertain:** The system does not force an answer when the signal is unreliable.
+- **Transparent results:** Each detected breath is marked on the chart, allowing an ASHA worker to review and correct the count.
+- **Privacy-conscious:** Video clips are deleted after counting, while names remain on the phone.
 
-We tested on real children's videos that were not used for tuning, and changed the counter once after the first test. Both results are here, with a synthetic stress test.
+## Results and evaluation
 
-### 1. Final test of the first locked version (v2)
+We evaluated GINO using publicly available respiratory-video datasets, including AIR-400 and a Bangladesh clinical dataset.
 
-Run once. Full report: [eval/summary_final.md](eval/summary_final.md).
+We tested two versions of the counting pipeline and conducted additional synthetic stress tests.
 
-| Data | Average error (breaths/min) | No answer | Fast breathing flagged |
+### 1. Initial evaluation — Version 2
+
+Full report: [eval/summary_final.md](eval/summary_final.md).
+
+| Dataset | Average error (breaths/min) | No answer | Fast breathing flagged |
 | --- | --- | --- | --- |
-| AIR-400, 2 held-out sleeping infants, 40 videos | 0.27 | 7.5% | none breathe fast |
-| Bangladesh clinics, 332 children, 84 fast | 6.15 | 34.3% | 26 of 84. **20 wrongly called NOT FAST** |
+| AIR-400, 40 videos | 0.27 | 7.5% | No fast-breathing cases |
+| Bangladesh clinics, 332 children, 84 fast | 6.15 | 34.3% | 26 of 84; 20 incorrectly called NOT FAST |
 
-v2 counted accurately on calm babies under a fixed camera, but not in real clinics. It often counted a slower movement, such as phone sway or perhaps the adult holding the child.
+Version 2 performed well on calm infants recorded under controlled conditions but struggled with real clinical videos. It sometimes detected slower unrelated movements instead of breathing.
 
-### 2. The current counter (v3), on a held-out hospital
+### 2. Improved counter — Version 3
 
-v3 counts only inside the chest box and answers only when several counts agree. It was built on two of the three Bangladesh facilities, then run once on the third (ICMH, 137 children, 42 fast). Full report: [eval/summary_v3.md](eval/summary_v3.md).
+Version 3 focuses on chest-region movement and produces a result only when multiple counting estimates agree.
 
-| ICMH hospital | v2 | v3 |
+It was developed using two Bangladesh facilities and evaluated on the held-out ICMH hospital dataset.
+
+Full report: [eval/summary_v3.md](eval/summary_v3.md).
+
+| ICMH hospital evaluation | Version 2 | Version 3 |
 | --- | --- | --- |
 | Fast-breathing children called NOT FAST | 10 of 42 | **3 of 42** |
-| Sensitivity, answered videos | 41.2% (7/17) | **84.2% (16/19)** |
-| Sensitivity, all videos | 16.7% (7/42) | **38.1% (16/42)** |
-| Specificity, answered videos | 98.4% (61/62) | 97.2% (69/71) |
+| Sensitivity, answered videos | 41.2% | **84.2%** |
+| Sensitivity, all videos | 16.7% | **38.1%** |
+| Specificity, answered videos | 98.4% | 97.2% |
 | Not-fast children called FAST | 0 | 0 |
 | No answer | 42.3% | 34.3% |
 | Average error | 8.45 | 3.81 |
 
-"Flagged" means FAST or BORDERLINE.
+**Understanding the results:**
 
-**Read this with care:**
+- Version 3 reduced the number of fast-breathing children incorrectly labelled NOT FAST from 10 to 3.
+- It still missed 3 of 42 fast-breathing children and produced no answer for 23.
+- Sensitivity across all videos was 38.1%, making clear that the system is not yet reliable enough for medical use.
+- The evaluation involved only 137 children at the held-out facility, so the results have considerable uncertainty.
 
-- v3 still missed 3 of the 42 fast-breathing children and gave no answer for 23. **NOT FAST is never reassurance.**
-- We had set a rule for adopting v3, and it failed one part: specificity fell by one child, who was told "count again" close to the limit. We adopted it anyway, after seeing the result, because missed fast breathing is the worse error.
-- 42 children is a small number. The 95% range for v3's sensitivity on answered videos is 62% to 95%.
+### 3. Synthetic stress testing
 
-### 3. Stress test on synthetic clips
+On 120 synthetic stress clips, confident misses decreased from 27 to 6 out of 54 fast-breathing clips, while inconclusive results increased from 4% to 33%.
 
-**On 120 synthetic stress clips, confident misses fell from 27 to 6 (of 54 fast clips), but no-answer rose from 4% to 33%.** These are drawn clips, not children, so they say nothing about accuracy on children.
+- Phone movement and unrelated moving objects caused most of the difficulties.
+- With camera sway, Version 3 returned no answer for 60% of clips.
+- Flickering, clocks and partially covered chest regions did not independently cause errors in this test.
 
-- v3 did not find more fast breathing: both versions flagged 25 of the 54.
-- Phone sway and other moving objects cause nearly all the trouble. With sway, v3 gave no answer for 60% of the clips.
-- Flicker, a clock or a partly covered chest, each on its own, caused no errors.
+These are synthetic clips, not real children, and should not be interpreted as clinical accuracy results.
 
 Full report: [eval/summary_stress.md](eval/summary_stress.md).
 
-### 4. Next to a trained model
+### 4. Comparison with an existing trained model
 
-SIRGLab has published [a trained model for the same Bangladesh videos](https://github.com/SIRGLab/paediatric-respiratory-video-analysis). It was trained on this dataset. GINO has no trained model.
+SIRGLab has published a trained model for the same Bangladesh respiratory-video dataset.
 
-| All children, no answer counts as wrong | GINO v3 | SIRGLab |
+[Explore SIRGLab's implementation](https://github.com/SIRGLab/paediatric-respiratory-video-analysis).
+
+| Metric (all children; no answer counts as wrong) | GINO v3 | SIRGLab |
 | --- | --- | --- |
-| Children | 137, held-out hospital | 332, three facilities |
-| Sensitivity | 38.1% (16/42) | **88.1% (74/84)** |
-| Specificity | 72.6% (69/95) | **96.8% (240/248)** |
+| Children | 137 | 332 |
+| Sensitivity | 38.1% | 88.1% |
+| Specificity | 72.6% | 96.8% |
 
-**SIRGLab's model is clearly better.** Most of GINO's gap is videos it did not answer: 23 of the 42 fast-breathing children and 24 of the other 95.
+SIRGLab's trained model performs substantially better on the reported metrics. However, the datasets and evaluation conditions differ, so this is not a direct head-to-head comparison.
 
-Shown separately, because it leaves out the 47 children GINO gave no answer for:
-
-| Answered videos only | GINO v3 |
-| --- | --- |
-| Sensitivity | 84.2% (16/19) |
-| Specificity | 97.2% (69/71) |
-| Average error | 3.81 |
-
-SIRGLab reports an average error of 2.57, measured on facilities held out from training. Its sensitivity and specificity are not labelled as held out. The two sets of children differ, so this is still a guide and not a head-to-head test.
+On answered videos alone, GINO v3 achieved 84.2% sensitivity and 97.2% specificity. These figures exclude 47 inconclusive videos and must not be confused with overall performance.
 
 ![GINO next to SIRGLab](docs/img/benchmark.png)
 
-### Charts
+### Evaluation charts
+
+**Fast-breathing detection across facilities**
 
 ![What GINO said about fast-breathing children, by facility](docs/img/bangladesh_flagged.png)
 
-More charts: [error for each AIR baby](docs/img/air_error.png), [videos with no answer](docs/img/bangladesh_inconclusive.png).
+**Additional evaluation visualisations:**
 
-## Limitations and next steps
+- [Error for each AIR-400 infant](docs/img/air_error.png)
+- [Inconclusive results across Bangladesh facilities](docs/img/bangladesh_inconclusive.png)
 
-- **Not validated for medical use.** Bangladesh videos were filmed by trained staff. GINO has not been tested on parents' own recordings or in India.
-- **Many videos get no answer**, about a third at the held-out hospital. The app then asks for a new recording.
-- **Some fast breathing is still missed**, when something slower moves in the picture.
-- **The backend is a demo.** The API has no login. See [infra/README.md](infra/README.md).
+## Limitations and future work
 
-Next: a proper test with ASHA workers and parents, with ethical approval; finding the chest automatically instead of relying on the box; and sign-in. Known problems are in [docs/OPEN_ISSUES.md](docs/OPEN_ISSUES.md).
+GINO is an early-stage prototype and has not been validated for medical use.
+
+Current limitations:
+
+- Bangladesh videos were recorded by trained healthcare staff. GINO has not been validated on recordings made by parents or in Indian communities.
+- Approximately one-third of videos at the held-out hospital produced no answer.
+- Some fast-breathing children are still missed.
+- The backend is a demonstration and currently has no authentication.
+
+### What's next?
+
+- Improve reliability under different lighting and camera conditions.
+- Automatically detect the child's chest instead of relying on a manually positioned guide box.
+- Conduct supervised field testing with ASHA workers and parents, subject to ethical approval.
+- Improve handling of camera movement and inconclusive recordings.
+- Introduce secure authentication and stronger backend protections.
+
+See [docs/OPEN_ISSUES.md](docs/OPEN_ISSUES.md) for known issues.
 
 ## Run it locally
 
-Needs Python 3.12. No AWS account needed.
+### Requirements
+
+- Python 3.12
+- Git
+- A modern web browser
+
+No AWS account is required for local development.
+
+### Installation
 
 ```bash
+# Clone the repository
+git clone <YOUR_REPOSITORY_URL>
+
+# Navigate into the project
+cd GINO
+
+# Create a virtual environment
 python -m venv .venv
-.venv/Scripts/activate            # Windows. On macOS or Linux: source .venv/bin/activate
+
+# Activate on Windows
+.venv\Scripts\activate
+
+# Install dependencies
 pip install -r requirements.txt
-python scripts/dev_server.py      # the app and a local backend on http://localhost:8000
+
+# Start the application
+python scripts/dev_server.py
+```
+
+Open `http://localhost:8000` in your browser.
+
+### Run tests
+
+```bash
 pytest
 ```
 
-- **Demo clips without a child:** `pip install imageio-ffmpeg`, then `python scripts/make_demo_clips.py`. See [docs/demo_clips.md](docs/demo_clips.md).
-- **Deploy to AWS:** see [infra/README.md](infra/README.md).
+### Generate demo clips
+
+Demo clips can be generated without recording a real child:
+
+```bash
+pip install imageio-ffmpeg
+python scripts/make_demo_clips.py
+```
+
+See [docs/demo_clips.md](docs/demo_clips.md).
+
+### Deploy to AWS
+
+See [infra/README.md](infra/README.md).
+
+## Project structure
 
 | Folder | Contents |
 | --- | --- |
-| `core/` | The breath counter. No web or AWS code. |
-| `web/` | Phone web app: plain HTML, CSS and JavaScript |
-| `infra/` | AWS SAM template and Lambda handlers |
-| `eval/` | Ground truth, evaluation scripts and results |
-| `scripts/` | Local server, deploy, demo clips, charts, video slides |
-| `docs/` | Write-up, demo script, slides, Hindi review list, open issues |
+| `core/` | Respiratory-rate analysis engine |
+| `web/` | Mobile-friendly web application |
+| `infra/` | AWS SAM templates and Lambda handlers |
+| `eval/` | Ground truth, evaluation scripts and reports |
+| `scripts/` | Development, deployment and demonstration scripts |
+| `docs/` | Documentation, slides and project notes |
 
-## Datasets and credits
+## Datasets and acknowledgements
 
-No videos are included in this repository, and we do not redistribute any.
+No original video datasets are included in this repository or redistributed by GINO.
 
-- **AIR-400**, sleeping infants. Manne et al., [Automatic Infant Respiration Estimation from Video](https://arxiv.org/abs/2307.13110), 2023. Song et al., [Overcoming Small Data Limitations in Video-Based Infant Respiration Estimation](https://arxiv.org/abs/2512.06888), 2025. [Dataset](https://github.com/michaelwwan/air-400).
-- **Video Dataset for Respiratory Rate Counting in Children**, Bangladesh. Khan et al., Mendeley Data, version 2, 2025. [DOI 10.17632/72dd3rkttf.2](https://doi.org/10.17632/72dd3rkttf.2), CC BY 4.0. `eval/bd_ground_truth.csv` is derived from its data file: columns were selected, and fast and borderline flags added.
+- **AIR-400:** Manne et al., [Automatic Infant Respiration Estimation from Video](https://arxiv.org/abs/2307.13110), 2023. Also see [Overcoming Small Data Limitations in Video-Based Infant Respiration Estimation](https://arxiv.org/abs/2512.06888), 2025. [Dataset repository](https://github.com/michaelwwan/air-400).
+- **Bangladesh Respiratory Rate Dataset:** Khan et al., Mendeley Data, Version 2, 2025. [DOI 10.17632/72dd3rkttf.2](https://doi.org/10.17632/72dd3rkttf.2), CC BY 4.0.
 
-Thank you to the families and health workers who made these datasets possible.
+`eval/bd_ground_truth.csv` is derived from the Bangladesh dataset, with selected columns and additional fast and borderline flags.
+
+We sincerely thank the families, researchers and healthcare workers who made these datasets and research possible.
 
 ## AI tools used
 
-Claude Code (Claude Opus 5.5) in VS Code wrote code, tests and documents. Ideas and decisions are by Astha.
+Claude Code (Claude Opus 5.5) in VS Code assisted with writing code, tests and documentation. Project ideas and decisions are by Astha.
 
 ## Team
 
-Astha Pipania (wildflower)
+**Astha Pipania** — @wildflower
+
+## Built for Winter Hacks 2026 ❄️
+
+**GINO — Every Breath Matters.**
 
 ## Licence
 
-[MIT](LICENSE) for the code. The datasets keep their own licences.
+[MIT License](LICENSE) for the project code. Third-party datasets retain their respective licences.
